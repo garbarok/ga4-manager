@@ -1,31 +1,138 @@
 name: CI
 
+# Every pull request and every push to main runs the same gates a release
+# runs. No secrets are used: tests talk to fakes, never to Google or
+# DataForSEO, so pull requests from forks run the full suite safely.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_VERSION: 12.26.0
+
 jobs:
-  check:
-    name: Go and MCP checks
+  go:
+    name: Go (build, vet, lint, test, vulncheck)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
         with:
           go-version-file: go.mod
-          cache-dependency-path: go.sum
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Run gofmt -w on:"; echo "$unformatted"; exit 1
+          fi
+
+      - name: go mod tidy
+        run: go mod tidy -diff
+
+      - name: Build
+        run: make build
+
+      - name: Vet
+        run: go vet ./...
+
+      # Includes the CLI surface golden test (testdata/cli-surface.json) and
+      # the seed corpus of every fuzz target.
+      - name: Test
+        run: go test -race -count=1 ./...
+
+      - name: Lint (golangci-lint, version pinned in the Makefile)
+        run: make lint
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck ./...
+
+  mcp:
+    name: MCP server (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          node-version: '26.14.0'
-          package-manager-cache: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
         with:
-          version: '12.26.0'
-      - run: make check
+          go-version-file: go.mod
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+          cache-dependency-path: mcp/pnpm-lock.yaml
+
+      # The CLI integration tests (src/cli/executor.test.ts) run the real binary.
+      - name: Build the ga4 CLI
+        working-directory: .
+        run: make build
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Dead code (knip)
+        run: pnpm run knip
+
+      # Includes the CLI contract test against testdata/cli-surface.json and
+      # the property-based tests (src/properties.test.ts).
+      - name: Test
+        run: pnpm exec vitest run
+        env:
+          GA4_BINARY_PATH: ${{ github.workspace }}/ga4
+
+      - name: Build and smoke-test the npm package
+        run: pnpm run build && pnpm run smoke:pack
+
+      - name: Manifest lists every registered tool
+        run: |
+          pnpm run manifest:sync
+          git diff --exit-code manifest.json
+
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: No home directory paths in tracked files
+        run: scripts/check-home-paths.sh
+      - name: YAML lint
+        run: pipx run yamllint==1.37.1 configs/ .github/
+      - name: Workflow lint (actionlint)
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12

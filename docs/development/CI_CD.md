@@ -4,9 +4,13 @@ This document describes the continuous integration and deployment workflows for 
 
 ## Continuous integration
 
-The [CI workflow](../../.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Its Ubuntu job runs the Go tests and lint, builds the `ga4` binary, installs MCP dependencies from the pnpm lockfile, and runs MCP lint, compilation, and tests. The MCP tests receive the freshly built binary, so the real CLI integration tests run in a fresh checkout. The tests use fixtures and local fakes and need no Google credentials.
+The [CI workflow](../../.github/workflows/ci.yml) runs on pull requests and pushes to `main`, with no secrets: the tests use fixtures and local fakes, so pull requests from forks run the full suite.
 
-Run the same checks locally with `make check`. The workflow reads the Go version from `go.mod` and pins Node and pnpm.
+- **Go:** gofmt, `go mod tidy -diff`, vet, race tests (including the CLI surface golden file and fuzz seeds), golangci-lint (import boundaries via depguard) and govulncheck.
+- **MCP server (Node 24 and 26):** builds the `ga4` binary for the CLI integration tests, then typecheck, ESLint, knip, vitest (contract and property tests included), package smoke test and manifest drift.
+- **Hygiene:** actionlint, yamllint and `scripts/check-home-paths.sh`.
+
+`make check` runs the Go and MCP gates locally. [Deep checks](../../.github/workflows/deep-checks.yml) run weekly and on demand: Go fuzzing per target and mutation testing (Gremlins for Go, Stryker for the MCP server). Actions are pinned by commit SHA; Dependabot proposes updates after a 30-day cooldown.
 
 ## Previous workflow reference
 

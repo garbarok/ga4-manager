@@ -62,7 +62,9 @@ check: test lint check-mcp
 check-mcp: build
 	@test -x "$(CURDIR)/$(BINARY)"
 	@cd mcp && pnpm install --frozen-lockfile
+	@cd mcp && pnpm exec tsc --noEmit
 	@cd mcp && pnpm run lint
+	@cd mcp && pnpm run knip
 	@cd mcp && pnpm run build
 	@cd mcp && GA4_BINARY_PATH="$(CURDIR)/$(BINARY)" pnpm run test:run --reporter=dot
 
