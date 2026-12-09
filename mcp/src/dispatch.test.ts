@@ -102,3 +102,23 @@ describe('dry_run and the destructive gate (B14)', () => {
     expect(calls[0]).toContain('--dry-run')
   })
 })
+
+describe('gsc_analytics_run input checks', () => {
+  it('rejects scope generativeAi with search_type image as INVALID_INPUT before calling the CLI', async () => {
+    const calls: string[][] = []
+    const spy = { execute: async (p: { args: string[] }) => (calls.push(p.args), { stdout: '{}', stderr: '', exitCode: 0, duration: 1 }), isBinaryUsable: () => true } as unknown as CLIExecutor
+    const out = await dispatchTool('gsc_analytics_run', { site: 'sc-domain:example.com', scope: 'generativeAi', search_type: 'image' }, spy, {})
+    expect(out.isError).toBe(true)
+    expect(out.output).toMatchObject({ success: false, error: { code: 'INVALID_INPUT', message: expect.stringContaining('scope generativeAi supports only search_type web, webMultimodal, discover') } })
+    expect(calls).toEqual([])
+  })
+
+  it('passes --limit 100 and --days 30 when they are omitted', async () => {
+    const calls: string[][] = []
+    const spy = { execute: async (p: { args: string[] }) => (calls.push(p.args), { stdout: '{"Rows":[],"TotalRows":0}', stderr: '', exitCode: 0, duration: 1 }), isBinaryUsable: () => true } as unknown as CLIExecutor
+    await dispatchTool('gsc_analytics_run', { site: 'sc-domain:example.com' }, spy, {})
+    const args = calls[0] ?? []
+    expect(args[args.indexOf('--limit') + 1]).toBe('100')
+    expect(args[args.indexOf('--days') + 1]).toBe('30')
+  })
+})

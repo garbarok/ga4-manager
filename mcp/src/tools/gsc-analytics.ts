@@ -30,6 +30,10 @@ export type ValidDimension = typeof VALID_DIMENSIONS[number];
  * Generates search analytics reports from Google Search Console.
  * This is the most important GSC tool for agents analyzing search performance.
  */
+const SEARCH_TYPES = ['web', 'image', 'video', 'news', 'discover', 'googleNews', 'webMultimodal'] as const;
+/** Search types the API accepts with scope generativeAi (mirrors generativeAISearchTypes in internal/gsc/scope.go). */
+const GENERATIVE_AI_SEARCH_TYPES: readonly string[] = ['web', 'webMultimodal', 'discover'];
+
 export const gscAnalyticsRunInputSchema = z.object({
   /** Site URL: domain property (sc-domain:example.com) or URL prefix (https://example.com/) */
   site: z.string().optional(),
@@ -50,7 +54,7 @@ export const gscAnalyticsRunInputSchema = z.object({
   /** Keep rows with at least this many impressions */
   min_impressions: z.number().int().min(0).optional(),
   /** Search type (default web) */
-  search_type: z.enum(['web', 'image', 'video', 'news', 'discover', 'googleNews', 'webMultimodal']).optional(),
+  search_type: z.enum(SEARCH_TYPES).optional(),
   /** overall (default) or generativeAi: AI Overviews, AI Mode and Discover generative AI only */
   scope: z.enum(['overall', 'generativeAi']).optional(),
 }).refine(
@@ -64,6 +68,9 @@ export const gscAnalyticsRunInputSchema = z.object({
 ).refine(
   (data) => data.scope !== 'generativeAi' || !(data.dimensions ?? '').split(',').map(d => d.trim()).includes('query'),
   { error: "scope generativeAi has no query-level data: drop the 'query' dimension" },
+).refine(
+  (data) => data.scope !== 'generativeAi' || data.search_type === undefined || GENERATIVE_AI_SEARCH_TYPES.includes(data.search_type),
+  { error: `scope generativeAi supports only search_type ${GENERATIVE_AI_SEARCH_TYPES.join(', ')}` },
 );
 
 export type GscAnalyticsRunInput = z.infer<typeof gscAnalyticsRunInputSchema>;
@@ -82,6 +89,22 @@ export interface AnalyticsQueryMetadata {
   scope?: string;
   /** True for scope generativeAi: the API returns no position, so rows and aggregates omit it. */
   position_omitted?: boolean;
+  /** True when rows returned reached row_limit: more rows may exist, aggregates sum only the returned rows, and site_totals holds the query totals. */
+  truncated?: boolean;
+}
+
+/**
+ * Totals for the whole query (site, dates, search type, scope), from one
+ * extra request without dimensions. Present only when metadata.truncated.
+ */
+export interface AnalyticsSiteTotals {
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  /** Absent when metadata.position_omitted (scope generativeAi). */
+  position?: number;
+  /** Always true: min_position / max_position / min_impressions filter rows, never these totals. */
+  before_row_filter: boolean;
 }
 
 /**
@@ -145,7 +168,10 @@ export interface AnalyticsRunOutput {
   site?: string;
   period?: string;
   total_rows?: number;
+  /** Sums over the returned rows (after row_filter). */
   aggregates?: AnalyticsAggregates;
+  /** Query totals; set only when metadata.truncated. */
+  site_totals?: AnalyticsSiteTotals;
   rows?: AnalyticsRow[];
   metadata?: AnalyticsQueryMetadata;
   quota?: QuotaStatus;
@@ -204,17 +230,15 @@ export function buildAnalyticsRunArgs(input: GscAnalyticsRunInput): string[] {
     args.push('--site', input.site);
   }
 
-  if (input.days !== undefined && input.days !== 30) {
-    args.push('--days', input.days.toString());
-  }
+  // Always pass days and limit: the CLI defaults differ (28 days, 1000 rows)
+  // from this schema's (30, 100).
+  args.push('--days', String(input.days ?? 30));
 
   if (input.dimensions !== undefined && input.dimensions !== 'query,page') {
     args.push('--dimensions', input.dimensions);
   }
 
-  if (input.limit !== undefined && input.limit !== 100) {
-    args.push('--limit', input.limit.toString());
-  }
+  args.push('--limit', String(input.limit ?? 100));
 
   // Always request JSON from the CLI. parseJsonOutput is the ONLY parser that
   // preserves per-page rows; the CLI's own default is `table`
@@ -414,6 +438,17 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
     // real ranking. Leave the fields out instead.
     const positionOmitted = Boolean(meta?.PositionOmitted || meta?.position_omitted);
 
+    const totals = data.site_totals;
+    if (totals && typeof totals === 'object') {
+      result.site_totals = {
+        clicks: totals.clicks ?? 0,
+        impressions: totals.impressions ?? 0,
+        ctr: totals.ctr ?? 0,
+        before_row_filter: totals.before_row_filter !== false,
+      };
+      if (!positionOmitted && typeof totals.position === 'number') result.site_totals.position = totals.position;
+    }
+
     // Parse aggregates
     const agg = data.Aggregates || data.aggregates;
     if (agg) {
@@ -453,6 +488,7 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
       if (meta.SearchType) result.metadata.search_type = meta.SearchType;
       if (meta.Scope) result.metadata.scope = meta.Scope;
       if (meta.PositionOmitted) result.metadata.position_omitted = true;
+      if (meta.Truncated) result.metadata.truncated = true;
     }
 
   } catch (e) {
@@ -568,7 +604,8 @@ export const gscAnalyticsRunTool = {
   description: 'Generate search analytics reports from Google Search Console. Query search performance data including top queries, landing pages, CTR, positions, and more. This is the primary tool for SEO analysis and search performance monitoring. ' +
     'min_position / max_position / min_impressions filter the fetched top rows server-side (row_filter reports rows considered vs kept). ' +
     'Returns data_through: the last date Search Console has final data for. ' +
-    'scope=generativeAi limits clicks/impressions/CTR to AI Overviews, AI Mode and Discover generative AI (data from 2026-05-18; no position, no query dimension; search_type web, webMultimodal or discover). ' +
+    'aggregates sum the returned rows only. When rows reach limit, metadata.truncated is true and site_totals gives the query totals from one extra request (before row filters); they can differ from by-page or by-query sums, which Search Console aggregates differently and which drop anonymized queries. ' +
+    `scope=generativeAi limits clicks/impressions/CTR to AI Overviews, AI Mode and Discover generative AI (data from 2026-05-18; no position, no query dimension; search_type ${GENERATIVE_AI_SEARCH_TYPES.join(', ')}). ` +
     'site also accepts platform properties (sc-creator-profile:..., YouTube/Instagram/TikTok/X profiles verified in Search Console).',
   inputSchema: {
     type: 'object',
@@ -594,7 +631,7 @@ export const gscAnalyticsRunTool = {
       },
       limit: {
         type: 'number',
-        description: 'Maximum rows to return (1-25000). Default: 100.',
+        description: 'Maximum rows to return (1-25000). Default: 100. When the result hits it, metadata.truncated is true and site_totals carries the query totals.',
         default: 100,
         minimum: 1,
         maximum: 25000,
@@ -619,7 +656,7 @@ export const gscAnalyticsRunTool = {
       search_type: {
         type: 'string',
         enum: ['web', 'image', 'video', 'news', 'discover', 'googleNews', 'webMultimodal'],
-        description: 'Search type. Default: web.',
+        description: `Search type. Default: web. With scope generativeAi only ${GENERATIVE_AI_SEARCH_TYPES.join(', ')}.`,
       },
       scope: {
         type: 'string',

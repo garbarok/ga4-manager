@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `ga4 gsc analytics run`: when the rows reach `--limit`, `Metadata.Truncated` is true and one extra request without dimensions adds `site_totals` (clicks, impressions, CTR and position, which is left out for `--scope generativeAi`), taken before the row filters. Table and markdown output add a one-line note. `Aggregates` still sum the returned rows; a complete result makes no extra request and its JSON is unchanged.
 - `ga4 update`: replaces the binary with the latest GitHub release (or `--version X.Y.Z`) after checking it against `checksums.txt`. `--check` only reports versions. It also prints the latest `ga4-manager-mcp` version on npm and how each MCP install picks it up. Development builds need `--force`.
 - `ga4 gsc analytics run --scope generativeAi`: clicks, impressions and CTR from AI Overviews, AI Mode and Discover generative AI only (Search Console API, December 2026). Data from 2026-05-18; no position and no `query` dimension. `--type` picks the search type (`web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal`); `generativeAi` takes `web`, `webMultimodal` or `discover`. The Go SDK lacks the `scope` field, so these queries are sent as raw JSON with the same ADC credentials.
 - Platform properties (`sc-creator-profile:…`, YouTube, Instagram, TikTok or X profiles) are accepted as `search_console.site_url` and marked in `ga4 gsc whoami` (`platform` in JSON).

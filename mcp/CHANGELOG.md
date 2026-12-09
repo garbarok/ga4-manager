@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `gsc_analytics_run` returns `metadata.truncated` and `site_totals` (the query totals from one extra request, before row filters) when the rows reach `limit`. `aggregates` still sum the returned rows.
+
+### Fixed
+
+- `gsc_analytics_run` without `limit` returned up to 1000 rows (the CLI default) instead of the documented 100, and without `days` queried 28 days instead of 30: it now always passes `--limit` and `--days`. `gsc_index_coverage` passes `--days`, `--state` and `--top-issues` explicitly as well.
+- `gsc_analytics_run` rejects `scope: generativeAi` with a `search_type` other than `web`, `webMultimodal` or `discover` as `INVALID_INPUT`, instead of failing in the CLI as `CLI_FAILED`.
+
 ## [5.2.2] - 2026-12-09
 
 ### Fixed
