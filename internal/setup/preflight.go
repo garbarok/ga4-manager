@@ -165,9 +165,9 @@ func (pv *PreflightValidator) ValidateConfigSchema() ValidationResult {
 		}
 
 		// Validate site URL format
-		if !strings.HasPrefix(siteURL, "sc-domain:") && !strings.HasPrefix(siteURL, "http://") && !strings.HasPrefix(siteURL, "https://") {
+		if !strings.HasPrefix(siteURL, "sc-domain:") && !strings.HasPrefix(siteURL, "sc-creator-profile:") && !strings.HasPrefix(siteURL, "http://") && !strings.HasPrefix(siteURL, "https://") {
 			result.Status = ValidationFailed
-			result.Error = fmt.Errorf("invalid site_url format (must start with sc-domain:, http://, or https://)")
+			result.Error = fmt.Errorf("invalid site_url format (must start with sc-domain:, sc-creator-profile:, http://, or https://)")
 			return result
 		}
 	}

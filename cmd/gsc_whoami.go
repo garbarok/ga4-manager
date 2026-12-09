@@ -135,6 +135,11 @@ func displayWhoamiTable(r whoamiReport) {
 		return
 	}
 	for _, s := range r.Sites {
+		if s.Platform {
+			color.Cyan("◆ %s", s.SiteURL)
+			fmt.Printf("    %s — platform property (search analytics only)\n", s.PermissionLevel)
+			continue
+		}
 		if s.CanWrite {
 			color.Green("✓ %s", s.SiteURL)
 			fmt.Printf("    %s — read + write (sitemap submit/delete allowed)\n", s.PermissionLevel)

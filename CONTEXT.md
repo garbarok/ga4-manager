@@ -58,7 +58,10 @@ Avoid: "deleting a dimension", "removing a metric" (unless you mean the config e
 The idempotent operation of creating GA4 resources from a YAML config file. Resources that already exist are skipped (not overwritten). Supports `--dry-run` to preview without applying.
 
 ### GSC site
-A Search Console verified property. Two formats: `sc-domain:example.com` (domain property, covers all subdomains and protocols) or `https://example.com/` (URL-prefix property, covers exact prefix only).
+A Search Console verified property. Three formats: `sc-domain:example.com` (domain property, covers all subdomains and protocols), `https://example.com/` (URL-prefix property, covers exact prefix only), or `sc-creator-profile:tiktok.com/user/xyz` (platform property: a YouTube, Instagram, TikTok or X profile; search analytics only, no sitemaps or URL inspection).
+
+### Generative AI scope
+The Search Analytics `scope=generativeAi` slice: clicks, impressions and CTR from AI Overviews, AI Mode and Discover generative AI only. No position, no query dimension; data from 2026-05-18. The default scope is `overall`.
 
 Avoid: "GSC property", "Search Console account".
 

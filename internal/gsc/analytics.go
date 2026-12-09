@@ -17,6 +17,8 @@ type SearchAnalyticsQuery struct {
 	RowLimit   int                                 // Maximum rows to return (paginated in 25,000-row pages)
 	Filters    []*searchconsole.ApiDimensionFilter // Filters to apply
 	DataState  string                              // "all" or "final" (default: final)
+	Type       string                              // Search type: web (default), image, video, news, discover, googleNews, webMultimodal
+	Scope      string                              // "overall" (default) or "generativeAi"
 }
 
 // SearchAnalyticsReport represents the result of a search analytics query
@@ -59,6 +61,11 @@ type ReportMetadata struct {
 	Dimensions  []string  // Dimensions requested
 	RowLimit    int       // Row limit applied
 	FilterCount int       // Number of filters applied
+	SearchType  string    `json:",omitempty"` // Search type queried (empty = web)
+	Scope       string    `json:",omitempty"` // Scope queried (empty = overall)
+	// PositionOmitted is true when the API returns no position (generativeAi
+	// scope): Position and AveragePosition are then 0 and carry no meaning.
+	PositionOmitted bool `json:",omitempty"`
 }
 
 // maxRowsPerPage is the maximum number of rows the GSC Search Analytics API
@@ -148,9 +155,16 @@ func (c *Client) QuerySearchAnalytics(query *SearchAnalyticsQuery) (*SearchAnaly
 			StartRow:              startRow,
 			DataState:             query.DataState,
 			DimensionFilterGroups: filterGroups,
+			Type:                  query.Type,
 		}
 
-		response, err := c.service.Searchanalytics.Query(query.SiteURL, request).Context(c.ctx).Do()
+		var response *searchconsole.SearchAnalyticsQueryResponse
+		var err error
+		if query.Scope != "" && query.Scope != ScopeOverall {
+			response, err = c.queryScopedPage(query.SiteURL, query.Scope, request)
+		} else {
+			response, err = c.service.Searchanalytics.Query(query.SiteURL, request).Context(c.ctx).Do()
+		}
 		if err != nil {
 			c.logger.Error("search analytics query failed",
 				"site_url", query.SiteURL,
@@ -187,12 +201,15 @@ func (c *Client) transformSearchAnalyticsResponse(query *SearchAnalyticsQuery, r
 		SiteURL: query.SiteURL,
 		Rows:    make([]SearchAnalyticsRow, 0, len(response.Rows)),
 		Metadata: ReportMetadata{
-			QueryDate:   time.Now(),
-			StartDate:   query.StartDate,
-			EndDate:     query.EndDate,
-			Dimensions:  query.Dimensions,
-			RowLimit:    query.RowLimit,
-			FilterCount: len(query.Filters),
+			QueryDate:       time.Now(),
+			StartDate:       query.StartDate,
+			EndDate:         query.EndDate,
+			Dimensions:      query.Dimensions,
+			RowLimit:        query.RowLimit,
+			FilterCount:     len(query.Filters),
+			SearchType:      query.Type,
+			Scope:           query.Scope,
+			PositionOmitted: query.Scope == ScopeGenerativeAI,
 		},
 	}
 
@@ -367,6 +384,10 @@ func (c *Client) validateSearchQuery(query *SearchAnalyticsQuery) error {
 
 	// Validate dimensions
 	if err := ValidateDimensions(query.Dimensions); err != nil {
+		return err
+	}
+
+	if err := ValidateScope(query.Scope, query.Type, query.Dimensions); err != nil {
 		return err
 	}
 

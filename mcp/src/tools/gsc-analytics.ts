@@ -49,11 +49,18 @@ export const gscAnalyticsRunInputSchema = z.object({
   max_position: z.number().min(0).optional(),
   /** Keep rows with at least this many impressions */
   min_impressions: z.number().int().min(0).optional(),
+  /** Search type (default web) */
+  search_type: z.enum(['web', 'image', 'video', 'news', 'discover', 'googleNews', 'webMultimodal']).optional(),
+  /** overall (default) or generativeAi: AI Overviews, AI Mode and Discover generative AI only */
+  scope: z.enum(['overall', 'generativeAi']).optional(),
 }).refine(
   (data) => data.site || data.config,
   {
     error: 'Either site or config must be provided',
   }
+).refine(
+  (data) => data.scope !== 'generativeAi' || (data.min_position === undefined && data.max_position === undefined),
+  { error: 'scope generativeAi returns no position: drop min_position / max_position' },
 );
 
 export type GscAnalyticsRunInput = z.infer<typeof gscAnalyticsRunInputSchema>;
@@ -68,6 +75,10 @@ export interface AnalyticsQueryMetadata {
   dimensions: string[];
   row_limit: number;
   filter_count: number;
+  search_type?: string;
+  scope?: string;
+  /** True for scope generativeAi: positions are 0 and carry no meaning. */
+  position_omitted?: boolean;
 }
 
 /**
@@ -215,6 +226,8 @@ export function buildAnalyticsRunArgs(input: GscAnalyticsRunInput): string[] {
   if (input.min_position !== undefined) args.push('--min-position', String(input.min_position));
   if (input.max_position !== undefined) args.push('--max-position', String(input.max_position));
   if (input.min_impressions !== undefined) args.push('--min-impressions', String(input.min_impressions));
+  if (input.search_type) args.push('--type', input.search_type);
+  if (input.scope) args.push('--scope', input.scope);
 
   return args;
 }
@@ -425,6 +438,9 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
         row_limit: meta.RowLimit || meta.row_limit || 0,
         filter_count: meta.FilterCount || meta.filter_count || 0,
       };
+      if (meta.SearchType) result.metadata.search_type = meta.SearchType;
+      if (meta.Scope) result.metadata.scope = meta.Scope;
+      if (meta.PositionOmitted) result.metadata.position_omitted = true;
     }
 
   } catch (e) {
@@ -539,13 +555,15 @@ export const gscAnalyticsRunTool = {
   name: 'gsc_analytics_run',
   description: 'Generate search analytics reports from Google Search Console. Query search performance data including top queries, landing pages, CTR, positions, and more. This is the primary tool for SEO analysis and search performance monitoring. ' +
     'min_position / max_position / min_impressions filter the fetched top rows server-side (row_filter reports rows considered vs kept). ' +
-    'Returns data_through: the last date Search Console has final data for.',
+    'Returns data_through: the last date Search Console has final data for. ' +
+    'scope=generativeAi limits clicks/impressions/CTR to AI Overviews, AI Mode and Discover generative AI (data from 2026-05-18; no position, no query dimension; search_type web, webMultimodal or discover). ' +
+    'site also accepts platform properties (sc-creator-profile:..., YouTube/Instagram/TikTok/X profiles verified in Search Console).',
   inputSchema: {
     type: 'object',
     properties: {
       site: {
         type: 'string',
-        description: 'Site URL: domain property (sc-domain:example.com) or URL prefix (https://example.com/). Required unless config is provided.',
+        description: 'Site URL: domain property (sc-domain:example.com), URL prefix (https://example.com/) or platform property (sc-creator-profile:tiktok.com/user/xyz). Required unless config is provided.',
       },
       config: {
         type: 'string',
@@ -586,6 +604,16 @@ export const gscAnalyticsRunTool = {
       min_impressions: {
         type: 'number',
         description: 'Keep rows with at least this many impressions.',
+      },
+      search_type: {
+        type: 'string',
+        enum: ['web', 'image', 'video', 'news', 'discover', 'googleNews', 'webMultimodal'],
+        description: 'Search type. Default: web.',
+      },
+      scope: {
+        type: 'string',
+        enum: ['overall', 'generativeAi'],
+        description: 'overall (default) or generativeAi: clicks, impressions and CTR from AI Overviews, AI Mode and Discover generative AI only. No position (metadata.position_omitted) and no query dimension; use dimensions page, date, country or device.',
       },
     },
     // Note: Zod schema handles mutual exclusivity validation

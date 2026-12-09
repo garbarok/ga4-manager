@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `ga4 gsc analytics run --scope generativeAi`: clicks, impressions and CTR from AI Overviews, AI Mode and Discover generative AI only (Search Console API, December 2026). Data from 2026-05-18; no position and no `query` dimension. `--type` picks the search type (`web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal`); `generativeAi` takes `web`, `webMultimodal` or `discover`. The Go SDK lacks the `scope` field, so these queries are sent as raw JSON with the same ADC credentials.
+- Platform properties (`sc-creator-profile:…`, YouTube, Instagram, TikTok or X profiles) are accepted as `search_console.site_url` and marked in `ga4 gsc whoami` (`platform` in JSON).
 - **OpenSEO parity in the MCP server and the new `ga4m` CLI.** Covers the site crawl audit with Lighthouse, Search Console × GA4 page opportunities, change impact, GA4 organic reports, project context, rank and AI-visibility tracking, the keyword workspace, SERP competitors, saved reports, the lookup cache, the cost gate and workflow prompts. See `mcp/CHANGELOG.md` and ADR-0006.
 - `ga4 gsc analytics run --min-position --max-position --min-impressions`: filters over the fetched top rows. JSON output gains `row_filter` and `data_through`.
 - `data_through` in every `ga4 gsc` diagnostic's JSON envelope (`gsc.DataThrough`, `diagcmd.AttachDataThrough`): the last date with final Search Console data. Each diagnostic now uses one more quota unit.
