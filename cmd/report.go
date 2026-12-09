@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -89,7 +90,7 @@ func executeReport(cfgPath, projName string, all bool, export, output string) er
 func handleReportAction() {
 	projectPath, err := tui.RunProjectSelector()
 	if err != nil {
-		if err == tui.ErrBackToMenu || err.Error() == "no project selected" {
+		if errors.Is(err, tui.ErrBackToMenu) || errors.Is(err, tui.ErrNoProjectSelected) {
 			return
 		}
 		fmt.Fprintf(os.Stderr, "Error selecting project: %v\n", err)
@@ -121,7 +122,7 @@ func handleReportAction() {
 func handleExportAction() {
 	projectPath, err := tui.RunProjectSelector()
 	if err != nil {
-		if err == tui.ErrBackToMenu || err.Error() == "no project selected" {
+		if errors.Is(err, tui.ErrBackToMenu) || errors.Is(err, tui.ErrNoProjectSelected) {
 			return
 		}
 		fmt.Fprintf(os.Stderr, "Error selecting project: %v\n", err)

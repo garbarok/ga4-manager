@@ -311,6 +311,8 @@ func (pt *ProgressTracker) GenerateSummary() string {
 			failed++
 		case StepSkipped:
 			skipped++
+		case StepPending, StepInProgress:
+			// not finished; not counted
 		}
 	}
 

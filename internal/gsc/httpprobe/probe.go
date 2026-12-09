@@ -209,6 +209,8 @@ func ParseAlternates(r io.Reader, base *url.URL) ([]Alternate, error) {
 				continue
 			}
 			alts = append(alts, Alternate{Lang: lang, Href: base.ResolveReference(ref).String()})
+		default:
+			// text, end tags, comments and doctypes carry no hreflang links
 		}
 	}
 }
