@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -80,17 +81,17 @@ export function buildHealthArgs(input: GscHealthInput): string[] {
 }
 
 export function parseHealthOutput(stdout: string): HealthOutput {
-  const parsed = JSON.parse(stdout) as Partial<HealthOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_health') as Partial<HealthOutput>
   if (parsed.command !== 'gsc_health') {
-    throw new Error(
+    throw cliOutputError('gsc_health',
       `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_health)`,
     )
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_health', 'CLI output missing site or generated_at')
   }
   if (!Array.isArray(parsed.results) || typeof parsed.quota_used !== 'number') {
-    throw new Error('CLI output missing results or quota_used')
+    throw cliOutputError('gsc_health', 'CLI output missing results or quota_used')
   }
   return parsed as HealthOutput
 }

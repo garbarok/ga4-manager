@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -109,17 +110,17 @@ export function buildOpportunitiesArgs(input: GscOpportunitiesInput): string[] {
 }
 
 export function parseOpportunitiesOutput(stdout: string): OpportunitiesOutput {
-  const parsed = JSON.parse(stdout) as Partial<OpportunitiesOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_opportunities') as Partial<OpportunitiesOutput>
   if (parsed.command !== 'gsc_opportunities') {
-    throw new Error(
+    throw cliOutputError('gsc_opportunities',
       `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_opportunities)`,
     )
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_opportunities', 'CLI output missing site or generated_at')
   }
   if (!Array.isArray(parsed.results) || typeof parsed.quota_used !== 'number') {
-    throw new Error('CLI output missing results or quota_used')
+    throw cliOutputError('gsc_opportunities', 'CLI output missing results or quota_used')
   }
   return parsed as OpportunitiesOutput
 }

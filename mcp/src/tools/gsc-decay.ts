@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -92,17 +93,17 @@ export function buildDecayArgs(input: GscDecayInput): string[] {
 }
 
 export function parseDecayOutput(stdout: string): DecayOutput {
-  const parsed = JSON.parse(stdout) as Partial<DecayOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_decay') as Partial<DecayOutput>
   if (parsed.command !== 'gsc_decay') {
-    throw new Error(
+    throw cliOutputError('gsc_decay',
       `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_decay)`,
     )
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_decay', 'CLI output missing site or generated_at')
   }
   if (!Array.isArray(parsed.results) || typeof parsed.quota_used !== 'number') {
-    throw new Error('CLI output missing results or quota_used')
+    throw cliOutputError('gsc_decay', 'CLI output missing results or quota_used')
   }
   return parsed as DecayOutput
 }

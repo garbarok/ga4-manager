@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -94,17 +95,17 @@ export function buildCTRAnomalyArgs(input: GscCTRAnomalyInput): string[] {
 }
 
 export function parseCTRAnomalyOutput(stdout: string): CTRAnomalyOutput {
-  const parsed = JSON.parse(stdout) as Partial<CTRAnomalyOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_ctr_anomaly') as Partial<CTRAnomalyOutput>
   if (parsed.command !== 'gsc_ctr_anomaly') {
-    throw new Error(
+    throw cliOutputError('gsc_ctr_anomaly',
       `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_ctr_anomaly)`,
     )
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_ctr_anomaly', 'CLI output missing site or generated_at')
   }
   if (!Array.isArray(parsed.results) || typeof parsed.quota_used !== 'number') {
-    throw new Error('CLI output missing results or quota_used')
+    throw cliOutputError('gsc_ctr_anomaly', 'CLI output missing results or quota_used')
   }
   return parsed as CTRAnomalyOutput
 }
