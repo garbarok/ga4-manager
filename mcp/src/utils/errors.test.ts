@@ -106,6 +106,7 @@ describe('stderrMessage', () => {
 
   it('stops the API message at a quote and finds it mid-line', () => {
     expect(stderrMessage('failed: googleapi: Error 500: backend broke"details" more')).toBe('googleapi: Error 500: backend broke')
+    expect(stderrMessage('googleapi: Error 500: x "d"')).toBe('googleapi: Error 500: x')
   })
 
   it('ignores malformed API errors', () => {
@@ -120,6 +121,8 @@ describe('stderrMessage', () => {
   it('uses the first Error: or cross-mark line, with the prefix removed', () => {
     expect(stderrMessage('info\nError: first\nError: second')).toBe('first')
     expect(stderrMessage('✗Failed to list')).toBe('Failed to list')
+    expect(stderrMessage('info\n✗ Error: failed')).toBe('failed')
+    expect(stderrMessage('✗ conv_a: API error occurred\nlast')).toBe('conv_a: API error occurred')
     expect(stderrMessage('Error occurred')).toBe('Error occurred')
     expect(stderrMessage('Errors found\nlast')).toBe('last')
     expect(stderrMessage('an Error: inline\nlast')).toBe('last')
