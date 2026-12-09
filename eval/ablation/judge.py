@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-runs = sorted(p for p in Path(sys.argv[1]).iterdir() if (p / "diff.patch").exists() and re.match(r"T\d-[ABC]-r[1-9]$", p.name))
+runs = sorted(p for p in Path(sys.argv[1]).iterdir() if (p / "diff.patch").exists() and re.match(r"[TH]\d-[ABC]-r[1-9]$", p.name))
 random.shuffle(runs)
 template = (HERE / "judge_prompt.md").read_text()
 neutral = Path.home() / ".cache/ga4-ablation/judge-cwd"
@@ -16,7 +16,7 @@ neutral.mkdir(parents=True, exist_ok=True)
 def blind(diff: str) -> str:
     out = []
     for line in diff.splitlines():
-        if line.startswith("index ") or re.search(r"/Users/|\.cache/ga4-ablation|T\d-[ABC]-r\d", line):
+        if line.startswith("index ") or re.search(r"/Users/|\.cache/ga4-ablation|[TH]\d-[ABC]-r\d", line):
             continue
         out.append(line)
     s = "\n".join(out)

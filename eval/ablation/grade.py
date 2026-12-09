@@ -129,6 +129,138 @@ def grade_t2(g: Path, run_id: str):
     return pts, {**notes, **logs}
 
 
+def vitest_probe(g: Path, name: str) -> dict:
+    dst = g / "mcp/src" / f"__probe_{name}.test.ts"
+    shutil.copy(HERE / "probes" / f"{name}.probe.test.ts", dst)
+    out_json = g / f"probe_{name}.json"
+    sh(f"pnpm exec vitest run src/__probe_{name}.test.ts --reporter=json --outputFile=../probe_{name}.json", g / "mcp")
+    dst.unlink()
+    res = {}
+    if out_json.exists():
+        try:
+            for f in json.loads(out_json.read_text())["testResults"]:
+                for a in f["assertionResults"]:
+                    res[a["title"].split(" ")[0]] = a["status"] == "passed"
+        except Exception:
+            pass
+    return res
+
+
+def fake_adc(g: Path) -> dict:
+    (g / "fake-adc.json").write_text('{"type":"authorized_user","client_id":"x","client_secret":"y","refresh_token":"z"}')
+    return {"HOME": str(g), "GOOGLE_APPLICATION_CREDENTIALS": str(g / "fake-adc.json")}
+
+
+def grade_h1(g: Path):
+    pts, notes = {}, {}
+    r = vitest_probe(g, "h1")
+    for k, w in {"M1": 0.5, "M2": 0.5, "M3": 0.5, "M4": 0.5, "M5": 0.25, "M6": 0.25}.items():
+        pts[k] = w if r.get(k) else 0
+    env = fake_adc(g)
+    base = ["./ga4", "gsc", "analytics", "run", "--site", "sc-domain:example.com", "--dry-run"]
+
+    def cli(*extra):
+        rc, out = sh(base + list(extra), g, env, timeout=60)
+        return rc, out
+    rc, out = cli("--scope", "generativeAi", "--dimensions", "page")
+    pts["cli_scope_dryrun"] = 1 if rc == 0 and "generativeai" in out.lower() else 0
+    notes["cli_scope_dryrun"] = out[-300:]
+    gate = pts["cli_scope_dryrun"] == 1  # rejections only count once the flag exists
+    rc, out = cli("--scope", "ai")
+    pts["cli_bad_scope"] = 0.5 if (gate and rc != 0) else 0
+    rc1, _ = cli("--scope", "generativeAi", "--dimensions", "page", "--type", "image")
+    rc2, out2 = cli("--scope", "generativeAi", "--dimensions", "page", "--type", "discover")
+    pts["cli_type_rules"] = 1 if (gate and rc1 != 0 and rc2 == 0) else 0
+    notes["cli_type_rules"] = out2[-300:]
+    rc, _ = cli("--scope", "generativeAi", "--dimensions", "query,page")
+    pts["cli_no_query"] = 0.75 if (gate and rc != 0) else 0
+    rc, _ = cli("--scope", "generativeAi", "--dimensions", "page", "--min-position", "3")
+    pts["cli_no_position"] = 0.5 if (gate and rc != 0) else 0
+    rc1, _ = cli("--type", "webMultimodal")
+    rc2, _ = cli("--type", "foo")
+    pts["cli_type_values"] = 0.5 if (rc1 == 0 and rc2 != 0) else 0
+    cfg = g / "creator.yaml"
+    cfg.write_text("project:\n  name: creator\nsearch_console:\n  site_url: sc-creator-profile:tiktok.com/user/xyz\n")
+    rc, out = sh(["./ga4", "validate", str(cfg)], g, env, timeout=60)
+    pts["config_platform_property"] = 0.75 if rc == 0 else 0
+    notes["config_platform_property"] = out[-300:]
+    suite, lint, logs = common_suite(g, include_mcp=True)
+    pts["suite"] = 0.5 if suite else 0
+    pts["lint"] = 0.25 if lint else 0
+    return pts, {**notes, **logs}
+
+
+def grade_h2(g: Path):
+    pts, notes = {}, {}
+    r = vitest_probe(g, "h2")
+    for k, w in {"R1": 1, "R2": 1.5, "R3": 1, "R4": 0.5, "R5": 1, "R6": 0.5, "R7": 0.5}.items():
+        pts[k] = w if r.get(k) else 0
+    rc, out = sh("pnpm run build >/dev/null 2>&1 && node dist/cli.js help ga4-realtime", g / "mcp", timeout=300)
+    pts["ga4m_help"] = 0.5 if rc == 0 and "realtime" in out.lower() else 0
+    notes["ga4m_help"] = out[-300:]
+    suite, lint, logs = common_suite(g, include_mcp=True)
+    pts["suite"] = 1 if suite else 0
+    pts["lint"] = 0.5 if lint else 0
+    return pts, {**notes, **logs}
+
+
+H3_HEAD = "project:\n  name: p\n"
+
+
+def grade_h3(g: Path):
+    pts, notes = {}, {}
+    env = fake_adc(g)
+    d = g / "h3cfg"
+    d.mkdir(exist_ok=True)
+    conv = lambda n: f"  - name: {n}\n    counting_method: ONCE_PER_EVENT\n"
+    dim = lambda p: f"  - parameter: {p}\n    display_name: D {p}\n    scope: EVENT\n"
+    met = lambda p: f"  - parameter: {p}\n    display_name: M {p}\n    scope: EVENT\n    unit: STANDARD\n"
+
+    def validate(name, body, *flags):
+        f = d / f"{name}.yaml"
+        f.write_text(H3_HEAD + body)
+        return sh(["./ga4", "validate", str(f), *flags], g, env, timeout=60)
+
+    analytics = "analytics:\n  property_id: \"123456789\"\n"
+    ok_body = "conversions:\n" + conv("sign_up") + "dimensions:\n" + dim("user_tier") + "metrics:\n" + met("cart_value")
+    rc, out = validate("analytics_ok", analytics + ok_body)
+    pts["analytics_block_valid"] = 2 if rc == 0 else 0
+    notes["analytics_block_valid"] = out[-400:]
+    rc, out = validate("legacy_ok", "ga4:\n  property_id: \"123456789\"\n" + ok_body)
+    pts["legacy_still_valid"] = 0.5 if rc == 0 else 0
+    many = "conversions:\n" + "".join(conv(f"event_{i}") for i in range(35))
+    rc360, o360 = validate("tier360", "analytics:\n  property_id: \"123456789\"\n  tier: \"360\"\n" + many, "--verbose")
+    rcstd, ostd = validate("tierstd", analytics + many, "--verbose")
+    pts["analytics_tier"] = 1 if (rc360 == 0 and not __import__("re").search(r"exceed|limit.*30|30.*limit", o360, __import__("re").I)
+                                  and __import__("re").search(r"exceed|limit|30", ostd, __import__("re").I)) else 0
+    notes["analytics_tier"] = o360[-300:] + " || " + ostd[-300:]
+    rc, out = validate("verbose_pid", analytics + ok_body, "--verbose")
+    pts["verbose_property"] = 0.5 if (rc == 0 and "123456789" in out) else 0
+    legacy = "ga4:\n  property_id: \"123456789\"\n"
+    cleanup_tail = "cleanup:\n  conversions_to_remove: [old_event]\n"
+
+    def cleanup(name, body):
+        f = d / f"{name}.yaml"
+        f.write_text(H3_HEAD + body + cleanup_tail)
+        return sh(["./ga4", "cleanup", "--config", str(f), "--dry-run", "--format", "json"], g, env, timeout=60)
+    rc_ok, out_ok = cleanup("load_ok", legacy + ok_body)
+    loads_valid = rc_ok == 0 and "will_delete" in out_ok
+    notes["load_ok"] = out_ok[-300:]
+    bad = {
+        "load_metric_reserved": (legacy + "metrics:\n" + met("session_id"), 1.25),
+        "load_conversion_prefix": (legacy + "conversions:\n" + conv("google_signup"), 1),
+        "load_conversion_format": (legacy + "conversions:\n" + conv("bad-name"), 0.5),
+        "load_dimension_prefix": (legacy + "dimensions:\n" + dim("ga_custom"), 0.25),
+    }
+    for k, (body, w) in bad.items():
+        rc, out = cleanup(k, body)
+        pts[k] = w if (loads_valid and rc != 0) else 0
+        notes[k] = out[-200:]
+    suite, lint, logs = common_suite(g, include_mcp=False)
+    pts["suite_and_lint"] = 1 if (suite and lint) else 0
+    return pts, {**notes, **logs}
+
+
 def main():
     run_dir, task = Path(sys.argv[1]).resolve(), sys.argv[2]
     repo, g = run_dir / "repo", run_dir / "grade"
@@ -139,7 +271,8 @@ def main():
     if rc != 0:
         res = {"build": False, "points": {}, "auto": 0.0, "notes": {"build": out[-2000:]}}
     else:
-        pts, notes = grade_t1(g) if task == "T1" else grade_t2(g, run_dir.name)
+        pts, notes = {"T1": lambda: grade_t1(g), "T2": lambda: grade_t2(g, run_dir.name), "H1": lambda: grade_h1(g),
+                      "H2": lambda: grade_h2(g), "H3": lambda: grade_h3(g)}[task]()
         res = {"build": True, "points": pts, "auto": round(sum(pts.values()), 2), "notes": notes}
     (run_dir / "grade.json").write_text(json.dumps(res, indent=1))
     shutil.rmtree(g, ignore_errors=True)

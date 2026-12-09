@@ -27,3 +27,23 @@ Prune rule: SKILLS+PROCESS (A vs B) delta +0 / +0 → DELETE. DOMAIN (B vs C) de
 ## Rerun
 
 `make_snapshot.py`, `run_agent.sh`, `grade.py`, `judge.py`, `audit.py`; T2 probes need `probes/t2_setup_volume.sh` (case-sensitive APFS).
+
+# Round 2: harder tasks (2026-12-09)
+
+Pre-registered in 1e4d5d8. Per-run data: `results/runs-h.jsonl`, `results/scorecard-h.txt`.
+Text came from each task's own base commit, so no doc described a later solution.
+
+| Task | A full | B domain | C root | Mean cost A / B / C | Mean turns A / B / C |
+|------|--------|----------|--------|---------------------|----------------------|
+| H1 #86 replay (17 files) | 10.25 | 10.25 | 10.25 | $0.85 / $0.74 / $0.73 | 27.7 / 27.7 / 23.3 |
+| H2 #53 new `ga4_realtime` tool | 10 | 10 | 10 | $0.41 / $0.37 / $0.34 | 10.0 / 10.3 / 12.0 |
+| H3 6a61889 replay | 10 | 10 | 10 | $0.31 / $0.26 / $0.25 | 9.0 / 10.0 / 10.7 |
+
+Medians out of 10 (H1 tops out at 10.25: 8.25 probe points + 2 judge points). Prune rule: SKILLS+PROCESS deltas 0 / 0 / 0 → DELETE; DOMAIN deltas 0 / 0 / 0 → DELETE. Nothing to restore.
+
+- Probe fix: H2's R4 assumed comma-separated `metrics`; the issue did not fix the input type and 5 runs used arrays.
+  The probe now accepts either form, and all 9 H2 runs were regraded (6 of the 9 had lost 0.5 on R4; all now score 8.0).
+- Every condition-A and condition-B run opened `ga4-constraints.md`; condition-B H2 runs also read ADR-0003 and ADR-0006 (registry, CLI parity).
+  Reading them changed nothing measurable. Runs that loaded more text cost more: on H1, condition A cost 16% more than C.
+- No skill was invoked in 27 runs. Leak audit clean.
+- Calibrated probes (base 1.0-1.5, reference 8.0) still saturate: on this repo the code, tests and error messages already carry what the docs said.
