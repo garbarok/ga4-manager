@@ -22,13 +22,17 @@ export default [
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'no-unused-vars': 'off', // Use TypeScript version instead
       'no-undef': 'off', // TypeScript handles this
       'no-control-regex': 'off', // Allow ANSI escape sequences
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', '*.config.js'],
+    files: ['**/*.mjs'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    ignores: ['dist/', 'dist-mcpb/', 'build/', 'node_modules/', '.stryker-tmp/', 'reports/', '*.config.js'],
   },
 ];

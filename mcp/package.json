@@ -51,16 +51,17 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:watch": "vitest watch",
-    "lint": "eslint src/",
+    "lint": "eslint src/ scripts/",
     "pack:mcpb": "bash scripts/build-mcpb.sh",
-    "prepublishOnly": "pnpm run lint && pnpm exec tsc --noEmit && pnpm run test:run --reporter=dot && pnpm run build && pnpm run smoke:pack",
+    "prepublishOnly": "pnpm run lint && pnpm run knip && pnpm exec tsc --noEmit && pnpm run test:run --reporter=dot && pnpm run build && pnpm run smoke:pack",
     "smoke:pack": "node scripts/pack-smoke.mjs",
-    "manifest:sync": "tsx scripts/sync-manifest-tools.ts"
+    "manifest:sync": "tsx scripts/sync-manifest-tools.ts",
+    "knip": "knip",
+    "mutation": "stryker run"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
     "bottleneck": "^2.19.5",
-    "csv-parse": "^7.0.3",
     "node-html-parser": "^9.0.5",
     "robots-parser": "^3.0.1",
     "tldts": "^7.4.18",
@@ -68,11 +69,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.5",
     "@typescript-eslint/eslint-plugin": "^8.72.0",
     "@typescript-eslint/parser": "^8.72.0",
     "eslint": "^10.13.0",
+    "fast-check": "^4.10.2",
     "globals": "^17.13.0",
+    "google-auth-library": "^11.3.4",
+    "knip": "^6.44.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"

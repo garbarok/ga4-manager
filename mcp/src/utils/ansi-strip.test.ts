@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stripANSI } from '../../src/utils/ansi-strip';
+import { stripANSI } from './ansi-strip.js';
 
 describe('stripANSI', () => {
   it('should remove ANSI color codes', () => {

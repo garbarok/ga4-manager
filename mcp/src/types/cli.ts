@@ -23,34 +23,3 @@ export interface CLIExecuteParams {
   /** Optional timeout in milliseconds (default: 30000) */
   timeout?: number;
 }
-
-/**
- * Parsed CLI output
- */
-export interface ParsedOutput {
-  /** Detected format */
-  format: 'json' | 'table' | 'csv' | 'markdown' | 'text';
-  /** Parsed data */
-  data: unknown;
-  /** Optional parse error message if parsing failed */
-  parseError?: string;
-}
-
-/**
- * Structured error from CLI execution
- */
-export interface CLIError {
-  /** Error code (e.g., 'AUTH_ERROR', 'VALIDATION_ERROR') */
-  code: string;
-  /** Human-readable message */
-  message: string;
-  /** Additional error details */
-  details: {
-    /** Original stderr output */
-    stderr?: string;
-    /** Exit code */
-    exitCode?: number;
-    /** Actionable suggestion */
-    suggestion?: string;
-  };
-}

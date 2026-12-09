@@ -44,7 +44,7 @@ try {
   try {
     await client.connect(transport)
   } catch (err) {
-    throw new Error(`server did not start: ${err.message}\n${stderr}`)
+    throw new Error(`server did not start: ${err.message}\n${stderr}`, { cause: err })
   }
 
   const tools = (await client.listTools()).tools.map((t) => t.name)
