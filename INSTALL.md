@@ -109,7 +109,21 @@ sudo make install
 
 ## Configuration
 
-After installation, set up your Google Cloud credentials. You have **two options**:
+After installation, set up your Google Cloud credentials. The CLI uses the key file named by `GOOGLE_APPLICATION_CREDENTIALS` when it is set, and otherwise falls back to Application Default Credentials (ADC), the same way the MCP server does.
+
+### Option 0: Use your Google account (Application Default Credentials)
+
+No key file and no environment variable: log in once with `gcloud`. User credentials carry only the scopes granted at login, so request them explicitly:
+
+```bash
+gcloud auth application-default login \
+  --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/analytics.edit,https://www.googleapis.com/auth/webmasters
+gcloud auth application-default set-quota-project your-project-id
+```
+
+Read-only scopes (`analytics.readonly`, `webmasters.readonly`, as in [mcp/PERMISSIONS.md](mcp/PERMISSIONS.md)) are enough for reports and `ga4 gsc analytics`; setup, cleanup and sitemap submit/delete need the edit scopes above.
+
+To use a service account key instead, pick one of the options below.
 
 ### Option 1: Add to Shell Configuration (Recommended for Global Use)
 

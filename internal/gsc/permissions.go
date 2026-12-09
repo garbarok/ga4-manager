@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+
+	"github.com/garbarok/ga4-manager/internal/credentials"
 )
 
 // writePermissionLevels are the GSC permission levels that allow write
@@ -70,7 +72,8 @@ func (c *Client) ListSitePermissions() ([]SitePermission, error) {
 	return perms, nil
 }
 
-// ServiceAccountIdentity is the principal behind GOOGLE_APPLICATION_CREDENTIALS.
+// ServiceAccountIdentity is the principal behind GOOGLE_APPLICATION_CREDENTIALS,
+// or behind the gcloud Application Default Credentials file when it is unset.
 type ServiceAccountIdentity struct {
 	ClientEmail    string `json:"client_email"`
 	ProjectID      string `json:"project_id"`
@@ -78,11 +81,11 @@ type ServiceAccountIdentity struct {
 }
 
 // LoadServiceAccountIdentity reads the service-account email and project from
-// the credentials file referenced by GOOGLE_APPLICATION_CREDENTIALS. It is
+// the credentials file in use (GOOGLE_APPLICATION_CREDENTIALS, else gcloud ADC). It is
 // best-effort: a missing file or a non-service-account credential yields empty
 // fields rather than an error, so callers can still report what they know.
 func LoadServiceAccountIdentity() ServiceAccountIdentity {
-	id := ServiceAccountIdentity{CredentialPath: os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")}
+	id := ServiceAccountIdentity{CredentialPath: credentials.Path()}
 	if id.CredentialPath == "" {
 		return id
 	}

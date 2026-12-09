@@ -12,6 +12,7 @@ import (
 	"google.golang.org/api/option"
 
 	"github.com/garbarok/ga4-manager/internal/config"
+	"github.com/garbarok/ga4-manager/internal/credentials"
 	"github.com/garbarok/ga4-manager/internal/validation"
 )
 
@@ -62,21 +63,22 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	client.ctx = ctx
 	client.cancel = cancel
 
-	// Get credentials from environment
-	credsFile := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
-	if credsFile == "" {
+	// GOOGLE_APPLICATION_CREDENTIALS when set, Application Default
+	// Credentials (gcloud) otherwise.
+	creds, err := credentials.Find(ctx, admin.AnalyticsEditScope)
+	if err != nil {
 		cancel()
-		return nil, fmt.Errorf("GOOGLE_APPLICATION_CREDENTIALS not set")
+		return nil, err
 	}
 
 	client.logger.Debug("initializing GA4 client",
-		slog.String("credentials_file", credsFile),
+		slog.String("credentials", credentials.Source()),
 		slog.Float64("rate_limit", client.config.RateLimiting.RequestsPerSecond),
 		slog.Int("burst", client.config.RateLimiting.Burst),
 	)
 
 	// Create admin service with timeout context
-	adminService, err := admin.NewService(ctx, option.WithAuthCredentialsFile(option.ServiceAccount, credsFile))
+	adminService, err := admin.NewService(ctx, option.WithCredentials(creds))
 	if err != nil {
 		cancel()
 		client.logger.Error("failed to create admin service", slog.String("error", err.Error()))

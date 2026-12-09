@@ -69,6 +69,8 @@ linters:
             - "**/internal/tui/**"
             - "**/internal/gsc/httpprobe/**"
             - "**/internal/gsc/state/**"
+            # credtest and the external tests import the package itself.
+            - "**/internal/credentials/credentials.go"
           deny:
             - pkg: github.com/garbarok/ga4-manager/internal
               desc: this is a leaf package; keep it free of project imports

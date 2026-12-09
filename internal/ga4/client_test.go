@@ -6,43 +6,48 @@ import (
 	"testing"
 
 	"github.com/garbarok/ga4-manager/internal/config"
+	"github.com/garbarok/ga4-manager/internal/credentials"
+	"github.com/garbarok/ga4-manager/internal/credentials/credtest"
 	"github.com/stretchr/testify/assert"
 )
 
-// TestNewClient_WithoutCredentials tests that NewClient fails without credentials
+// TestNewClient_WithoutCredentials: no env var and no ADC file is an error
+// that names both ways to authenticate.
 func TestNewClient_WithoutCredentials(t *testing.T) {
-	// Save original env var
-	originalCreds := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
-	defer func() {
-		_ = os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", originalCreds)
-	}()
-
-	// Unset the credential file
-	_ = os.Unsetenv("GOOGLE_APPLICATION_CREDENTIALS")
+	credtest.NoCredentials(t)
 
 	client, err := NewClient()
 
 	assert.Error(t, err)
 	assert.Nil(t, client)
-	assert.Contains(t, err.Error(), "GOOGLE_APPLICATION_CREDENTIALS not set")
+	assert.ErrorIs(t, err, credentials.ErrNotFound)
+	assert.Contains(t, err.Error(), "GOOGLE_APPLICATION_CREDENTIALS")
+	assert.Contains(t, err.Error(), "gcloud auth application-default login")
 }
 
-// TestNewClient_WithInvalidCredentials tests that NewClient fails with invalid credentials file
-func TestNewClient_WithInvalidCredentials(t *testing.T) {
-	// Save original env var
-	originalCreds := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
-	defer func() {
-		_ = os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", originalCreds)
-	}()
+// TestNewClient_WithADC: with the env var unset, gcloud Application Default
+// Credentials are enough to build the client.
+func TestNewClient_WithADC(t *testing.T) {
+	credtest.UserADC(t)
 
-	// Set invalid credentials file path
-	_ = os.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "/nonexistent/path/to/credentials.json")
+	client, err := NewClient()
+
+	assert.NoError(t, err)
+	if assert.NotNil(t, client) {
+		client.Close()
+	}
+}
+
+// TestNewClient_WithInvalidCredentials: a set but missing file is an error,
+// not a silent fallback to ADC.
+func TestNewClient_WithInvalidCredentials(t *testing.T) {
+	t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "/nonexistent/path/to/credentials.json")
 
 	client, err := NewClient()
 
 	assert.Error(t, err)
 	assert.Nil(t, client)
-	assert.Contains(t, err.Error(), "failed to create admin service")
+	assert.Contains(t, err.Error(), "does not exist")
 }
 
 // TestClientClose tests that the client can be closed without panic

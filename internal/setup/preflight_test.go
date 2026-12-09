@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/garbarok/ga4-manager/internal/config"
+	"github.com/garbarok/ga4-manager/internal/credentials/credtest"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -43,4 +44,25 @@ func TestValidateGA4Resources_UniqueDisplayNamesPass(t *testing.T) {
 	result := pv.ValidateGA4Resources()
 
 	assert.Equal(t, ValidationPassed, result.Status)
+}
+
+func TestCheckCredentials_ADC(t *testing.T) {
+	path := credtest.UserADC(t)
+	pv := NewPreflightValidator(&config.ProjectConfig{}, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
+
+	result := pv.CheckCredentials()
+
+	assert.Equal(t, ValidationPassed, result.Status, result.Error)
+	assert.Contains(t, result.Details, path)
+}
+
+func TestCheckCredentials_None(t *testing.T) {
+	credtest.NoCredentials(t)
+	pv := NewPreflightValidator(&config.ProjectConfig{}, nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
+
+	result := pv.CheckCredentials()
+
+	assert.Equal(t, ValidationFailed, result.Status)
+	assert.Contains(t, result.Error.Error(), "GOOGLE_APPLICATION_CREDENTIALS")
+	assert.Contains(t, result.Details, "gcloud auth application-default login --scopes=")
 }

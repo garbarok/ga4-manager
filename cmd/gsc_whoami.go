@@ -26,6 +26,7 @@ to do on Google Search Console.
 
 It prints:
   - the service-account email and GCP project behind GOOGLE_APPLICATION_CREDENTIALS
+    (or the gcloud Application Default Credentials file when it is unset)
   - each accessible property and its permission level
   - whether that permission allows write operations (sitemap submit/delete)
 
