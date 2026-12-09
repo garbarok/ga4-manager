@@ -1,0 +1,104 @@
+name: Deep checks
+
+# Slower checks that search for bugs rather than confirm known behaviour:
+# Go fuzzing and mutation testing (Go and TypeScript). Weekly and on demand;
+# too slow for every pull request.
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: Time per Go fuzz target
+        default: 2m
+
+permissions:
+  contents: read
+
+env:
+  PNPM_VERSION: 12.26.0
+  # Mutation testing tool; pinned to a release older than 30 days.
+  GREMLINS_VERSION: v0.6.0
+
+jobs:
+  fuzz:
+    name: Fuzz ${{ matrix.target.func }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {pkg: ./internal/validation, func: FuzzValidateParameterName}
+          - {pkg: ./internal/validation, func: FuzzValidateEventName}
+          - {pkg: ./internal/validation, func: FuzzValidateDisplayName}
+          - {pkg: ./internal/validation, func: FuzzValidatePropertyID}
+          - {pkg: ./internal/config, func: FuzzParseConfig}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Fuzz
+        env:
+          FUNC: ${{ matrix.target.func }}
+          PKG: ${{ matrix.target.pkg }}
+          FUZZTIME: ${{ inputs.fuzztime || '2m' }}
+        run: go test -run='^$' -fuzz="^${FUNC}\$" -fuzztime="$FUZZTIME" "$PKG"
+      # A failing input is written to <pkg>/testdata/fuzz/<func>/. Commit it
+      # with the fix so it stays in the regression corpus.
+      - name: Upload failing input
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: fuzz-${{ matrix.target.func }}
+          path: internal/**/testdata/fuzz/
+
+  mutation-go:
+    name: Mutation testing (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Gremlins
+        run: |
+          for pkg in ./internal/validation ./internal/config; do
+            go run "github.com/go-gremlins/gremlins/cmd/gremlins@${GREMLINS_VERSION}" \
+              unleash --threshold-efficacy 85 "$pkg"
+          done
+
+  mutation-ts:
+    name: Mutation testing (MCP server)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: mcp/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Stryker (modules listed in stryker.config.json)
+        run: pnpm run mutation
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: stryker-report
+          path: mcp/reports/mutation/

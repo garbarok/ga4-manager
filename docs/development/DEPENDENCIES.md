@@ -177,7 +177,7 @@ These are dependencies pulled in by direct dependencies. They are automatically 
 #### govulncheck
 
 - **Purpose**: Scans Go code for known security vulnerabilities
-- **Usage**: Integrated into tools.go, run with `/Users/ogs/go/bin/govulncheck ./...`
+- **Usage**: Integrated into tools.go, run with `go run golang.org/x/vuln/cmd/govulncheck ./...`
 - **Benefits**: Identifies vulnerable dependencies before they impact production
 - **Database**: Uses Go vulnerability database (automatically updated)
 
@@ -204,7 +204,7 @@ These are dependencies pulled in by direct dependencies. They are automatically 
 - **Last Scan**: 2024-11-22
 - **Results**: All code-affecting vulnerabilities fixed
 - **Remaining**: 9 indirect vulnerabilities in transitive dependencies (not accessed by code)
-- **Frequency**: Run before each release: `/Users/ogs/go/bin/govulncheck ./...`
+- **Frequency**: Run before each release: `go run golang.org/x/vuln/cmd/govulncheck ./...`
 
 ## Dependency Update Strategy
 
@@ -256,7 +256,7 @@ These are dependencies pulled in by direct dependencies. They are automatically 
 go list -u -m all
 
 # Check for vulnerabilities
-/Users/ogs/go/bin/govulncheck ./...
+go run golang.org/x/vuln/cmd/govulncheck ./...
 
 # Update a specific dependency
 go get -u github.com/spf13/cobra
@@ -298,7 +298,7 @@ When updating dependencies:
 
 1. Test with `go test -v ./...`
 2. Run linter: `make lint`
-3. Run security check: `/Users/ogs/go/bin/govulncheck ./...`
+3. Run security check: `go run golang.org/x/vuln/cmd/govulncheck ./...`
 4. Document any breaking changes in commit message
 5. Update this file if rationale changes
 

@@ -1,0 +1,27 @@
+# Dependency updates. The 30-day cooldown matches the supply-chain policy in
+# mcp/pnpm-workspace.yaml (minimumReleaseAge): only releases that have been
+# public for a month are proposed. Security updates are not delayed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 30}
+    groups:
+      actions: {patterns: ["*"]}
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 30}
+    groups:
+      go: {patterns: ["*"]}
+
+  - package-ecosystem: npm
+    directory: /mcp
+    schedule: {interval: monthly}
+    cooldown: {default-days: 30}
+    groups:
+      mcp-dev:
+        dependency-type: development
+        patterns: ["*"]
