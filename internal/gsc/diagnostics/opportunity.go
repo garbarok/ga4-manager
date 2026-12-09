@@ -198,7 +198,7 @@ func OpportunityWith(rows []gsc.SearchAnalyticsRow, opts OpportunityOptions) []O
 			continue
 		}
 
-		query, page := "", ""
+		var query, page string
 		switch len(e.row.Keys) {
 		case 1:
 			page = e.row.Keys[0]

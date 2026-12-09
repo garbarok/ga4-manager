@@ -302,7 +302,7 @@ func confirmCleanup(in *bufio.Reader, out io.Writer) bool {
 func handleCleanupAction() {
 	projectPath, err := tui.RunProjectSelector()
 	if err != nil {
-		if err == tui.ErrBackToMenu || err.Error() == "no project selected" {
+		if errors.Is(err, tui.ErrBackToMenu) || errors.Is(err, tui.ErrNoProjectSelected) {
 			return
 		}
 		fmt.Fprintf(os.Stderr, "Error selecting project: %v\n", err)

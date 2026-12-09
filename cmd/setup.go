@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -125,7 +126,7 @@ func executeSetup(cfgPath, projName string, all, dryRun bool) error {
 func handleSetupAction() {
 	projectPath, err := tui.RunProjectSelector()
 	if err != nil {
-		if err == tui.ErrBackToMenu || err.Error() == "no project selected" {
+		if errors.Is(err, tui.ErrBackToMenu) || errors.Is(err, tui.ErrNoProjectSelected) {
 			return
 		}
 		fmt.Fprintf(os.Stderr, "Error selecting project: %v\n", err)

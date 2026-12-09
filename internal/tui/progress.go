@@ -94,6 +94,8 @@ func (m ProgressModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.current = msg.stepIndex
 			case StepCompleted, StepFailed:
 				m.steps[msg.stepIndex].Duration = time.Since(m.steps[msg.stepIndex].StartTime)
+			case StepPending, StepSkipped:
+				// no timing to record
 			}
 
 			// Check if all steps are done
@@ -202,6 +204,8 @@ func (m ProgressModel) renderSummary() string {
 			failed++
 		case StepSkipped:
 			skipped++
+		case StepPending, StepRunning:
+			// not finished; not counted
 		}
 	}
 

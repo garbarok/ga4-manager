@@ -3,6 +3,99 @@ version: "2"
 run:
   timeout: 5m
 
+linters:
+  enable:
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - depguard
+    - errname
+    - errorlint
+    - exhaustive
+    - forbidigo
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - unconvert
+    - wastedassign
+
+  settings:
+    exhaustive:
+      # A `default:` branch counts as handling the remaining cases.
+      default-signifies-exhaustive: true
+
+    misspell:
+      # internal/gsc/diagnostics/query_language.go holds word lists in
+      # Spanish, Portuguese and French on purpose.
+      ignore-rules: [dividendos, dividendes, simulacion, nto]
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+    forbidigo:
+      forbid:
+        # Configs may use the `analytics:` block or the legacy `ga4:` block.
+        # Read GA4 settings through ProjectConfig.GetPropertyID/GetTier, which
+        # handle both; reading the legacy block directly silently ignores
+        # `analytics:` configs.
+        - pattern: '^.*\.GA4\.(PropertyID|Tier|MeasurementID|DataStreamID)$'
+          msg: use ProjectConfig.GetPropertyID / GetTier, which also read the analytics block
+
+    depguard:
+      rules:
+        # internal/ never depends on the CLI layer.
+        internal-not-cmd:
+          files: ["**/internal/**"]
+          deny:
+            - pkg: github.com/garbarok/ga4-manager/cmd
+              desc: internal packages must not import the CLI layer
+        # Terminal UI libraries stay in the CLI and TUI layers.
+        no-ui-below-cli:
+          files:
+            - "**/internal/**"
+            - "!**/internal/tui/**"
+            - "!**/internal/setup/**"
+          deny:
+            - pkg: github.com/charmbracelet
+              desc: terminal UI belongs in cmd/ or internal/tui
+        # Leaf packages: pure logic with no project dependencies.
+        leaves:
+          files:
+            - "**/internal/validation/**"
+            - "**/internal/render/**"
+            - "**/internal/audit/**"
+            - "**/internal/tui/**"
+            - "**/internal/gsc/httpprobe/**"
+            - "**/internal/gsc/state/**"
+          deny:
+            - pkg: github.com/garbarok/ga4-manager/internal
+              desc: this is a leaf package; keep it free of project imports
+        # GA4 and Search Console clients stay independent.
+        ga4-not-gsc:
+          files: ["**/internal/ga4/**"]
+          deny:
+            - pkg: github.com/garbarok/ga4-manager/internal/gsc
+              desc: internal/ga4 and internal/gsc are independent
+        gsc-not-ga4:
+          files: ["**/internal/gsc/**"]
+          deny:
+            - pkg: github.com/garbarok/ga4-manager/internal/ga4
+              desc: internal/ga4 and internal/gsc are independent
+
+  exclusions:
+    rules:
+      # The legacy accessors themselves, and tests that build legacy configs.
+      - path: internal/(config/types|tui/selector)\.go
+        linters: [forbidigo]
+      - path: _test\.go
+        linters: [forbidigo, noctx]
+      # Interactive install steps (sudo cp/chmod) that the user answers at the
+      # terminal; there is no request context to cancel them with.
+      - path: cmd/install\.go
+        linters: [noctx]
+
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
