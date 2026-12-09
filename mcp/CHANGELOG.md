@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-09
+
+### Changed
+
+- No MCP server changes. Released with `ga4` 5.2.1, which adds `ga4 update`: it updates the `ga4` binary the MCP server calls and reports the latest `ga4-manager-mcp` on npm.
+
 ## [5.2.0] - 2026-12-09
 
 ### Added
