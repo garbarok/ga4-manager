@@ -34,7 +34,7 @@ Prompts: `tasks/T1.md`, `tasks/T2.md`. Same prompt in every condition; it never 
 ## Runs
 
 3 replicates per task x condition = 18 runs. Agent: `claude -p --model sonnet`, `--setting-sources project,local`,
-empty `--strict-mcp-config`, fresh git repo with a single neutral commit, outside any directory with a CLAUDE.md.
+empty `--strict-mcp-config`, user CLAUDE.md excluded via `claudeMdExcludes` (isolation fix found by a pre-run probe, before any scored run), fresh git repo with a single neutral commit, outside any directory with a CLAUDE.md.
 Budget cap $6 per run. An infrastructure crash (no agent turn) is rerun once; anything else is scored as is.
 
 ## Score (0-10 per run)

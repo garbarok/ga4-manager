@@ -27,7 +27,7 @@ def judge(run: Path):
     jid = secrets.token_hex(4)
     task = (HERE / "tasks" / f"{run.name[:2]}.md").read_text()
     prompt = template.replace("{{TASK}}", task).replace("{{DIFF}}", blind((run / "diff.patch").read_text()) or "(empty diff)")
-    r = subprocess.run(["claude", "-p", "--model", "opus", "--tools", "", "--setting-sources", "local",
+    r = subprocess.run(["claude", "-p", "--model", "opus", "--tools", "", "--setting-sources", "local", "--settings", json.dumps({"claudeMdExcludes": [str(Path.home() / ".claude/CLAUDE.md"), str(Path.home() / ".claude/RTK.md")]}),
                         "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}', "--no-session-persistence"],
                        input=prompt, capture_output=True, text=True, cwd=neutral, timeout=600)
     m = re.search(r"\{.*\}", r.stdout, re.S)
