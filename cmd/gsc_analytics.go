@@ -171,6 +171,7 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 	days := gscAnalyticsDays
 	dimensions := strings.Split(gscAnalyticsDimensions, ",")
 	rowLimit := gscAnalyticsRowLimit
+	dimensionsSet := cmd.Flags().Changed("dimensions")
 
 	if gscAnalyticsConfig != "" {
 		cfg, err := config.LoadConfig(gscAnalyticsConfig)
@@ -195,6 +196,7 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 			}
 			if !cmd.Flags().Changed("dimensions") && len(sa.Dimensions) > 0 {
 				dimensions = sa.Dimensions
+				dimensionsSet = true
 			}
 			// Row limit has no config field; the flag value (default or
 			// explicit) always applies.
@@ -202,6 +204,12 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 	} else if siteURL == "" {
 		color.Red("✗ Either --site or --config must be provided")
 		return fmt.Errorf("missing site URL or config file")
+	}
+
+	// The generative AI report has no query dimension, so the default
+	// query,page would always fail: fall back to page.
+	if gscAnalyticsScope == gsc.ScopeGenerativeAI && !dimensionsSet {
+		dimensions = []string{"page"}
 	}
 
 	// Trim whitespace from dimensions

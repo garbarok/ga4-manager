@@ -699,6 +699,16 @@ describe('generative AI scope and search type', () => {
     expect(result.success).toBe(false);
   });
 
+  it('rejects the query dimension with scope generativeAi at input validation', () => {
+    const result = gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'generativeAi', dimensions: 'page, query' });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts scope generativeAi without dimensions and lets the CLI pick page', () => {
+    const input = gscAnalyticsRunInputSchema.parse({ site: 'sc-domain:example.com', scope: 'generativeAi' });
+    expect(buildAnalyticsRunArgs(input)).not.toContain('--dimensions');
+  });
+
   it('rejects unknown scope', () => {
     expect(gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'ai' }).success).toBe(false);
   });
