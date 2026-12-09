@@ -107,7 +107,7 @@ func TestAddSiteTotals_Truncated(t *testing.T) {
 
 	b, _ := json.Marshal(report)
 	t.Logf("%s", b)
-	for _, want := range []string{`"Truncated":true`, `"site_totals":{"clicks":120,"impressions":9000,"ctr":0.0133,"position":7.5,"before_row_filter":true}`, `"TotalClicks":13`} {
+	for _, want := range []string{`"truncated":true`, `"site_totals":{"clicks":120,"impressions":9000,"ctr":0.0133,"position":7.5,"before_row_filter":true}`, `"total_clicks":13`} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("JSON lacks %s", want)
 		}
@@ -131,7 +131,7 @@ func TestAddSiteTotals_NotTruncated(t *testing.T) {
 		t.Fatalf("requests = %d, want 1 (no totals request)", len(*requests))
 	}
 	b, _ := json.Marshal(report)
-	if strings.Contains(string(b), "site_totals") || strings.Contains(string(b), "Truncated") {
+	if strings.Contains(string(b), "site_totals") || strings.Contains(string(b), "truncated") {
 		t.Errorf("JSON shape changed for a complete result: %s", b)
 	}
 }

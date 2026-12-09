@@ -427,6 +427,7 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
 
     const data = JSON.parse(jsonMatch[0]);
 
+    // Keys are snake_case since CLI 5.2.4; PascalCase covers older binaries.
     result.site = data.SiteURL || data.site_url;
     result.period = data.Period || data.period;
     result.total_rows = data.TotalRows || data.total_rows || 0;
@@ -485,10 +486,12 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
         row_limit: meta.RowLimit || meta.row_limit || 0,
         filter_count: meta.FilterCount || meta.filter_count || 0,
       };
-      if (meta.SearchType) result.metadata.search_type = meta.SearchType;
-      if (meta.Scope) result.metadata.scope = meta.Scope;
-      if (meta.PositionOmitted) result.metadata.position_omitted = true;
-      if (meta.Truncated) result.metadata.truncated = true;
+      const searchType = meta.search_type || meta.SearchType;
+      const scope = meta.scope || meta.Scope;
+      if (searchType) result.metadata.search_type = searchType;
+      if (scope) result.metadata.scope = scope;
+      if (positionOmitted) result.metadata.position_omitted = true;
+      if (meta.truncated || meta.Truncated) result.metadata.truncated = true;
     }
 
   } catch (e) {

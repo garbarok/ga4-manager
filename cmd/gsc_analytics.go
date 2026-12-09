@@ -262,7 +262,7 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 		Scope:      gscAnalyticsScope,
 	}
 	if generativeAI && startDate < gsc.GenerativeAIDataStart {
-		color.Yellow("⚠ Generative AI data starts %s; earlier days return no rows", gsc.GenerativeAIDataStart)
+		_, _ = color.New(color.FgYellow).Fprintf(statusOut(gscAnalyticsFormat), "⚠ Generative AI data starts %s; earlier days return no rows\n", gsc.GenerativeAIDataStart)
 	}
 
 	// Dry-run mode
@@ -280,10 +280,9 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 	defer func() { _ = client.Close() }()
 
 	// Execute query
-	color.Cyan("📊 Querying search analytics for %s...", siteURL)
-	color.Cyan("📅 Date range: %s to %s (%d days)", startDate, endDate, days)
-	color.Cyan("📈 Dimensions: %s", strings.Join(dimensions, ", "))
-	fmt.Println()
+	statusf(gscAnalyticsFormat, "📊 Querying search analytics for %s...", siteURL)
+	statusf(gscAnalyticsFormat, "📅 Date range: %s to %s (%d days)", startDate, endDate, days)
+	statusf(gscAnalyticsFormat, "📈 Dimensions: %s\n", strings.Join(dimensions, ", "))
 
 	report, err := client.QuerySearchAnalytics(query)
 	if err != nil {
