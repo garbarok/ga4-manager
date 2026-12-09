@@ -32,6 +32,12 @@ describe('parseCliJSON', () => {
     expect(err.hint).toMatch(/server_info/)
   })
 
+  it('quotes short output whole and truncates only past 200 characters', () => {
+    expect(thrown(() => parseCliJSON('oops', 'gsc_health')).message).toBe('ga4 gsc_health: output is not JSON: "oops"')
+    expect(thrown(() => parseCliJSON('y'.repeat(200), 'gsc_health')).message).toBe(`ga4 gsc_health: output is not JSON: "${'y'.repeat(200)}"`)
+    expect(thrown(() => parseCliJSON('y'.repeat(201), 'gsc_health')).message).toBe(`ga4 gsc_health: output is not JSON: "${'y'.repeat(200)}…"`)
+  })
+
   it('truncates long output in the message', () => {
     const err = thrown(() => parseCliJSON('x'.repeat(500), 'gsc_health'))
     expect(err.message).toContain(`${'x'.repeat(200)}…`)

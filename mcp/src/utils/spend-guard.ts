@@ -76,7 +76,7 @@ export function beforePaidCall(provider: PaidProvider, env: NodeJS.ProcessEnv = 
 
 /** Add the USD a provider reported for a call (null when unknown). */
 export function recordSpend(costUsd: number | null): void {
-  if (typeof costUsd === 'number' && Number.isFinite(costUsd) && costUsd > 0) spentUsd += costUsd
+  if (Number.isFinite(costUsd)) spentUsd += Math.max(0, costUsd as number)
 }
 
 export function spendSummary(env: NodeJS.ProcessEnv = process.env): SpendSummary {
