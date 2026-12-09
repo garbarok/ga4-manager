@@ -5,7 +5,7 @@ import { MODELS, MODEL_IDS, cleanUrl, normalizeAiOverview, normalizeLlmResponse,
 export function fixture(name: string): { tasks: { cost: number; result: unknown[] }[] } {
   return JSON.parse(readFileSync(new URL(`../__fixtures__/ai-visibility/${name}.json`, import.meta.url), 'utf8'))
 }
-const result = (name: string) => fixture(name).tasks[0].result[0]
+const result = (name: string) => fixture(name).tasks[0]!.result[0]
 
 describe('normalizeScraper (ChatGPT / Gemini web UI)', () => {
   it('takes markdown as the answer and dedupes cleaned source URLs', () => {

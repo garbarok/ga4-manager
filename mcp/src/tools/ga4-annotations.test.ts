@@ -48,7 +48,7 @@ describe('runGa4Annotations list', () => {
 
     const r = await runGa4Annotations(input)
     expect(mockAuth).toHaveBeenCalledWith(['https://www.googleapis.com/auth/analytics.readonly'])
-    expect(mockFetch.mock.calls[0][0]).toContain('/v1alpha/properties/1/reportingDataAnnotations?pageSize=200')
+    expect(mockFetch.mock.calls[0]![0]).toContain('/v1alpha/properties/1/reportingDataAnnotations?pageSize=200')
     expect(r.success && r.action === 'list' && r.annotations.map((a) => a.title)).toEqual(['Range', 'New'])
   })
 
@@ -64,7 +64,7 @@ describe('runGa4Annotations list', () => {
       })
     const r = await runGa4Annotations(ga4AnnotationsInputSchema.parse({ property: 'properties/1' }))
     expect(mockFetch).toHaveBeenCalledTimes(2)
-    expect(mockFetch.mock.calls[1][0]).toContain('pageToken=n')
+    expect(mockFetch.mock.calls[1]![0]).toContain('pageToken=n')
     expect(r.success && r.action === 'list' && r.count).toBe(2)
   })
 })
@@ -86,7 +86,7 @@ describe('runGa4Annotations create', () => {
     const r = await runGa4Annotations(input)
 
     expect(mockAuth).toHaveBeenCalledWith(['https://www.googleapis.com/auth/analytics.edit'])
-    const [url, init] = mockFetch.mock.calls[0]
+    const [url, init] = mockFetch.mock.calls[0]!
     expect(url).toBe('https://analyticsadmin.googleapis.com/v1alpha/properties/1/reportingDataAnnotations')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toEqual({
@@ -103,7 +103,7 @@ describe('runGa4Annotations create', () => {
     await runGa4Annotations(
       ga4AnnotationsInputSchema.parse({ property: '1', action: 'create', title: 'T', date: '2026-10-29' }),
     )
-    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+    expect(JSON.parse(mockFetch.mock.calls[0]![1].body)).toEqual({
       title: 'T',
       color: 'BLUE',
       annotationDate: day(2026, 10, 29),

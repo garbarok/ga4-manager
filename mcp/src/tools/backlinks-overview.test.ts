@@ -33,7 +33,7 @@ describe('runBacklinksOverview', () => {
       ])
       expect(result.cost_usd).toBe(0.04)
     }
-    expect(mockRequest.mock.calls[0][0]).toMatchObject({ path: 'backlinks/summary/live', task: { target: 'ours.com' } })
+    expect(mockRequest.mock.calls[0]![0]).toMatchObject({ path: 'backlinks/summary/live', task: { target: 'ours.com' } })
   })
 
   it('keeps successful domains and marks a failed one with an error', async () => {
@@ -43,7 +43,7 @@ describe('runBacklinksOverview', () => {
 
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.results[0].rank).toBe(20)
+      expect(result.results[0]!.rank).toBe(20)
       expect(result.results[1]).toEqual({ domain: 'bad', error: 'Invalid target' })
     }
   })

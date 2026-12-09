@@ -16,7 +16,7 @@ import { normalizeGa4Property } from '../utils/url-normalize.js'
 // Input Schema
 // ============================================================================
 
-export const TRAFFIC_DIMENSIONS = [
+const TRAFFIC_DIMENSIONS = [
   'pagePath',
   'landingPage',
   'sessionDefaultChannelGroup',
@@ -135,7 +135,7 @@ export function toTrafficMetrics(values: { value: string }[] | undefined): Traff
   }
 }
 
-export function toTrafficRow(dimensions: readonly string[], row: DataApiRow): TrafficRow {
+function toTrafficRow(dimensions: readonly string[], row: DataApiRow): TrafficRow {
   const dims: Record<string, string> = {}
   dimensions.forEach((d, i) => {
     dims[d] = row.dimensionValues?.[i]?.value ?? ''

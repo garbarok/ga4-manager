@@ -41,7 +41,7 @@ export function cacheEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 /** Stable JSON: object keys sorted at every depth, so key order never changes the hash. */
-export function stableStringify(value: unknown): string {
+function stableStringify(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
   if (value && typeof value === 'object') {
     const obj = value as Record<string, unknown>

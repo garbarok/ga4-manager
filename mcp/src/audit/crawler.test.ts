@@ -171,7 +171,7 @@ describe('analyzeSite on the fixture site', () => {
     const crawl = await crawlSite({ ...OPTS, maxPages: 3, concurrency: 1 }, { fetch, sleep: noSleep })
     const issue = analyzeSite(crawl).find((i) => i.type === 'crawl-page-limit')
     expect(issue?.severity).toBe('notice')
-    expect(issue?.pages[0].detail).toMatch(/not visited/)
+    expect(issue?.pages[0]!.detail).toMatch(/not visited/)
   })
 })
 

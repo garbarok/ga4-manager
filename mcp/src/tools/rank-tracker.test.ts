@@ -99,7 +99,7 @@ describe('tracker model', () => {
       ['a', 'up', 3], ['b', 'down', -4], ['c', 'new', null], ['d', 'lost', null], ['e', 'first_run', null],
     ])
     expect(cmp.summary).toEqual({ up: 1, down: 1, same: 0, new: 1, lost: 1, unranked: 0 })
-    expect(compareRuns(null, [rank('a', 1)]).changes[0].status).toBe('first_run')
+    expect(compareRuns(null, [rank('a', 1)]).changes[0]!.status).toBe('first_run')
   })
 
   it('builds history oldest first with best and latest, pinned first', () => {

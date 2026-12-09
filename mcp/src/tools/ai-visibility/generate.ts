@@ -34,7 +34,7 @@ interface Templates {
  * question; topics are noun phrases ("cuidado del jardín"), so templates wrap
  * them with a preposition instead of using them as adjectives.
  */
-export const TEMPLATES: Record<string, Templates> = {
+const TEMPLATES: Record<string, Templates> & { en: Templates } = {
   en: {
     best_topic_tools: (t) => `what are the best ${t} tools`,
     best_topic: (t) => `what is the best ${t}`,
@@ -83,7 +83,7 @@ export const TEMPLATES: Record<string, Templates> = {
 
 /** The template language for a code ("es-ES" → "es"); null when unsupported. */
 export function templateLanguage(code: string | undefined): string | null {
-  const base = (code ?? 'en').toLowerCase().split(/[-_]/)[0]
+  const base = (code ?? 'en').toLowerCase().split(/[-_]/)[0] ?? 'en'
   return TEMPLATES[base] ? base : null
 }
 
@@ -111,7 +111,7 @@ export function generatePrompts(input: GenerateInput): GeneratedPrompt[] {
   const out: GeneratedPrompt[] = []
   const add = (text: string, template: string, tags: string[]) => out.push({ text, template, tags })
   const audience = input.audience?.trim()
-  const T = TEMPLATES[templateLanguage(input.language) ?? 'en']
+  const T = TEMPLATES[templateLanguage(input.language) ?? 'en'] ?? TEMPLATES.en
 
   for (const topic of input.topics) {
     add(T.best_topic_tools(topic), 'best_topic_tools', ['category', topic])

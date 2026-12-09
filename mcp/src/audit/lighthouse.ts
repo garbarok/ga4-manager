@@ -59,9 +59,10 @@ export interface PsiResponse {
 const LOCALE = /^[a-z]{2}([-_][a-z]{2,4})?$/i
 
 /** Path segments with a leading locale ("es", "pt-br") split off. */
-export function splitLocale(url: string): { locale: string | null; segments: string[] } {
+function splitLocale(url: string): { locale: string | null; segments: string[] } {
   const segs = new URL(url).pathname.split('/').filter(Boolean)
-  return segs.length && LOCALE.test(segs[0]) ? { locale: segs[0].toLowerCase(), segments: segs.slice(1) } : { locale: null, segments: segs }
+  const first = segs[0]
+  return first !== undefined && LOCALE.test(first) ? { locale: first.toLowerCase(), segments: segs.slice(1) } : { locale: null, segments: segs }
 }
 
 /**
@@ -188,7 +189,7 @@ export async function runLighthouse(
   let next = 0
   const worker = async (): Promise<void> => {
     while (next < jobs.length) {
-      const { url, strategy } = jobs[next++]
+      const { url, strategy } = jobs[next++]!
       let run: LighthouseRun
       try {
         run = parsePsi(url, strategy, await fetcher(url, strategy))

@@ -257,7 +257,7 @@ export function getPrompt(name: string, args: Record<string, string> = {}): Prom
     for (const [label, value] of [
       ['rollout_start', start],
       ['rollout_end', end],
-    ]) {
+    ] as const) {
       if (!DATE_RE.test(value) || Number.isNaN(Date.parse(value))) {
         throw new PromptError(`${label} must be a date in YYYY-MM-DD format`)
       }

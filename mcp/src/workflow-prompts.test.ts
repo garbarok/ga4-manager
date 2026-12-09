@@ -32,7 +32,7 @@ describe('workflow prompts', () => {
 
   it('every tool a workflow names is registered', () => {
     for (const p of WORKFLOW_PROMPTS) {
-      const text = buildWorkflowPrompt(p.name, ARGS[p.name], new Date('2026-11-18T00:00:00Z'))
+      const text = buildWorkflowPrompt(p.name, ARGS[p.name]!, new Date('2026-11-18T00:00:00Z'))
       for (const t of toolMentions(text).filter((w) => !NOT_TOOLS.has(w))) {
         expect(SPEC_BY_NAME.has(t), `${p.name} mentions unknown tool ${t}`).toBe(true)
       }
@@ -41,13 +41,13 @@ describe('workflow prompts', () => {
 
   it('paid workflows carry the spending rules; free ones say they are free', () => {
     for (const name of ['keyword_research', 'keyword_clustering', 'competitor_analysis', 'competitive_landscape', 'ai_visibility_audit']) {
-      const text = buildWorkflowPrompt(name, ARGS[name])
+      const text = buildWorkflowPrompt(name, ARGS[name]!)
       expect(text, name).toContain('estimate_only: true')
       expect(text, name).toContain('research.recent_lookups')
       expect(text, name).toContain('dataforseo_balance')
     }
-    expect(buildWorkflowPrompt('seo_audit', ARGS.seo_audit)).toMatch(/Free/)
-    expect(buildWorkflowPrompt('project_setup', ARGS.project_setup)).toContain('"rival.example", "other.example"')
+    expect(buildWorkflowPrompt('seo_audit', ARGS.seo_audit!)).toMatch(/Free/)
+    expect(buildWorkflowPrompt('project_setup', ARGS.project_setup!)).toContain('"rival.example", "other.example"')
   })
 
   it('validates arguments through getPrompt', () => {
@@ -55,7 +55,7 @@ describe('workflow prompts', () => {
     expect(() => getPrompt('seo_audit', { site: 'not a domain' })).toThrow(/domain/)
     expect(() => getPrompt('monthly_report', { site: 'example.com', month: 'October' })).toThrow(/YYYY-MM/)
     const r = getPrompt('seo_audit', { site: 'https://www.Example.com/' })
-    expect(r.messages[0].content.text).toContain('start_url=https://example.com/')
+    expect(r.messages[0]!.content.text).toContain('start_url=https://example.com/')
   })
 
   it('monthly_report defaults to the last full month', () => {

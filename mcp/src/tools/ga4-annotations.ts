@@ -141,7 +141,7 @@ export type Ga4AnnotationsResult =
 
 function toApiDate(iso: string): ApiDate {
   const [year, month, day] = iso.split('-').map(Number)
-  return { year, month, day }
+  return { year: year ?? 0, month: month ?? 0, day: day ?? 0 }
 }
 
 function fromApiDate(d: ApiDate): string {

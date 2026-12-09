@@ -34,7 +34,7 @@ describe('renderHtml', () => {
     const html = await renderHtml('https://example.com/page', { accountId: 'acct-1', apiToken: 'token-1' })
 
     expect(html).toBe('<html>rendered</html>')
-    const [url, init] = mockFetch.mock.calls[0]
+    const [url, init] = mockFetch.mock.calls[0]!
     expect(url).toBe('https://api.cloudflare.com/client/v4/accounts/acct-1/browser-rendering/content')
     expect(init.headers.Authorization).toBe('Bearer token-1')
     expect(JSON.parse(init.body)).toEqual({ url: 'https://example.com/page' })
@@ -51,7 +51,7 @@ describe('renderHtml', () => {
 
     await renderHtml('https://example.com/env-page')
 
-    const [url, init] = mockFetch.mock.calls[0]
+    const [url, init] = mockFetch.mock.calls[0]!
     expect(url).toBe('https://api.cloudflare.com/client/v4/accounts/env-acct/browser-rendering/content')
     expect(init.headers.Authorization).toBe('Bearer env-token')
   })

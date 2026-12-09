@@ -62,6 +62,6 @@ describe('runKeywordIdeas', () => {
 
     expect(result.success).toBe(true)
     if (result.success) expect(result.results.map((r) => r.keyword)).toEqual(['easy'])
-    expect(mockRequest.mock.calls[0][0].task?.filters).toEqual([['keyword_properties.keyword_difficulty', '<=', 30]])
+    expect(mockRequest.mock.calls[0]![0].task?.filters).toEqual([['keyword_properties.keyword_difficulty', '<=', 30]])
   })
 })

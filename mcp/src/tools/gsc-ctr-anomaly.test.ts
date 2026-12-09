@@ -79,7 +79,7 @@ describe('parseCTRAnomalyOutput', () => {
     })
     const out = parseCTRAnomalyOutput(stdout)
     expect(out.results).toHaveLength(1)
-    expect(out.results[0].clicks_lost).toBe(50)
+    expect(out.results[0]!.clicks_lost).toBe(50)
     expect(out.quota_used).toBe(2)
   })
 

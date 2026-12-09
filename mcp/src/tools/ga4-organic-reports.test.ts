@@ -46,7 +46,7 @@ beforeEach(() => {
 })
 
 type Body = Record<string, unknown>
-const bodyOf = (call: number): Body => mockRunReport.mock.calls[call][1] as Body
+const bodyOf = (call: number): Body => mockRunReport.mock.calls[call]![1] as Body
 
 describe('shared helpers', () => {
   it('windows: N days ending yesterday and the equal window before', () => {
@@ -86,7 +86,7 @@ describe('ga4_organic_overview', () => {
     expect(r.window).toEqual({ start: '2026-03-08', end: '2026-03-14' })
     expect(r.previous_window).toEqual({ start: '2026-03-01', end: '2026-03-07' })
     expect(r.metrics.sessions).toEqual({ current: 1200, previous: 1000, change: 200, change_pct: 0.2 })
-    expect(r.metrics.engagement_rate.current).toBe(0.5833)
+    expect(r.metrics.engagement_rate!.current).toBe(0.5833)
     expect(r.metrics.revenue).toMatchObject({ current: 120.5, previous: 100 })
     expect(r.organic_share_of_sessions).toBe(0.4)
     expect(r.trend.map((t) => t.period)).toEqual(['2026-03-08', '2026-03-09'])
@@ -108,7 +108,7 @@ describe('ga4_organic_overview', () => {
     expect(r.success).toBe(true)
     if (!r.success) return
     expect(bodyOf(3).dimensions).toEqual([{ name: 'isoYearIsoWeek' }])
-    expect(r.metrics.sessions.change_pct).toBeNull()
+    expect(r.metrics.sessions!.change_pct).toBeNull()
     expect(r.organic_share_of_sessions).toBe(0)
     expect(r.warnings[0]).toMatch(/no Organic Search sessions/)
   })
@@ -122,7 +122,7 @@ describe('ga4_organic_overview', () => {
     mockRunReport.mockRejectedValue(new ToolError(ErrorCode.AUTH_DENIED, 'denied', 'grant Viewer'))
     const r = await runGa4OrganicOverview(ga4OrganicOverviewInputSchema.parse({ config: 'c.yaml' }), executor, NOW)
     expect(r).toEqual({ success: false, error: { code: 'AUTH_DENIED', message: 'denied', hint: 'grant Viewer' } })
-    expect(mockRunReport.mock.calls[0][0]).toBe('properties/123456789')
+    expect(mockRunReport.mock.calls[0]![0]).toBe('properties/123456789')
   })
 
   it('rejects a measurement ID and missing property', async () => {
@@ -167,7 +167,7 @@ describe('ga4_organic_landing_pages', () => {
       revenue: 0,
       avg_session_duration_s: 70,
     })
-    expect(r.rows[2].revenue).toBe(50)
+    expect(r.rows[2]!.revenue).toBe(50)
     expect(r.totals.sessions).toBe(800)
     expect(r.warnings.join(' ')).toMatch(/not set/)
   })
@@ -230,7 +230,7 @@ describe('ga4_traffic_acquisition', () => {
       NOW,
     )
     expect(bodyOf(0).dimensions).toEqual([{ name: 'sessionDefaultChannelGroup' }, { name: 'sessionSourceMedium' }])
-    expect(r.success && r.rows[0].source_medium).toBe('(direct) / (none)')
+    expect(r.success && r.rows[0]!.source_medium).toBe('(direct) / (none)')
     expect(r.success && r.warnings[0]).toMatch(/no Organic Search sessions/)
   })
 })

@@ -91,7 +91,7 @@ export async function runKeywordVolume(input: KeywordVolumeInput): Promise<Keywo
 // MCP Tool Definition
 // ============================================================================
 
-export const keywordVolumeTool = {
+const keywordVolumeTool = {
   name: 'keyword_volume',
   description:
     'Use when the user wants monthly search volume, CPC, or competition for a list of keywords (keyword research, content planning). ' +

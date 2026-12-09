@@ -272,9 +272,9 @@ Enhanced Measurement enabled
       const result = parseReportOutput(output);
 
       expect(result.metrics).toHaveLength(3);
-      expect(result.metrics[0].unit).toBe('STANDARD');
-      expect(result.metrics[1].unit).toBe('CURRENCY');
-      expect(result.metrics[2].unit).toBe('SECONDS');
+      expect(result.metrics[0]!.unit).toBe('STANDARD');
+      expect(result.metrics[1]!.unit).toBe('CURRENCY');
+      expect(result.metrics[2]!.unit).toBe('SECONDS');
     });
   });
 });

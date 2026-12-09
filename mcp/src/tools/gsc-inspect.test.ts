@@ -265,7 +265,7 @@ Inspections: 200 / 2000 (10.0% used, 1800 remaining)
       expect(result.google_canonical).toBe('https://example.com/new-page');
       expect(result.user_canonical).toBe('https://example.com/old-page');
       expect(result.issues).toHaveLength(1);
-      expect(result.issues[0].issue_type).toBe('CANONICAL_MISMATCH');
+      expect(result.issues[0]!.issue_type).toBe('CANONICAL_MISMATCH');
     });
 
     it('parses output with rich results', () => {
@@ -462,7 +462,7 @@ Inspections: 45 / 2000 (2.3% used, 1955 remaining)
       expect(result.verdict).toBe('FAIL');
       expect(result.coverage_state).toBe('Not found (404)');
       expect(result.issues).toHaveLength(1);
-      expect(result.issues[0].issue_type).toBe('NOT_FOUND');
+      expect(result.issues[0]!.issue_type).toBe('NOT_FOUND');
     });
 
     it('handles soft 404 detection', () => {
@@ -494,8 +494,8 @@ Inspections: 60 / 2000 (3.0% used, 1940 remaining)
 
       expect(result.success).toBe(true);
       expect(result.coverage_state).toBe('Soft 404 detected');
-      expect(result.issues[0].issue_type).toBe('SOFT_404');
-      expect(result.issues[0].severity).toBe('WARNING');
+      expect(result.issues[0]!.issue_type).toBe('SOFT_404');
+      expect(result.issues[0]!.severity).toBe('WARNING');
     });
 
     it('handles redirect issues', () => {
@@ -526,8 +526,8 @@ Inspections: 70 / 2000 (3.5% used, 1930 remaining)
       const result = parseInspectUrlOutput(output);
 
       expect(result.success).toBe(true);
-      expect(result.issues[0].issue_type).toBe('REDIRECT');
-      expect(result.issues[0].severity).toBe('WARNING');
+      expect(result.issues[0]!.issue_type).toBe('REDIRECT');
+      expect(result.issues[0]!.severity).toBe('WARNING');
     });
 
     it('handles multiple issue types', () => {
@@ -561,9 +561,9 @@ Inspections: 80 / 2000 (4.0% used, 1920 remaining)
 
       expect(result.success).toBe(true);
       expect(result.issues).toHaveLength(3);
-      expect(result.issues[0].severity).toBe('ERROR');
-      expect(result.issues[1].severity).toBe('WARNING');
-      expect(result.issues[2].severity).toBe('WARNING');
+      expect(result.issues[0]!.severity).toBe('ERROR');
+      expect(result.issues[1]!.severity).toBe('WARNING');
+      expect(result.issues[2]!.severity).toBe('WARNING');
     });
 
     it('parses output without quota information', () => {
@@ -618,7 +618,7 @@ Inspections: 90 / 2000 (4.5% used, 1910 remaining)
       expect(result.success).toBe(true);
       expect(result.verdict).toBe('FAIL');
       expect(result.coverage_state).toBe('Excluded by noindex tag');
-      expect(result.issues[0].issue_type).toBe('NOINDEX_TAG');
+      expect(result.issues[0]!.issue_type).toBe('NOINDEX_TAG');
     });
 
     it('handles discovered but not indexed state', () => {
@@ -650,7 +650,7 @@ Inspections: 95 / 2000 (4.8% used, 1905 remaining)
 
       expect(result.success).toBe(true);
       expect(result.coverage_state).toBe('Discovered - currently not indexed');
-      expect(result.issues[0].issue_type).toBe('DISCOVERED_NOT_INDEXED');
+      expect(result.issues[0]!.issue_type).toBe('DISCOVERED_NOT_INDEXED');
     });
 
     // NEW in v2.0.0: Rich Results Enhancement Tests
@@ -762,9 +762,9 @@ No issues detected
           type: 'Recipe',
           name: 'Chocolate Cake Recipe',
         });
-        expect(result.rich_result_items![0].issues).toHaveLength(2);
-        expect(result.rich_result_items![0].issues).toContain('Missing required field \'recipeYield\'');
-        expect(result.rich_result_items![0].issues).toContain('Invalid value for \'prepTime\'');
+        expect(result.rich_result_items![0]!.issues).toHaveLength(2);
+        expect(result.rich_result_items![0]!.issues).toContain('Missing required field \'recipeYield\'');
+        expect(result.rich_result_items![0]!.issues).toContain('Invalid value for \'prepTime\'');
 
         // Second item has no issues
         expect(result.rich_result_items![1]).toMatchObject({
@@ -810,15 +810,15 @@ No issues detected
           type: 'Breadcrumb',
           issues: [],
         });
-        expect(result.rich_result_items![1].name).toBeUndefined();
+        expect(result.rich_result_items![1]!.name).toBeUndefined();
 
         // FAQ item with issues
         expect(result.rich_result_items![2]).toMatchObject({
           type: 'FAQ',
           name: 'Common Baking Questions',
         });
-        expect(result.rich_result_items![2].issues).toHaveLength(1);
-        expect(result.rich_result_items![2].issues[0]).toContain('Missing \'acceptedAnswer\'');
+        expect(result.rich_result_items![2]!.issues).toHaveLength(1);
+        expect(result.rich_result_items![2]!.issues[0]).toContain('Missing \'acceptedAnswer\'');
       });
 
       it('parses rich result item without name', () => {
@@ -842,7 +842,7 @@ No issues detected
           type: 'Breadcrumb',
           issues: [],
         });
-        expect(result.rich_result_items![0].name).toBeUndefined();
+        expect(result.rich_result_items![0]!.name).toBeUndefined();
       });
 
       it('handles no rich results data', () => {
@@ -950,7 +950,7 @@ Inspections: 50 / 2000 (2.5% used, 1950 remaining)
           type: 'Recipe',
           name: 'Oatmeal Raisin Cookies',
         });
-        expect(result.rich_result_items![1].issues).toEqual(['Missing \'nutrition\' information']);
+        expect(result.rich_result_items![1]!.issues).toEqual(['Missing \'nutrition\' information']);
 
         expect(result.rich_result_items![2]).toMatchObject({
           type: 'Breadcrumb',

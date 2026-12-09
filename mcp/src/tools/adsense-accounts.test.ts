@@ -27,7 +27,7 @@ describe('runAdsenseAccountsList', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.accounts).toHaveLength(1)
-      expect(result.accounts[0].name).toBe('accounts/pub-123')
+      expect(result.accounts[0]!.name).toBe('accounts/pub-123')
     }
   })
 

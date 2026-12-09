@@ -96,7 +96,7 @@ export async function runRankedKeywords(input: RankedKeywordsInput): Promise<Ran
 // MCP Tool Definition
 // ============================================================================
 
-export const rankedKeywordsTool = {
+const rankedKeywordsTool = {
   name: 'ranked_keywords',
   description:
     'Use when the user wants every keyword a domain ranks for in Google organic — especially a competitor\'s, which GSC cannot show. ' +

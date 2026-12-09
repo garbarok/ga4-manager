@@ -17,10 +17,10 @@ import { savedKeywords } from './keyword-workspace.js'
  * unknown frequent rankers are suggested for the context.
  */
 
-export const SERP_COMPETITORS_PATH = 'dataforseo_labs/google/serp_competitors/live'
+const SERP_COMPETITORS_PATH = 'dataforseo_labs/google/serp_competitors/live'
 const MAX_KEYWORDS = 200
 
-export const serpCompetitorsSchema = z
+const serpCompetitorsSchema = z
   .object({
     site: z.string().optional(),
     config: z.string().optional(),
@@ -54,7 +54,7 @@ interface LabsCompetitorsResult {
 }
 
 /** Platforms that rank for almost any topic; flagged so they are not suggested as competitors. */
-export const PLATFORM_DOMAINS = [
+const PLATFORM_DOMAINS = [
   'youtube.com', 'facebook.com', 'instagram.com', 'tiktok.com', 'x.com', 'twitter.com', 'linkedin.com', 'pinterest.com',
   'reddit.com', 'quora.com', 'wikipedia.org', 'medium.com', 'amazon.com', 'amazon.es', 'amazon.de', 'amazon.fr', 'amazon.co.uk',
   'ebay.com', 'ebay.es', 'ebay.de', 'play.google.com', 'apps.apple.com', 'google.com', 'maps.google.com', 'tripadvisor.com', 'yelp.com',
@@ -112,7 +112,7 @@ export function mapCompetitors(items: LabsCompetitor[], keywordCount: number, si
     })
 }
 
-export function planSerpCompetitors(keywords: string[], input: SerpCompetitorsInput): PlannedRequest {
+function planSerpCompetitors(keywords: string[], input: SerpCompetitorsInput): PlannedRequest {
   return {
     path: SERP_COMPETITORS_PATH,
     task: {

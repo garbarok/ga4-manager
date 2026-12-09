@@ -68,9 +68,9 @@ describe('fetchWithTrace', () => {
     const result = await fetchWithTrace('https://example.com/a')
 
     expect(result.chain).toHaveLength(3)
-    expect(result.chain[0].status).toBe(302)
-    expect(result.chain[1].status).toBe(307)
-    expect(result.chain[2].status).toBe(308)
+    expect(result.chain[0]!.status).toBe(302)
+    expect(result.chain[1]!.status).toBe(307)
+    expect(result.chain[2]!.status).toBe(308)
   })
 
   it('resolves relative location header against current URL', async () => {
@@ -83,7 +83,7 @@ describe('fetchWithTrace', () => {
 
     const result = await fetchWithTrace('https://example.com/old-path')
 
-    expect(result.chain[0].to).toBe('https://example.com/new-path')
+    expect(result.chain[0]!.to).toBe('https://example.com/new-path')
   })
 
   it('throws UPSTREAM_5XX on redirect loop', async () => {

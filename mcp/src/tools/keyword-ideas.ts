@@ -96,7 +96,7 @@ export async function runKeywordIdeas(input: KeywordIdeasInput): Promise<Keyword
 // MCP Tool Definition
 // ============================================================================
 
-export const keywordIdeasTool = {
+const keywordIdeasTool = {
   name: 'keyword_ideas',
   description:
     'Use when the user wants new keyword ideas around seed topics, with difficulty and intent, to choose what to create next. ' +

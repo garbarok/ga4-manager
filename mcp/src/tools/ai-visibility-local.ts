@@ -354,7 +354,7 @@ export function runSources(input: z.infer<typeof sourcesInputSchema>) {
   const store = storeFor(input)
   const runs = input.run_id || input.scope === 'latest' ? [loadRun(store, site, input.run_id)] : loadRuns(store, site)
   if (runs.length === 0) return errorResult(ErrorCode.NOT_FOUND, `No AI-visibility runs for ${site} yet.`)
-  const competitors = runs[0].competitors
+  const competitors = runs[0]?.competitors ?? []
   // Totals count every source, not just the `limit` rows shown.
   const all = topSources(runs, site, competitors, input.by, Number.MAX_SAFE_INTEGER)
   const rows = all.slice(0, input.limit)
@@ -471,7 +471,7 @@ export function runExport(input: z.infer<typeof exportInputSchema>) {
   const content = input.format === 'csv' ? toCsv(rows) : JSON.stringify(rows, null, 2) + '\n'
   let path: string | null = null
   if (input.write) {
-    const name = `ai-visibility-${input.run_id ? safeId(input.run_id) : input.scope === 'all' ? 'all' : runs[0].id}.${input.format}`
+    const name = `ai-visibility-${input.run_id ? safeId(input.run_id) : input.scope === 'all' ? 'all' : runs[0]?.id ?? ''}.${input.format}`
     const dir = join(stateDir, 'exports', site)
     path = join(dir, name)
     if (input.format === 'json') atomicWriteJson(path, rows)

@@ -176,7 +176,7 @@ const LOGGED_FIELDS = [
   'language_code', 'language_name', 'depth', 'limit', 'model_name', 'platform', 'device',
 ] as const
 
-export function summarizeParams(task: Record<string, unknown> | undefined): Record<string, unknown> {
+function summarizeParams(task: Record<string, unknown> | undefined): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   if (!task) return out
   for (const field of LOGGED_FIELDS) {

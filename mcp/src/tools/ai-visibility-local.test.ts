@@ -145,8 +145,8 @@ describe('reads over stored runs', () => {
   it('trend: oldest to newest with change', () => {
     twoRuns()
     const out = runTrend(trendInputSchema.parse({ site: SITE, state_dir: dir })) as { success: true; trend: { model: string; points: { mention_rate: number }[]; change: { mention_rate: number; citation_rate: number } }[] }
-    expect(out.trend[0].points.map((p) => p.mention_rate)).toEqual([0.5, 1])
-    expect(out.trend[0].change).toEqual({ mention_rate: 0.5, citation_rate: 1 })
+    expect(out.trend[0]!.points.map((p) => p.mention_rate)).toEqual([0.5, 1])
+    expect(out.trend[0]!.change).toEqual({ mention_rate: 0.5, citation_rate: 1 })
   })
 
   it('sources: all runs, flags own and competitor domains', () => {
@@ -198,9 +198,9 @@ describe('prompt language (B5)', () => {
       'Example vs Rival',
       'alternativas a Rival',
     ])
-    expect(generatePrompts({ topics: ['Rasen mähen'], competitors: [], max: 1, language: 'de' })[0].text).toBe('Was sind die besten Apps für Rasen mähen?')
-    expect(generatePrompts({ topics: ['entretien jardin'], competitors: [], max: 1, language: 'fr' })[0].text).toBe('quelles sont les meilleures applications pour entretien jardin ?')
+    expect(generatePrompts({ topics: ['Rasen mähen'], competitors: [], max: 1, language: 'de' })[0]!.text).toBe('Was sind die besten Apps für Rasen mähen?')
+    expect(generatePrompts({ topics: ['entretien jardin'], competitors: [], max: 1, language: 'fr' })[0]!.text).toBe('quelles sont les meilleures applications pour entretien jardin ?')
     expect(templateLanguage('it')).toBeNull()
-    expect(generatePrompts({ topics: ['x y'], competitors: [], max: 1, language: 'it' })[0].text).toBe('what are the best x y tools')
+    expect(generatePrompts({ topics: ['x y'], competitors: [], max: 1, language: 'it' })[0]!.text).toBe('what are the best x y tools')
   })
 })

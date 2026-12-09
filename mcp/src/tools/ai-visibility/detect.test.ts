@@ -71,7 +71,7 @@ describe('summarize', () => {
     ]
     const [s] = summarize(rows, 'toolb.example.com', COMP)
     expect(s).toMatchObject({ model: 'chatgpt', answers: 4, answered: 2, mentioned: 1, cited: 1, mention_rate: 0.5, citation_rate: 0.5, avg_mention_rank: 1 })
-    expect(s.share_of_voice).toEqual([
+    expect(s!.share_of_voice).toEqual([
       { entity: 'toolb.example.com', is_brand: true, mentions: 1, share: 0.333 },
       { entity: 'toola.example.com', is_brand: false, mentions: 2, share: 0.667 },
       { entity: 'toolc.example.org', is_brand: false, mentions: 0, share: 0 },

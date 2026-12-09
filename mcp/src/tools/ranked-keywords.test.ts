@@ -37,7 +37,7 @@ describe('runRankedKeywords', () => {
       expect(result.results).toEqual([{ keyword: 'calc', position: 4, url: 'https://rival.com/calc', search_volume: 1000, etv: 42.5 }])
       expect(result.cost_usd).toBe(0.0101)
     }
-    expect(mockRequest.mock.calls[0][0].task).toMatchObject({ target: 'rival.com', limit: 100 })
+    expect(mockRequest.mock.calls[0]![0].task).toMatchObject({ target: 'rival.com', limit: 100 })
   })
 
   it('applies max_position server-side and client-side', async () => {
@@ -47,6 +47,6 @@ describe('runRankedKeywords', () => {
 
     expect(result.success).toBe(true)
     if (result.success) expect(result.results.map((r) => r.keyword)).toEqual(['top'])
-    expect(mockRequest.mock.calls[0][0].task?.filters).toEqual([['ranked_serp_element.serp_item.rank_group', '<=', 10]])
+    expect(mockRequest.mock.calls[0]![0].task?.filters).toEqual([['ranked_serp_element.serp_item.rank_group', '<=', 10]])
   })
 })

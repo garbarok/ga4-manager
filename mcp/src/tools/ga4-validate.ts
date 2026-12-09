@@ -131,9 +131,9 @@ export function parseValidateOutput(output: string, verbose: boolean): ValidateO
   // Parse validation results summary
   const summaryMatch = output.match(/Validation Results:\s*(\d+)\s*total,\s*(\d+)\s*valid,\s*(\d+)\s*invalid/);
   if (summaryMatch) {
-    result.total_files = parseInt(summaryMatch[1], 10);
-    result.valid_files = parseInt(summaryMatch[2], 10);
-    result.invalid_files = parseInt(summaryMatch[3], 10);
+    result.total_files = parseInt(summaryMatch[1] ?? '0', 10);
+    result.valid_files = parseInt(summaryMatch[2] ?? '0', 10);
+    result.invalid_files = parseInt(summaryMatch[3] ?? '0', 10);
     result.success = result.invalid_files === 0;
   }
 
@@ -165,14 +165,15 @@ function parseFileResults(output: string, verbose: boolean): FileValidationResul
   const filePositions: number[] = [];
 
   while ((match = filePattern.exec(output)) !== null) {
-    filePaths.push(match[1].trim());
+    filePaths.push((match[1] ?? '').trim());
     filePositions.push(match.index);
   }
 
   for (let i = 0; i < filePaths.length; i++) {
     const filePath = filePaths[i];
     const startPos = filePositions[i];
-    const endPos = i < filePaths.length - 1 ? filePositions[i + 1] : output.length;
+    if (filePath === undefined || startPos === undefined) continue;
+    const endPos = (i < filePaths.length - 1 ? filePositions[i + 1] : undefined) ?? output.length;
     const section = output.slice(startPos, endPos);
 
     const fileResult = parseFileSection(section, filePath, verbose);
@@ -261,7 +262,7 @@ function extractYAMLError(section: string): string {
   // Try to find "Full error: <message>"
   const fullErrorMatch = section.match(/Full error:\s*([^\n]+)/);
   if (fullErrorMatch) {
-    return fullErrorMatch[1].trim();
+    return (fullErrorMatch[1] ?? '').trim();
   }
 
   // Try to find "Error at line X:"
@@ -280,7 +281,7 @@ function extractConfigError(section: string): string {
   // Look for indented error message after "FAILED"
   const errorMatch = section.match(/FAILED[^\n]*\n\s+([^\n]+)/);
   if (errorMatch) {
-    return errorMatch[1].trim();
+    return (errorMatch[1] ?? '').trim();
   }
 
   return 'Invalid configuration structure';
@@ -295,13 +296,12 @@ function extractTierWarnings(section: string): string[] {
   // Match warning lines (lines starting with warning symbol after WARNINGS)
   const warningsSection = section.match(/WARNINGS[^\n]*\n([\s\S]*?)(?=\n\s*\n|\n.*Configuration Summary:|$)/);
   if (warningsSection) {
-    const lines = warningsSection[1].split('\n');
+    const lines = (warningsSection[1] ?? '').split('\n');
     for (const line of lines) {
       // Match lines with warning symbol or indented warning text
       const warningMatch = line.match(/\s*[!]?\s*(.+)/);
-      if (warningMatch && warningMatch[1].trim()) {
-        warnings.push(warningMatch[1].trim());
-      }
+      const text = warningMatch?.[1]?.trim();
+      if (text) warnings.push(text);
     }
   }
 
@@ -317,21 +317,21 @@ function extractConfigSummary(section: string): ConfigSummary | undefined {
   // Extract project name
   const projectMatch = section.match(/Project:\s*([^\n]+)/);
   if (projectMatch) {
-    summary.project_name = projectMatch[1].trim();
+    summary.project_name = (projectMatch[1] ?? '').trim();
   }
 
   // Extract property ID
   const propertyMatch = section.match(/Property ID:\s*([^\n]+)/);
   if (propertyMatch) {
-    summary.property_id = propertyMatch[1].trim();
+    summary.property_id = (propertyMatch[1] ?? '').trim();
   }
 
   // Extract tier
   const tierMatch = section.match(/Tier:\s*([^\n]+)/);
   if (tierMatch) {
     summary.tier = {
-      tier: tierMatch[1].trim().toLowerCase(),
-      tier_name: tierMatch[1].trim(),
+      tier: (tierMatch[1] ?? '').trim().toLowerCase(),
+      tier_name: (tierMatch[1] ?? '').trim(),
       conversions_limit: 0,
       dimensions_limit: 0,
       metrics_limit: 0,
@@ -341,47 +341,47 @@ function extractConfigSummary(section: string): ConfigSummary | undefined {
   // Extract conversions count and limit
   const conversionsMatch = section.match(/Conversions:\s*(\d+)\s*\/\s*(\d+)/);
   if (conversionsMatch) {
-    summary.conversions_count = parseInt(conversionsMatch[1], 10);
+    summary.conversions_count = parseInt(conversionsMatch[1] ?? '0', 10);
     if (summary.tier) {
-      summary.tier.conversions_limit = parseInt(conversionsMatch[2], 10);
+      summary.tier.conversions_limit = parseInt(conversionsMatch[2] ?? '0', 10);
     }
   }
 
   // Extract dimensions count and limit
   const dimensionsMatch = section.match(/Dimensions:\s*(\d+)\s*\/\s*(\d+)/);
   if (dimensionsMatch) {
-    summary.dimensions_count = parseInt(dimensionsMatch[1], 10);
+    summary.dimensions_count = parseInt(dimensionsMatch[1] ?? '0', 10);
     if (summary.tier) {
-      summary.tier.dimensions_limit = parseInt(dimensionsMatch[2], 10);
+      summary.tier.dimensions_limit = parseInt(dimensionsMatch[2] ?? '0', 10);
     }
   }
 
   // Extract metrics count and limit
   const metricsMatch = section.match(/Metrics:\s*(\d+)\s*\/\s*(\d+)/);
   if (metricsMatch) {
-    summary.metrics_count = parseInt(metricsMatch[1], 10);
+    summary.metrics_count = parseInt(metricsMatch[1] ?? '0', 10);
     if (summary.tier) {
-      summary.tier.metrics_limit = parseInt(metricsMatch[2], 10);
+      summary.tier.metrics_limit = parseInt(metricsMatch[2] ?? '0', 10);
     }
   }
 
   // Extract calculated metrics count
   const calcMetricsMatch = section.match(/Calculated Metrics:\s*(\d+)/);
   if (calcMetricsMatch) {
-    summary.calculated_metrics_count = parseInt(calcMetricsMatch[1], 10);
+    summary.calculated_metrics_count = parseInt(calcMetricsMatch[1] ?? '0', 10);
   }
 
   // Extract audiences count
   const audiencesMatch = section.match(/Audiences:\s*(\d+)/);
   if (audiencesMatch) {
-    summary.audiences_count = parseInt(audiencesMatch[1], 10);
+    summary.audiences_count = parseInt(audiencesMatch[1] ?? '0', 10);
   }
 
   // Extract cleanup items
   const cleanupMatch = section.match(/Cleanup Items:\s*(\d+)\s*conversions,\s*(\d+)\s*dimensions/);
   if (cleanupMatch) {
-    summary.cleanup_conversions = parseInt(cleanupMatch[1], 10);
-    summary.cleanup_dimensions = parseInt(cleanupMatch[2], 10);
+    summary.cleanup_conversions = parseInt(cleanupMatch[1] ?? '0', 10);
+    summary.cleanup_dimensions = parseInt(cleanupMatch[2] ?? '0', 10);
   } else {
     summary.cleanup_conversions = 0;
     summary.cleanup_dimensions = 0;
@@ -398,7 +398,7 @@ function extractConfigSummary(section: string): ConfigSummary | undefined {
 /**
  * MCP Tool definition for ga4_validate
  */
-export const ga4ValidateTool = {
+const ga4ValidateTool = {
   name: 'ga4_validate',
   description: 'Validate YAML configuration files for syntax, structure, and tier limits',
   inputSchema: {

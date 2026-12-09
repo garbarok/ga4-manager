@@ -113,7 +113,7 @@ export async function runKeywordGap(input: KeywordGapInput): Promise<KeywordGapR
 // MCP Tool Definition
 // ============================================================================
 
-export const keywordGapTool = {
+const keywordGapTool = {
   name: 'keyword_gap',
   description:
     'Use when the user wants keywords a competitor ranks for in Google and their own site does not (content gap, "what should we create next?"). ' +

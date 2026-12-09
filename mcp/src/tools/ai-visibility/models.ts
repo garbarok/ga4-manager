@@ -41,7 +41,7 @@ export interface AnswerSource {
  * name keeps their citations attributable; unknown names are kept as
  * source_name instead of disappearing into one "(unnamed source)" bucket.
  */
-export const KNOWN_SOURCE_NAMES: Record<string, string> = {
+const KNOWN_SOURCE_NAMES: Record<string, string> = {
   facebook: 'facebook.com',
   reddit: 'reddit.com',
   youtube: 'youtube.com',
@@ -60,7 +60,7 @@ export const KNOWN_SOURCE_NAMES: Record<string, string> = {
   'apple app store': 'apps.apple.com',
 }
 
-export function domainFromSourceName(name: string | null | undefined): string | null {
+function domainFromSourceName(name: string | null | undefined): string | null {
   if (!name) return null
   return KNOWN_SOURCE_NAMES[name.trim().toLowerCase()] ?? null
 }
@@ -99,7 +99,7 @@ export interface ModelDef {
 }
 
 /** Cheap default API models, from the free `llm_responses/models` lists (2026-11-17). */
-export const DEFAULT_API_MODEL: Record<'claude' | 'perplexity' | 'chatgpt_api' | 'gemini_api', string> = {
+const DEFAULT_API_MODEL: Record<'claude' | 'perplexity' | 'chatgpt_api' | 'gemini_api', string> = {
   claude: 'claude-haiku-5-5',
   perplexity: 'sonar',
   chatgpt_api: 'gpt-5.4-mini',
@@ -137,7 +137,7 @@ export function cleanUrl(raw: string): string {
   }
 }
 
-export function hostOf(url: string): string | null {
+function hostOf(url: string): string | null {
   try {
     return normalizeDomain(new URL(url).hostname)
   } catch {

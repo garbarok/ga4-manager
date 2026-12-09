@@ -150,8 +150,8 @@ describe('ai_visibility_run', () => {
     expect(summary.find((s) => s.model === 'google_ai_overview')).toMatchObject({ mention_rate: 0, citation_rate: 0 })
     const runs = loadRuns(new StateStore(dir), 'toolb.example.com')
     expect(runs).toHaveLength(1)
-    expect(runs[0].answers).toHaveLength(6)
-    expect(runs[0].id).toBe(out.run_id)
+    expect(runs[0]!.answers).toHaveLength(6)
+    expect(runs[0]!.id).toBe(out.run_id)
   })
 
   it('keeps failed cells in the run and filters prompts by tag', async () => {
@@ -229,7 +229,7 @@ describe('ai_visibility_explore', () => {
 
 describe('ai_visibility_research', () => {
   it('digests questions, volumes and cited domains', () => {
-    const d = digestResearch([{ keyword: 'web analytics', items: MENTIONS_RESULT.tasks[0].result[0].items }], 'toolb.example.com')
+    const d = digestResearch([{ keyword: 'web analytics', items: MENTIONS_RESULT.tasks[0]!.result[0]!.items }], 'toolb.example.com')
     expect(d.questions).toEqual([
       { question: 'which open source analytics tool is best', keyword: 'web analytics', ai_search_volume: 900, source_count: 2, cites_site: true, relevance: 0.5 },
     ])

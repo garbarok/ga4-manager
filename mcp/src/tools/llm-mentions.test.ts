@@ -38,11 +38,11 @@ describe('runLlmMentions', () => {
 
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.results[0].target_mentioned).toBe(true)
-      expect(result.results[0].target_citations).toEqual(['https://example.com/coast-fire'])
+      expect(result.results[0]!.target_mentioned).toBe(true)
+      expect(result.results[0]!.target_citations).toEqual(['https://example.com/coast-fire'])
       expect(result.cost_usd).toBe(0.1)
     }
-    expect(mockRequest.mock.calls[0][0].task).toMatchObject({ target: [{ keyword: 'coast fire calculator' }], platform: 'google', limit: 20 })
+    expect(mockRequest.mock.calls[0]![0].task).toMatchObject({ target: [{ keyword: 'coast fire calculator' }], platform: 'google', limit: 20 })
   })
 
   it('lists cited domains by count when the target is not cited', async () => {
@@ -62,8 +62,8 @@ describe('runLlmMentions', () => {
 
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.results[0].target_mentioned).toBe(false)
-      expect(result.results[0].top_cited_domains).toEqual([
+      expect(result.results[0]!.target_mentioned).toBe(false)
+      expect(result.results[0]!.top_cited_domains).toEqual([
         { domain: 'rival.io', mentions: 2 },
         { domain: 'other.com', mentions: 1 },
       ])
@@ -96,7 +96,7 @@ describe('runLlmMentions', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.domain).toBe('example.com')
-      expect(result.results[0].target_mentioned).toBe(true)
+      expect(result.results[0]!.target_mentioned).toBe(true)
     }
   })
 

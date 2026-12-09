@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { ToolError, ErrorCode } from './errors.js'
 
-export const SITEONE_REPO_URL = 'https://github.com/janreges/siteone-crawler'
+const SITEONE_REPO_URL = 'https://github.com/janreges/siteone-crawler'
 const BINARY_NAME = 'siteone-crawler'
 const DEFAULT_CRAWL_TIMEOUT_MS = 90 * 1000
 
@@ -65,7 +65,7 @@ export interface SiteOneDiscovery {
   redirects: DiscoveredRedirect[]
 }
 
-export const defaultRunner: CrawlerRunner = (binary, args, opts) =>
+const defaultRunner: CrawlerRunner = (binary, args, opts) =>
   new Promise((resolve, reject) => {
     execFile(
       binary,
@@ -86,7 +86,7 @@ export const defaultRunner: CrawlerRunner = (binary, args, opts) =>
   })
 
 /** SITEONE_CRAWLER_PATH first (`|| undefined`: unset arrives as "" in the .mcpb bundle), then PATH. */
-export async function resolveSiteOneBinary(): Promise<string | null> {
+async function resolveSiteOneBinary(): Promise<string | null> {
   const explicit = process.env.SITEONE_CRAWLER_PATH || undefined
   if (explicit) {
     return (await isExecutable(explicit)) ? explicit : null
@@ -108,7 +108,7 @@ async function isExecutable(path: string): Promise<boolean> {
   }
 }
 
-export function siteOneMissingError(): ToolError {
+function siteOneMissingError(): ToolError {
   return new ToolError(
     ErrorCode.NOT_FOUND,
     `${BINARY_NAME} binary not found on PATH (and SITEONE_CRAWLER_PATH is unset or not executable)`,

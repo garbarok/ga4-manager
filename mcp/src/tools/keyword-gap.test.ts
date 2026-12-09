@@ -48,7 +48,7 @@ describe('runKeywordGap', () => {
       })
       expect(result.cost_usd).toBe(0.0103)
     }
-    expect(mockRequest.mock.calls[0][0].task).toMatchObject({ target1: 'rival.com', target2: 'ours.com', intersections: false, limit: 100 })
+    expect(mockRequest.mock.calls[0]![0].task).toMatchObject({ target1: 'rival.com', target2: 'ours.com', intersections: false, limit: 100 })
   })
 
   it('applies the volume filter server-side and client-side', async () => {
@@ -58,7 +58,7 @@ describe('runKeywordGap', () => {
 
     expect(result.success).toBe(true)
     if (result.success) expect(result.results.map((r) => r.keyword)).toEqual(['high'])
-    expect(mockRequest.mock.calls[0][0].task?.filters).toEqual([['keyword_data.keyword_info.search_volume', '>=', 100]])
+    expect(mockRequest.mock.calls[0]![0].task?.filters).toEqual([['keyword_data.keyword_info.search_volume', '>=', 100]])
   })
 
   it('rejects the same domain twice without calling DataForSEO', async () => {

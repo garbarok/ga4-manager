@@ -8,7 +8,7 @@ import { ToolError, toolErrorToFailure, errorResult, ErrorCode, type ToolFailure
 // Input Schema
 // ============================================================================
 
-export const dataforseoBalanceInputSchema = z.object({})
+const dataforseoBalanceInputSchema = z.object({})
 
 export type DataforseoBalanceInput = z.infer<typeof dataforseoBalanceInputSchema>
 
@@ -59,7 +59,7 @@ export async function runDataforseoBalance(): Promise<DataforseoBalanceResult> {
 // MCP Tool Definition
 // ============================================================================
 
-export const dataforseoBalanceTool = {
+const dataforseoBalanceTool = {
   name: 'dataforseo_balance',
   description:
     'Use before spending DataForSEO credit (keyword_gap, llm_mentions, backlinks_overview, link_gap, ranked_keywords, keyword_ideas, keyword_volume, keyword_serp_snapshot) ' +

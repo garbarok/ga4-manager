@@ -115,7 +115,7 @@ export async function runKeywordSerpSnapshot(input: KeywordSerpSnapshotInput): P
 // MCP Tool Definition
 // ============================================================================
 
-export const keywordSerpSnapshotTool = {
+const keywordSerpSnapshotTool = {
   name: 'keyword_serp_snapshot',
   description:
     'Use when the user wants to see who currently ranks for a keyword (content-gap analysis, competitive research). ' +

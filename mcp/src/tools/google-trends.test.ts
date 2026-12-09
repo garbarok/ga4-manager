@@ -54,7 +54,7 @@ describe('googleTrendsInputSchema', () => {
 
 describe('summarizeTrend', () => {
   it('computes latest, peak and last-vs-first-quarter change', () => {
-    const series = graphResponse.items[0].items[0].data.map((p) => ({ date_from: p.date_from, date_to: p.date_to, values: p.values }))
+    const series = graphResponse.items[0]!.items[0]!.data.map((p) => ({ date_from: p.date_from, date_to: p.date_to, values: p.values }))
     expect(summarizeTrend('fire calculator', 1, series, 62)).toEqual({
       keyword: 'fire calculator',
       average: 62,
@@ -82,7 +82,7 @@ describe('runGoogleTrends', () => {
       expect(result.series?.[0]).toEqual({ date_from: '2025-10-05', date_to: '2025-10-05', values: [10, 40] })
       expect(result.cost_usd).toBe(0.011)
     }
-    expect(mockRequest.mock.calls[0][0].task).toMatchObject({ time_range: 'past_12_months', type: 'web' })
+    expect(mockRequest.mock.calls[0]![0].task).toMatchObject({ time_range: 'past_12_months', type: 'web' })
   })
 
   it('sends a custom date range instead of time_range and can omit the series', async () => {
@@ -92,7 +92,7 @@ describe('runGoogleTrends', () => {
       googleTrendsInputSchema.parse({ keywords: ['x'], date_from: '2025-01-01', date_to: '2025-06-30', include_series: false }),
     )
 
-    const task = mockRequest.mock.calls[0][0].task
+    const task = mockRequest.mock.calls[0]![0].task
     expect(task).toMatchObject({ date_from: '2025-01-01', date_to: '2025-06-30' })
     expect(task).not.toHaveProperty('time_range')
     expect(result.success && 'series' in result).toBe(false)
@@ -108,8 +108,8 @@ describe('runGoogleTrends', () => {
 
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.series?.[1].values).toEqual([null])
-      expect(result.summary[0].latest).toBe(5)
+      expect(result.series?.[1]!.values).toEqual([null])
+      expect(result.summary[0]!.latest).toBe(5)
     }
   })
 

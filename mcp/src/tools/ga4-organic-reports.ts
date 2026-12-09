@@ -115,7 +115,8 @@ function firstRowMetrics(data: DataApiResponse, defs: MetricDef[]): Record<strin
   const out: Record<string, number> = {}
   defs.forEach((d, i) => {
     const v = num(row, i)
-    out[d.out] = dec[d.out] !== undefined ? round(v, dec[d.out]) : v
+    const places = dec[d.out]
+    out[d.out] = places !== undefined ? round(v, places) : v
   })
   return out
 }
@@ -161,8 +162,9 @@ export async function runGa4OrganicOverview(input: Ga4OrganicOverviewInput, exec
     const prevM = firstRowMetrics(prev, OVERVIEW_METRICS)
     const allSessions = num(all.rows?.[0], 0)
     const warnings: string[] = []
-    if (curM.sessions === 0) warnings.push(ORGANIC_EMPTY_HINT)
-    if (curM.sessions > 0 && prevM.sessions === 0) {
+    const curSessions = curM.sessions ?? 0
+    if (curSessions === 0) warnings.push(ORGANIC_EMPTY_HINT)
+    if (curSessions > 0 && prevM.sessions === 0) {
       warnings.push('The previous window has no organic sessions, so percentage changes are null (property too new, or tagging changed).')
     }
 
@@ -173,7 +175,7 @@ export async function runGa4OrganicOverview(input: Ga4OrganicOverviewInput, exec
       window: current,
       previous_window: previous,
       metrics: compareMetrics(curM, prevM),
-      organic_share_of_sessions: allSessions > 0 ? round(curM.sessions / allSessions, 4) : null,
+      organic_share_of_sessions: allSessions > 0 ? round(curSessions / allSessions, 4) : null,
       granularity: input.granularity,
       trend: mapRows(trend, ['period'], outNames(SESSION_METRICS), decimalsOf(SESSION_METRICS)).map((r) => ({
         ...r,
@@ -183,7 +185,7 @@ export async function runGa4OrganicOverview(input: Ga4OrganicOverviewInput, exec
   })
 }
 
-export const ga4OrganicOverviewTool = {
+const ga4OrganicOverviewTool = {
   name: 'ga4_organic_overview',
   description:
     'Use when the user asks how organic (Google search) traffic is doing in GA4: sessions, engaged sessions, engagement rate, key events, ' +
@@ -256,7 +258,8 @@ export async function runGa4OrganicLandingPages(input: Ga4OrganicLandingPagesInp
     const warnings: string[] = []
     if (rows.length === 0) warnings.push(input.organic ? ORGANIC_EMPTY_HINT : 'GA4 recorded no sessions in this window.')
     const notSet = rows.find((r) => r.landing_page === '(not set)')
-    if (notSet && totals.sessions > 0 && Number(notSet.sessions) / totals.sessions > 0.1) {
+    const totalSessions = totals.sessions ?? 0
+    if (notSet && totalSessions > 0 && Number(notSet.sessions) / totalSessions > 0.1) {
       warnings.push(
         'More than 10% of sessions have landing page "(not set)": sessions started without a page_view (e.g. a session timed out and resumed, or events fire before the config tag).',
       )
@@ -276,7 +279,7 @@ export async function runGa4OrganicLandingPages(input: Ga4OrganicLandingPagesInp
   })
 }
 
-export const ga4OrganicLandingPagesTool = {
+const ga4OrganicLandingPagesTool = {
   name: 'ga4_organic_landing_pages',
   description:
     'Use when the user asks which pages organic visitors land on and what those visits are worth: per landing page, sessions, engaged sessions, ' +
@@ -353,7 +356,7 @@ export async function runGa4KeyEvents(input: Ga4KeyEventsInput, executor: CLIExe
   })
 }
 
-export const ga4KeyEventsTool = {
+const ga4KeyEventsTool = {
   name: 'ga4_key_events',
   description:
     'Use when the user asks which conversions/key events organic visitors complete: key event counts by event name (and optionally by landing page), ' +
@@ -418,7 +421,7 @@ export async function runGa4TrafficAcquisition(input: Ga4TrafficAcquisitionInput
       limit: input.limit,
     })
     const totals = mapTotals(data, outNames(ACQ_METRICS), decimalsOf(ACQ_METRICS))
-    const rows = withShare(mapRows(data, dims.map((d) => ACQ_OUT[d]), outNames(ACQ_METRICS), decimalsOf(ACQ_METRICS)), 'sessions', totals.sessions)
+    const rows = withShare(mapRows(data, dims.map((d) => ACQ_OUT[d] ?? d), outNames(ACQ_METRICS), decimalsOf(ACQ_METRICS)), 'sessions', totals.sessions ?? 0)
     const warnings: string[] = []
     if (rows.length === 0) warnings.push('GA4 recorded no sessions in this window: check the tag is installed and the property ID is right.')
     else if (input.breakdown !== 'source_medium' && !rows.some((r) => r.channel === 'Organic Search')) warnings.push(ORGANIC_EMPTY_HINT)
@@ -426,7 +429,7 @@ export async function runGa4TrafficAcquisition(input: Ga4TrafficAcquisitionInput
   })
 }
 
-export const ga4TrafficAcquisitionTool = {
+const ga4TrafficAcquisitionTool = {
   name: 'ga4_traffic_acquisition',
   description:
     'Use when the user asks where traffic comes from: sessions, engaged sessions, engagement rate, key events, key event rate, revenue, users and new users ' +
@@ -499,7 +502,7 @@ export async function runGa4Audience(input: Ga4AudienceInput, executor: CLIExecu
       limit: input.limit,
     })
     const totals = mapTotals(data, outNames(AUDIENCE_METRICS), decimalsOf(AUDIENCE_METRICS))
-    const rows = withShare(mapRows(data, [input.breakdown], outNames(AUDIENCE_METRICS), decimalsOf(AUDIENCE_METRICS)), 'sessions', totals.sessions)
+    const rows = withShare(mapRows(data, [input.breakdown], outNames(AUDIENCE_METRICS), decimalsOf(AUDIENCE_METRICS)), 'sessions', totals.sessions ?? 0)
     const warnings: string[] = []
     if (rows.length === 0) warnings.push(input.organic ? ORGANIC_EMPTY_HINT : 'GA4 recorded no sessions in this window.')
     if (input.breakdown === 'new_vs_returning' && rows.some((r) => r.new_vs_returning === '(not set)')) {
@@ -509,7 +512,7 @@ export async function runGa4Audience(input: Ga4AudienceInput, executor: CLIExecu
   })
 }
 
-export const ga4AudienceTool = {
+const ga4AudienceTool = {
   name: 'ga4_audience',
   description:
     'Use when the user asks who the (organic) visitors are: users, new users, sessions, engagement rate, key events and key event rate ' +
@@ -589,7 +592,7 @@ export async function runGa4SiteSearch(input: Ga4SiteSearchInput, executor: CLIE
   })
 }
 
-export const ga4SiteSearchTool = {
+const ga4SiteSearchTool = {
   name: 'ga4_site_search',
   description:
     'Use when the user asks what visitors search for on the site (content gaps, intent): search terms from GA4 view_search_results events ' +
@@ -683,14 +686,14 @@ export async function runGa4Ecommerce(input: Ga4EcommerceInput, executor: CLIExe
     const totals = firstRowMetrics(totalsData, ECOM_TOTAL_METRICS)
     const items = mapRows(itemsData, ['item_name'], outNames(ITEM_METRICS), decimalsOf(ITEM_METRICS))
     if (totals.purchases === 0 && items.length === 0) warnings.push(ECOMMERCE_EMPTY_HINT)
-    else if (totals.purchases > 0 && items.length === 0) {
+    else if ((totals.purchases ?? 0) > 0 && items.length === 0) {
       warnings.push('Purchases were recorded but no items: the purchase event is sent without an items[] array.')
     }
     return { success: true, warnings, property_id: propertyId, window: current, organic: input.organic, totals, items, items_filtered_to_organic: itemsFiltered }
   })
 }
 
-export const ga4EcommerceTool = {
+const ga4EcommerceTool = {
   name: 'ga4_ecommerce',
   description:
     'Use when the user asks what organic traffic sells: purchases, purchase revenue, average purchase revenue and total revenue, plus per item ' +

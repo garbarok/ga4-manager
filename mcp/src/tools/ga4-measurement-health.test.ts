@@ -50,7 +50,7 @@ describe('evaluateHealth', () => {
       ['time_zone', 'pass'],
     ])
     expect(overallStatus(checks)).toBe('pass')
-    expect(byCheck(checks).organic_sessions.detail).toMatch(/60%/)
+    expect(byCheck(checks).organic_sessions!.detail).toMatch(/60%/)
   })
 
   it('explains no organic sessions, no key events, stale data, no consent events and a non-Pacific time zone', () => {
@@ -65,13 +65,13 @@ describe('evaluateHealth', () => {
       }),
     )
     expect(checks.organic_sessions).toMatchObject({ status: 'fail' })
-    expect(checks.organic_sessions.how_to_fix).toMatch(/Referrer-Policy/)
+    expect(checks.organic_sessions!.how_to_fix).toMatch(/Referrer-Policy/)
     expect(checks.key_events).toMatchObject({ status: 'warn' })
     expect(checks.consent).toMatchObject({ status: 'warn' })
-    expect(checks.consent.detail).toMatch(/does not expose Consent Mode/)
+    expect(checks.consent!.detail).toMatch(/does not expose Consent Mode/)
     expect(checks.data_freshness).toMatchObject({ status: 'fail' })
     expect(checks.time_zone).toMatchObject({ status: 'warn' })
-    expect(checks.time_zone.detail).toMatch(/Europe\/Madrid/)
+    expect(checks.time_zone!.detail).toMatch(/Europe\/Madrid/)
     expect(checks.organic_landing_pages).toBeUndefined()
     expect(checks.site_search).toMatchObject({ status: 'warn' })
   })
@@ -80,7 +80,7 @@ describe('evaluateHealth', () => {
     const checks = byCheck(evaluateHealth({ ...HEALTHY, channels: rep(), freshness: rep() }))
     expect(checks.sessions_recorded).toMatchObject({ status: 'fail' })
     expect(checks.organic_sessions).toBeUndefined()
-    expect(checks.data_freshness.detail).toMatch(/No sessions in the last 10 days/)
+    expect(checks.data_freshness!.detail).toMatch(/No sessions in the last 10 days/)
   })
 
   it('computes a consent rate from custom events', () => {
@@ -93,7 +93,7 @@ describe('evaluateHealth', () => {
       }),
     )
     expect(checks.consent).toMatchObject({ status: 'warn' })
-    expect(checks.consent.detail).toMatch(/Consent rate 30%/)
+    expect(checks.consent!.detail).toMatch(/Consent rate 30%/)
   })
 
   it('warns on many (not set) landing pages and unreadable settings', () => {
@@ -102,7 +102,7 @@ describe('evaluateHealth', () => {
     )
     expect(checks.organic_landing_pages).toMatchObject({ status: 'warn' })
     expect(checks.time_zone).toMatchObject({ status: 'warn' })
-    expect(checks.time_zone.detail).toMatch(/HTTP 403/)
+    expect(checks.time_zone!.detail).toMatch(/HTTP 403/)
   })
 })
 

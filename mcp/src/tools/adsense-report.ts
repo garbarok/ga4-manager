@@ -139,7 +139,7 @@ export type AdsenseReportResult =
 /** Turn "2026-06-01" into the three flattened query params AdSense expects. */
 function dateParams(prefix: 'startDate' | 'endDate', ymd: string): Record<string, string> {
   const [year, month, day] = ymd.split('-')
-  return { [`${prefix}.year`]: year, [`${prefix}.month`]: month, [`${prefix}.day`]: day }
+  return { [`${prefix}.year`]: year ?? '', [`${prefix}.month`]: month ?? '', [`${prefix}.day`]: day ?? '' }
 }
 
 /** Zip a ReportResult row's positional cells against the headers into a name→value map. */

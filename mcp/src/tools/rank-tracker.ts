@@ -35,7 +35,7 @@ function trackerNotFound(site: string, id: string | undefined, available: Tracke
 }
 
 /** The tracker named by id, or the site's only tracker when id is omitted. */
-export function resolveTracker(store: StateStore, site: string, id?: string): Tracker {
+function resolveTracker(store: StateStore, site: string, id?: string): Tracker {
   const key = siteKey(site)
   if (id) {
     const t = loadTracker(store, key, id)
@@ -43,7 +43,8 @@ export function resolveTracker(store: StateStore, site: string, id?: string): Tr
     return t
   }
   const all = listTrackers(store, key)
-  if (all.length === 1) return all[0]
+  const [only] = all
+  if (all.length === 1 && only) return only
   throw trackerNotFound(key, undefined, all)
 }
 
@@ -79,7 +80,7 @@ export async function runRankTrackerCreate(input: z.infer<typeof rankTrackerCrea
   })
 }
 
-export const rankTrackerCreateSpec = native({
+const rankTrackerCreateSpec = native({
   tool: {
     name: 'rank_tracker_create',
     description:
@@ -149,7 +150,7 @@ export async function runRankTrackerUpdate(input: z.infer<typeof rankTrackerUpda
   })
 }
 
-export const rankTrackerUpdateSpec = native({
+const rankTrackerUpdateSpec = native({
   tool: {
     name: 'rank_tracker_update',
     description:
@@ -206,7 +207,7 @@ export async function runRankTrackerGet(input: z.infer<typeof rankTrackerGetSche
   })
 }
 
-export const rankTrackerGetSpec = native({
+const rankTrackerGetSpec = native({
   tool: {
     name: 'rank_tracker_get',
     description:
@@ -251,7 +252,7 @@ export async function runRankTrackerHistory(input: z.infer<typeof rankTrackerHis
   })
 }
 
-export const rankTrackerHistorySpec = native({
+const rankTrackerHistorySpec = native({
   tool: {
     name: 'rank_tracker_history',
     description:
@@ -301,7 +302,7 @@ export async function runRankTrackerList(input: z.infer<typeof rankTrackerListSc
   })
 }
 
-export const rankTrackerListSpec = native({
+const rankTrackerListSpec = native({
   tool: {
     name: 'rank_tracker_list',
     description: 'Use to list a site\'s rank trackers (id, name, market, device, keyword and pinned counts, last run time). Local only, free.',
@@ -332,7 +333,7 @@ export async function runRankTrackerDelete(input: z.infer<typeof rankTrackerDele
   })
 }
 
-export const rankTrackerDeleteSpec = native({
+const rankTrackerDeleteSpec = native({
   tool: {
     name: 'rank_tracker_delete',
     description: 'Use to delete a rank tracker and (unless keep_runs) its stored runs. Only local files are removed; nothing at DataForSEO changes.',
@@ -375,7 +376,7 @@ export async function runRankTrackerEstimate(input: z.infer<typeof rankTrackerEs
   })
 }
 
-export const rankTrackerEstimateSpec = native({
+const rankTrackerEstimateSpec = native({
   tool: {
     name: 'rank_tracker_estimate',
     description:
@@ -455,7 +456,7 @@ export async function runRankTrackerRun(input: z.infer<typeof rankTrackerRunSche
       if (s.status === 'fulfilled') return s.value.rank
       const message = s.reason instanceof Error ? s.reason.message : String(s.reason)
       return {
-        keyword: keywords[i], position: null, rank_absolute: null, url: null, serp_features: [],
+        keyword: keywords[i]!, position: null, rank_absolute: null, url: null, serp_features: [],
         ai_overview: { present: false, site_cited: null, cited_url: null }, competitors: [], error: message,
       }
     })
@@ -490,7 +491,7 @@ export async function runRankTrackerRun(input: z.infer<typeof rankTrackerRunSche
   })
 }
 
-export const rankTrackerRunSpec = native({
+const rankTrackerRunSpec = native({
   tool: {
     name: 'rank_tracker_run',
     description:

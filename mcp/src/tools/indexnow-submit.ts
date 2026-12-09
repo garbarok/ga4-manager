@@ -69,7 +69,9 @@ function sameHost(urls: string[]): string {
       'IndexNow accepts one host per request. Submit each host separately.',
     )
   }
-  return [...hosts][0]
+  const [host] = hosts
+  if (host === undefined) throw invalid('No URLs to submit.', 'Provide at least one URL.')
+  return host
 }
 
 async function verifyKeyFile(keyFileUrl: string, key: string): Promise<void> {
@@ -180,7 +182,7 @@ export async function runIndexnowSubmit(input: IndexnowSubmitInput): Promise<Ind
 // MCP Tool Definition
 // ============================================================================
 
-export const indexnowSubmitTool = {
+const indexnowSubmitTool = {
   name: 'indexnow_submit',
   description:
     'Use right after publishing or updating pages to tell search engines to re-crawl them via IndexNow. ' +

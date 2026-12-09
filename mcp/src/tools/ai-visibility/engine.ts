@@ -3,7 +3,7 @@ import type { PlannedRequest } from '../../utils/paid-gate.js'
 import { MODELS, type AnswerRecord, type ModelId, type QueryOptions } from './models.js'
 
 /** Requests in flight at once; scraper calls can take a minute or more. */
-export const CONCURRENCY = 5
+const CONCURRENCY = 5
 const TIMEOUT_MS = 180_000
 
 export interface Cell {
@@ -24,7 +24,7 @@ export function planFor(list: Cell[], opts: QueryOptions): PlannedRequest[] {
 }
 
 /** Ask one engine one prompt. Failures become an AnswerRecord with `error`, never a throw. */
-export async function fetchAnswer(cell: Cell, opts: QueryOptions, now: () => Date = () => new Date()): Promise<AnswerRecord> {
+async function fetchAnswer(cell: Cell, opts: QueryOptions, now: () => Date = () => new Date()): Promise<AnswerRecord> {
   const def = MODELS[cell.model]
   try {
     const { items, cost } = await dataforseoRequest<unknown>({ path: def.path, task: def.buildTask(cell.prompt, opts), timeoutMs: TIMEOUT_MS })
@@ -52,7 +52,7 @@ export async function fetchAll(list: Cell[], opts: QueryOptions): Promise<{ answ
   async function worker() {
     while (next < list.length) {
       const i = next++
-      answers[i] = await fetchAnswer(list[i], opts)
+      answers[i] = await fetchAnswer(list[i]!, opts)
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list.length) }, worker))

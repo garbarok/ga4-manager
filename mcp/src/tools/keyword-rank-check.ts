@@ -136,7 +136,7 @@ export async function runKeywordRankCheck(input: KeywordRankCheckInput): Promise
 // MCP Tool Definition
 // ============================================================================
 
-export const keywordRankCheckTool = {
+const keywordRankCheckTool = {
   name: 'keyword_rank_check',
   description:
     'Use when the user wants today\'s actual Google rank for a domain on a keyword — distinct from GSC\'s impression-weighted historical average position already in site_growth_brief / gsc_opportunities. ' +

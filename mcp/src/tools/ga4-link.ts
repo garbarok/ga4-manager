@@ -159,7 +159,7 @@ function startResult(output: string, action: LinkOutput['action']): LinkOutput {
   const errorMatch = output.match(/Error:\s*(.+)/);
   if (errorMatch) {
     result.success = false;
-    result.error = errorMatch[1].trim();
+    result.error = (errorMatch[1] ?? '').trim();
     return result;
   }
   result.project = extractProjectInfo(output);
@@ -195,8 +195,8 @@ function extractProjectInfo(output: string): ProjectInfo | undefined {
   const projectMatch = output.match(/Project:\s*([^\n]+?)\s*\(Property:\s*(\d+)\)/);
   if (projectMatch) {
     return {
-      name: projectMatch[1].trim(),
-      property_id: projectMatch[2],
+      name: (projectMatch[1] ?? '').trim(),
+      property_id: projectMatch[2] ?? '',
     };
   }
 
@@ -242,7 +242,7 @@ function parseBigQueryLinks(section: string): BigQueryLinkInfo[] {
 
   for (const match of projectMatches) {
     const projectLine = match[0];
-    const projectId = match[1].trim();
+    const projectId = (match[1] ?? '').trim();
 
     // Find the next line with Daily/Streaming info
     const afterProject = section.substring(section.indexOf(projectLine) + projectLine.length);
@@ -272,7 +272,7 @@ function parseChannelGroups(section: string): ChannelGroupInfo[] {
     // Match green checkmark pattern or similar
     const nameMatch = line.match(/[✓]\s+(.+)/);
     if (nameMatch) {
-      const displayName = nameMatch[1].trim();
+      const displayName = (nameMatch[1] ?? '').trim();
       groups.push({
         name: `properties/*/channelGroups/*`,
         display_name: displayName,
@@ -304,7 +304,7 @@ function parseUnlinkOutput(output: string, service: string): LinkOperationResult
     const deletedMatches = output.matchAll(/Successfully deleted\s+([^\n]+)/g);
     const deleted: string[] = [];
     for (const match of deletedMatches) {
-      deleted.push(match[1].trim());
+      deleted.push((match[1] ?? '').trim());
     }
     if (deleted.length > 0) {
       result.details = `Deleted: ${deleted.join(', ')}`;
@@ -345,7 +345,7 @@ function parseLinkServiceOutput(output: string, service: string): LinkOperationR
         result.message = 'BigQuery link created successfully';
         const linkMatch = output.match(/Successfully created BigQuery link:\s*(.+)/);
         if (linkMatch) {
-          result.details = linkMatch[1].trim();
+          result.details = (linkMatch[1] ?? '').trim();
         }
       } else if (output.includes('already exists')) {
         result.success = true;
@@ -355,7 +355,7 @@ function parseLinkServiceOutput(output: string, service: string): LinkOperationR
         result.message = 'Failed to create BigQuery link';
         const errorMatch = output.match(/could not create BigQuery link:\s*(.+)/);
         if (errorMatch) {
-          result.details = errorMatch[1].trim();
+          result.details = (errorMatch[1] ?? '').trim();
         }
       }
       break;
@@ -369,7 +369,7 @@ function parseLinkServiceOutput(output: string, service: string): LinkOperationR
         result.message = 'Channel group setup failed';
         const errorMatch = output.match(/error occurred.*?:\s*(.+)/);
         if (errorMatch) {
-          result.details = errorMatch[1].trim();
+          result.details = (errorMatch[1] ?? '').trim();
         }
       }
       break;
@@ -397,7 +397,7 @@ function extractSection(output: string, startMarker: string, endMarker: string |
 
 // ── MCP tool definitions ─────────────────────────────────────────────────────
 
-export const ga4LinkListTool = {
+const ga4LinkListTool = {
   name: 'ga4_link_list',
   description:
     'List existing external-service links for a GA4 property: BigQuery export links and custom Channel Groups. ' +
@@ -418,7 +418,7 @@ export const ga4LinkListTool = {
   },
 };
 
-export const ga4LinkCreateTool = {
+const ga4LinkCreateTool = {
   name: 'ga4_link_create',
   description:
     'Create an external-service link for a GA4 property. service=bigquery creates a BigQuery export link ' +
@@ -459,7 +459,7 @@ export const ga4LinkCreateTool = {
   },
 };
 
-export const ga4LinkRemoveTool = {
+const ga4LinkRemoveTool = {
   name: 'ga4_link_remove',
   description:
     'DESTRUCTIVE: Remove (unlink) an existing external-service link from a GA4 property. ' +

@@ -108,10 +108,10 @@ All configuration files are valid!
       expect(result.valid_files).toBe(1);
       expect(result.invalid_files).toBe(0);
       expect(result.results.length).toBe(1);
-      expect(result.results[0].valid).toBe(true);
-      expect(result.results[0].yaml_syntax).toBe('ok');
-      expect(result.results[0].config_structure).toBe('ok');
-      expect(result.results[0].tier_limits).toBe('ok');
+      expect(result.results[0]!.valid).toBe(true);
+      expect(result.results[0]!.yaml_syntax).toBe('ok');
+      expect(result.results[0]!.config_structure).toBe('ok');
+      expect(result.results[0]!.tier_limits).toBe('ok');
     });
 
     it('parses YAML syntax failure', () => {
@@ -142,9 +142,9 @@ Some files have validation errors
       expect(result.success).toBe(false);
       expect(result.invalid_files).toBe(1);
       expect(result.results.length).toBe(1);
-      expect(result.results[0].valid).toBe(false);
-      expect(result.results[0].yaml_syntax).toBe('failed');
-      expect(result.results[0].error).toContain("could not find expected ':'");
+      expect(result.results[0]!.valid).toBe(false);
+      expect(result.results[0]!.yaml_syntax).toBe('failed');
+      expect(result.results[0]!.error).toContain("could not find expected ':'");
     });
 
     it('parses config structure failure', () => {
@@ -165,10 +165,10 @@ Validation Results: 1 total, 0 valid, 1 invalid
       const result = parseValidateOutput(output, false);
 
       expect(result.success).toBe(false);
-      expect(result.results[0].valid).toBe(false);
-      expect(result.results[0].yaml_syntax).toBe('ok');
-      expect(result.results[0].config_structure).toBe('failed');
-      expect(result.results[0].error).toBe('project.name is required');
+      expect(result.results[0]!.valid).toBe(false);
+      expect(result.results[0]!.yaml_syntax).toBe('ok');
+      expect(result.results[0]!.config_structure).toBe('failed');
+      expect(result.results[0]!.error).toBe('project.name is required');
     });
 
     it('parses tier limit warnings', () => {
@@ -193,10 +193,10 @@ Validation Results: 1 total, 1 valid, 0 invalid
       const result = parseValidateOutput(output, false);
 
       expect(result.success).toBe(true);
-      expect(result.results[0].valid).toBe(true);
-      expect(result.results[0].tier_limits).toBe('warnings');
-      expect(result.results[0].warnings).toBeDefined();
-      expect(result.results[0].warnings?.length).toBeGreaterThan(0);
+      expect(result.results[0]!.valid).toBe(true);
+      expect(result.results[0]!.tier_limits).toBe('warnings');
+      expect(result.results[0]!.warnings).toBeDefined();
+      expect(result.results[0]!.warnings?.length).toBeGreaterThan(0);
     });
 
     it('parses multiple file validation', () => {
@@ -241,16 +241,16 @@ Some files have validation errors
       expect(result.results.length).toBe(3);
 
       // First file valid
-      expect(result.results[0].file_path).toBe('configs/examples/basic-ecommerce.yaml');
-      expect(result.results[0].valid).toBe(true);
+      expect(result.results[0]!.file_path).toBe('configs/examples/basic-ecommerce.yaml');
+      expect(result.results[0]!.valid).toBe(true);
 
       // Second file valid
-      expect(result.results[1].file_path).toBe('configs/examples/saas-product.yaml');
-      expect(result.results[1].valid).toBe(true);
+      expect(result.results[1]!.file_path).toBe('configs/examples/saas-product.yaml');
+      expect(result.results[1]!.valid).toBe(true);
 
       // Third file invalid
-      expect(result.results[2].file_path).toBe('configs/invalid.yaml');
-      expect(result.results[2].valid).toBe(false);
+      expect(result.results[2]!.file_path).toBe('configs/invalid.yaml');
+      expect(result.results[2]!.valid).toBe(false);
     });
 
     it('parses verbose output with config summary', () => {
@@ -285,16 +285,16 @@ Validation Results: 1 total, 1 valid, 0 invalid
 
       expect(result.success).toBe(true);
       expect(result.verbose).toBe(true);
-      expect(result.results[0].summary).toBeDefined();
-      expect(result.results[0].summary?.project_name).toBe('Basic E-commerce');
-      expect(result.results[0].summary?.property_id).toBe('123456789');
-      expect(result.results[0].summary?.conversions_count).toBe(5);
-      expect(result.results[0].summary?.dimensions_count).toBe(10);
-      expect(result.results[0].summary?.metrics_count).toBe(3);
-      expect(result.results[0].summary?.calculated_metrics_count).toBe(2);
-      expect(result.results[0].summary?.audiences_count).toBe(4);
-      expect(result.results[0].summary?.cleanup_conversions).toBe(2);
-      expect(result.results[0].summary?.cleanup_dimensions).toBe(3);
+      expect(result.results[0]!.summary).toBeDefined();
+      expect(result.results[0]!.summary?.project_name).toBe('Basic E-commerce');
+      expect(result.results[0]!.summary?.property_id).toBe('123456789');
+      expect(result.results[0]!.summary?.conversions_count).toBe(5);
+      expect(result.results[0]!.summary?.dimensions_count).toBe(10);
+      expect(result.results[0]!.summary?.metrics_count).toBe(3);
+      expect(result.results[0]!.summary?.calculated_metrics_count).toBe(2);
+      expect(result.results[0]!.summary?.audiences_count).toBe(4);
+      expect(result.results[0]!.summary?.cleanup_conversions).toBe(2);
+      expect(result.results[0]!.summary?.cleanup_dimensions).toBe(3);
     });
 
     it('handles file not found error', () => {
@@ -313,8 +313,8 @@ Validation Results: 1 total, 0 valid, 1 invalid
       const result = parseValidateOutput(output, false);
 
       expect(result.success).toBe(false);
-      expect(result.results[0].valid).toBe(false);
-      expect(result.results[0].error).toBe('File not found');
+      expect(result.results[0]!.valid).toBe(false);
+      expect(result.results[0]!.error).toBe('File not found');
     });
 
     it('handles empty results gracefully', () => {

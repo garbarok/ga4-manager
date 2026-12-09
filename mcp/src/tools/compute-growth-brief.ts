@@ -18,7 +18,7 @@ export function normalizePagePath(urlOrPath: string): string {
     const slash = path.indexOf('/', scheme + 3)
     path = slash >= 0 ? path.slice(slash) : '/'
   }
-  path = path.split('#')[0].split('?')[0].toLowerCase()
+  path = (path.split('#')[0]?.split('?')[0] ?? '').toLowerCase()
   if (path.length > 1) path = path.replace(/\/+$/, '')
   return path || '/'
 }
@@ -175,7 +175,7 @@ const pct = (v: number) => `${(v * 100).toFixed(2)}%`
  * Drop scheme and host but keep path, query and fragment: the brief already
  * names the site, and hygiene findings need the exact variant.
  */
-export function stripOrigin(url: string): string {
+function stripOrigin(url: string): string {
   const scheme = url.indexOf('://')
   if (scheme < 0) return url
   const slash = url.indexOf('/', scheme + 3)
@@ -237,7 +237,7 @@ export function digestFindings(findings: Finding[]): Finding[] {
 // Helpers
 // ============================================================================
 
-export function round4(n: number): number {
+function round4(n: number): number {
   return Number(n.toFixed(4))
 }
 

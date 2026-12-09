@@ -154,13 +154,13 @@ function parseDryRunOutput(output: string): DryRunPreview | null {
   // Extract site
   const siteMatch = output.match(/Site:\s*(.+)/);
   if (siteMatch) {
-    preview.site = siteMatch[1].trim();
+    preview.site = (siteMatch[1] ?? '').trim();
   }
 
   // Extract URL count
   const urlCountMatch = output.match(/URLs to inspect:\s*(\d+)/);
   if (urlCountMatch) {
-    preview.url_count = parseInt(urlCountMatch[1], 10);
+    preview.url_count = parseInt(urlCountMatch[1] ?? '', 10);
     preview.estimated_quota_usage = preview.url_count;
   }
 
@@ -169,7 +169,7 @@ function parseDryRunOutput(output: string): DryRunPreview | null {
   const tableRowRegex = /\|\s*\d+\s*\|\s*(https?:\/\/[^\s|]+)\s*\|/g;
   let match;
   while ((match = tableRowRegex.exec(output)) !== null) {
-    preview.urls_to_inspect.push(match[1].trim());
+    preview.urls_to_inspect.push((match[1] ?? '').trim());
   }
 
   if (preview.urls_to_inspect.length > 0) {
@@ -267,11 +267,11 @@ function parseTableOutput(output: string): URLInspectionResult[] {
 
   let match;
   while ((match = tableRowRegex.exec(output)) !== null) {
-    const url = match[1].trim();
-    const indexStatusRaw = match[2].trim();
-    const coverageState = match[3].trim();
-    const mobileRaw = match[4].trim();
-    const issuesCount = parseInt(match[5], 10);
+    const url = (match[1] ?? '').trim();
+    const indexStatusRaw = (match[2] ?? '').trim();
+    const coverageState = (match[3] ?? '').trim();
+    const mobileRaw = (match[4] ?? '').trim();
+    const issuesCount = parseInt(match[5] ?? '', 10);
 
     // Parse index status
     let indexStatus = 'NEUTRAL';
@@ -286,7 +286,7 @@ function parseTableOutput(output: string): URLInspectionResult[] {
     // Parse mobile usability
     const mobileUsable = mobileRaw.includes('Usable') || mobileRaw.includes('\u2713');
     const mobileIssuesMatch = mobileRaw.match(/\((\d+)\)/);
-    const mobileIssuesCount = mobileIssuesMatch ? parseInt(mobileIssuesMatch[1], 10) : 0;
+    const mobileIssuesCount = mobileIssuesMatch ? parseInt(mobileIssuesMatch[1] ?? '', 10) : 0;
 
     const result: URLInspectionResult = {
       url: url.replace(/\.{3}$/, ''), // Remove truncation dots
@@ -365,15 +365,15 @@ function parseQuotaStatus(output: string): QuotaStatus | null {
   // Extract date
   const dateMatch = output.match(/Date:\s*(\d{4}-\d{2}-\d{2})/);
   if (dateMatch) {
-    quota.date = dateMatch[1];
+    quota.date = dateMatch[1] ?? '';
   }
 
   // Extract used/limit
   const usageMatch = output.match(/Inspections Used:\s*(\d+)\s*\/\s*(\d+)\s*\(([\d.]+)%\)/);
   if (usageMatch) {
-    quota.used = parseInt(usageMatch[1], 10);
-    quota.limit = parseInt(usageMatch[2], 10);
-    quota.percentage = parseFloat(usageMatch[3]);
+    quota.used = parseInt(usageMatch[1] ?? '', 10);
+    quota.limit = parseInt(usageMatch[2] ?? '', 10);
+    quota.percentage = parseFloat(usageMatch[3] ?? '');
     quota.remaining = quota.limit - quota.used;
 
     // Determine status
@@ -391,7 +391,7 @@ function parseQuotaStatus(output: string): QuotaStatus | null {
   // Try alternative format: Remaining: N
   const remainingMatch = output.match(/Remaining:\s*(\d+)/);
   if (remainingMatch) {
-    quota.remaining = parseInt(remainingMatch[1], 10);
+    quota.remaining = parseInt(remainingMatch[1] ?? '', 10);
     quota.used = quota.limit - quota.remaining;
     quota.percentage = (quota.used / quota.limit) * 100;
 
@@ -413,7 +413,7 @@ function parseQuotaStatus(output: string): QuotaStatus | null {
  * Process URL array mode by inspecting each URL individually
  * This is the internal handler for v2.0.0 direct URL array feature
  */
-export async function processUrlArrayMode(
+async function processUrlArrayMode(
   input: { site: string; urls: string[]; dry_run?: boolean; format?: string },
   executeInspect: (site: string, url: string) => Promise<{ stdout: string; exitCode: number }>
 ): Promise<MonitorUrlsOutput> {
@@ -510,7 +510,7 @@ export function parseMonitorUrlsOutput(output: string, input: GscMonitorUrlsInpu
   if (output.includes('Failed to load config:')) {
     const errorMatch = output.match(/Failed to load config:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to load config';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to load config';
     return result;
   }
 
@@ -535,14 +535,14 @@ export function parseMonitorUrlsOutput(output: string, input: GscMonitorUrlsInpu
   if (output.includes('Failed to create GSC client:')) {
     const errorMatch = output.match(/Failed to create GSC client:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to create GSC client';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to create GSC client';
     return result;
   }
 
   if (output.includes('Failed to inspect URLs:')) {
     const errorMatch = output.match(/Failed to inspect URLs:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to inspect URLs';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to inspect URLs';
     return result;
   }
 
@@ -550,7 +550,7 @@ export function parseMonitorUrlsOutput(output: string, input: GscMonitorUrlsInpu
     const errorMatch = output.match(/daily quota critical threshold reached:\s*(.+)/);
     result.success = false;
     result.error = errorMatch
-      ? `Quota exceeded: ${errorMatch[1].trim()}`
+      ? `Quota exceeded: ${(errorMatch[1] ?? '').trim()}`
       : 'Daily quota limit reached';
     return result;
   }
@@ -561,7 +561,7 @@ export function parseMonitorUrlsOutput(output: string, input: GscMonitorUrlsInpu
   const siteMatch = output.match(/(?:Site|for)\s*[:]?\s*(sc-domain:[a-zA-Z0-9.-]+|https?:\/\/[a-zA-Z0-9.-]+\/?)/);
   if (siteMatch) {
     // Clean up any trailing dots/ellipsis from the site URL
-    result.site = siteMatch[1].trim().replace(/\.{2,}$/, '');
+    result.site = (siteMatch[1] ?? '').trim().replace(/\.{2,}$/, '');
   }
 
   // Handle dry-run mode
@@ -612,7 +612,7 @@ export function parseMonitorUrlsOutput(output: string, input: GscMonitorUrlsInpu
  * 1. Config-based: Provide `config` path (YAML file with search_console.url_inspection.priority_urls)
  * 2. Direct URL array: Provide `site` + `urls` array (max 50 URLs)
  */
-export const gscMonitorUrlsTool = {
+const gscMonitorUrlsTool = {
   name: 'gsc_monitor_urls',
   description: 'Monitor multiple URLs for indexing issues. Supports two modes: 1) Config-based: Load URLs from YAML file, 2) Direct array: Pass URLs directly as array (max 50 URLs). Returns inspection results with index status, mobile usability, and any issues detected.',
   inputSchema: {
@@ -650,8 +650,6 @@ export const gscMonitorUrlsTool = {
 // ============================================================================
 // Exports
 // ============================================================================
-
-export const gscMonitorTools = [gscMonitorUrlsTool] as const;
 
 // gsc_monitor_urls is dual-mode: an explicit `urls[]` array runs a native
 // per-URL inspection loop; otherwise it delegates to the `ga4 gsc` CLI.

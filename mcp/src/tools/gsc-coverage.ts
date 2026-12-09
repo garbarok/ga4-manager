@@ -148,7 +148,7 @@ export function parseIndexCoverageOutput(output: string): IndexCoverageOutput {
   if (output.includes('Validation failed:')) {
     result.success = false;
     const errorMatch = output.match(/Validation failed:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Validation failed';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Validation failed';
     return result;
   }
 
@@ -163,7 +163,7 @@ export function parseIndexCoverageOutput(output: string): IndexCoverageOutput {
   if (output.includes('Failed to create GSC client:')) {
     result.success = false;
     const errorMatch = output.match(/Failed to create GSC client:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to create GSC client';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to create GSC client';
     return result;
   }
 
@@ -171,7 +171,7 @@ export function parseIndexCoverageOutput(output: string): IndexCoverageOutput {
   if (output.includes('Failed to generate coverage report:')) {
     result.success = false;
     const errorMatch = output.match(/Failed to generate coverage report:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to generate coverage report';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to generate coverage report';
     return result;
   }
 
@@ -179,7 +179,7 @@ export function parseIndexCoverageOutput(output: string): IndexCoverageOutput {
   if (output.includes('Failed to load config:')) {
     result.success = false;
     const errorMatch = output.match(/Failed to load config:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to load config';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to load config';
     return result;
   }
 
@@ -221,28 +221,28 @@ function parseDryRunOutput(output: string): IndexCoverageOutput {
   // Extract Site URL
   const siteMatch = output.match(/Site URL:\s*(.+)/);
   if (siteMatch) {
-    dryRun.site_url = siteMatch[1].trim();
-    result.site = siteMatch[1].trim();
+    dryRun.site_url = (siteMatch[1] ?? '').trim();
+    result.site = (siteMatch[1] ?? '').trim();
   }
 
   // Extract Date Range
   const dateRangeMatch = output.match(/Date Range:\s*(\S+)\s+to\s+(\S+)/);
   if (dateRangeMatch) {
-    dryRun.start_date = dateRangeMatch[1].trim();
-    dryRun.end_date = dateRangeMatch[2].trim();
-    result.period = `${dateRangeMatch[1].trim()} to ${dateRangeMatch[2].trim()}`;
+    dryRun.start_date = (dateRangeMatch[1] ?? '').trim();
+    dryRun.end_date = (dateRangeMatch[2] ?? '').trim();
+    result.period = `${(dateRangeMatch[1] ?? '').trim()} to ${(dateRangeMatch[2] ?? '').trim()}`;
   }
 
   // Extract State Filter
   const stateMatch = output.match(/State Filter:\s*(.+)/);
   if (stateMatch) {
-    dryRun.state_filter = stateMatch[1].trim();
+    dryRun.state_filter = (stateMatch[1] ?? '').trim();
   }
 
   // Extract Top Issues Limit
   const topIssuesMatch = output.match(/Top Issues:\s*(\d+)/);
   if (topIssuesMatch) {
-    dryRun.top_issues_limit = parseInt(topIssuesMatch[1], 10);
+    dryRun.top_issues_limit = parseInt(topIssuesMatch[1] ?? '0', 10);
   }
 
   result.dry_run = dryRun;
@@ -327,29 +327,29 @@ function parseTableOutput(output: string): IndexCoverageOutput {
   // Extract site from summary section
   const siteMatch = output.match(/Site:\s*(.+)/);
   if (siteMatch) {
-    result.site = siteMatch[1].trim();
+    result.site = (siteMatch[1] ?? '').trim();
   }
 
   // Extract period
   const periodMatch = output.match(/Period:\s*(.+)/);
   if (periodMatch) {
-    result.period = periodMatch[1].trim();
+    result.period = (periodMatch[1] ?? '').trim();
   }
 
   // Extract coverage statistics
   const totalPagesMatch = output.match(/Total Pages(?:\s+Found)?:\s*(\d+)/);
   if (totalPagesMatch) {
-    result.total_pages = parseInt(totalPagesMatch[1], 10);
+    result.total_pages = parseInt(totalPagesMatch[1] ?? '0', 10);
   }
 
   const indexedPagesMatch = output.match(/Indexed Pages:\s*(\d+)/);
   if (indexedPagesMatch) {
-    result.indexed_pages = parseInt(indexedPagesMatch[1], 10);
+    result.indexed_pages = parseInt(indexedPagesMatch[1] ?? '0', 10);
   }
 
   const indexedPercentMatch = output.match(/Indexed(?:\s+%|Percentage):\s*([\d.]+)%/);
   if (indexedPercentMatch) {
-    result.indexed_percentage = parseFloat(indexedPercentMatch[1]);
+    result.indexed_percentage = parseFloat(indexedPercentMatch[1] ?? '0');
   }
 
   // Extract top issues from table or list
@@ -360,12 +360,12 @@ function parseTableOutput(output: string): IndexCoverageOutput {
     const issueRegex = /\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|/g;
     let issueMatch;
     while ((issueMatch = issueRegex.exec(issuesSection[0])) !== null) {
-      const issue = issueMatch[1].trim();
+      const issue = (issueMatch[1] ?? '').trim();
       // Skip header row
       if (issue !== 'Issue Type' && issue !== '---') {
         topIssues.push({
           issue,
-          count: parseInt(issueMatch[2], 10),
+          count: parseInt(issueMatch[2] ?? '0', 10),
         });
       }
     }
@@ -433,10 +433,6 @@ export const gscIndexCoverageTool = {
 // ============================================================================
 // Exports
 // ============================================================================
-
-export const gscCoverageTools = [
-  gscIndexCoverageTool,
-] as const;
 
 export const gscIndexCoverageSpec = cli({
   tool: gscIndexCoverageTool,

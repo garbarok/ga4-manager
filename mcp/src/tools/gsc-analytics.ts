@@ -248,7 +248,7 @@ export function parseAnalyticsRunOutput(output: string): AnalyticsRunOutput {
   if (output.includes('Validation failed:')) {
     result.success = false;
     const errorMatch = output.match(/Validation failed:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Validation failed';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Validation failed';
     return result;
   }
 
@@ -263,7 +263,7 @@ export function parseAnalyticsRunOutput(output: string): AnalyticsRunOutput {
   if (output.includes('Failed to create GSC client:')) {
     result.success = false;
     const errorMatch = output.match(/Failed to create GSC client:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to create GSC client';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to create GSC client';
     return result;
   }
 
@@ -271,7 +271,7 @@ export function parseAnalyticsRunOutput(output: string): AnalyticsRunOutput {
   if (output.includes('Failed to query search analytics:')) {
     result.success = false;
     const errorMatch = output.match(/Failed to query search analytics:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to query search analytics';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to query search analytics';
     return result;
   }
 
@@ -279,7 +279,7 @@ export function parseAnalyticsRunOutput(output: string): AnalyticsRunOutput {
   if (output.includes('Failed to load config:')) {
     result.success = false;
     const errorMatch = output.match(/Failed to load config:\s*(.+)/);
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to load config';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to load config';
     return result;
   }
 
@@ -329,34 +329,34 @@ function parseDryRunOutput(output: string): AnalyticsRunOutput {
   // Extract Site URL
   const siteMatch = output.match(/Site URL:\s*(.+)/);
   if (siteMatch) {
-    dryRun.site_url = siteMatch[1].trim();
-    result.site = siteMatch[1].trim();
+    dryRun.site_url = (siteMatch[1] ?? '').trim();
+    result.site = (siteMatch[1] ?? '').trim();
   }
 
   // Extract Date Range
   const dateRangeMatch = output.match(/Date Range:\s*(\S+)\s+to\s+(\S+)/);
   if (dateRangeMatch) {
-    dryRun.start_date = dateRangeMatch[1].trim();
-    dryRun.end_date = dateRangeMatch[2].trim();
-    result.period = `${dateRangeMatch[1].trim()} to ${dateRangeMatch[2].trim()}`;
+    dryRun.start_date = (dateRangeMatch[1] ?? '').trim();
+    dryRun.end_date = (dateRangeMatch[2] ?? '').trim();
+    result.period = `${(dateRangeMatch[1] ?? '').trim()} to ${(dateRangeMatch[2] ?? '').trim()}`;
   }
 
   // Extract Dimensions
   const dimensionsMatch = output.match(/Dimensions:\s*(.+)/);
   if (dimensionsMatch) {
-    dryRun.dimensions = dimensionsMatch[1].trim().split(',').map(d => d.trim());
+    dryRun.dimensions = (dimensionsMatch[1] ?? '').trim().split(',').map(d => d.trim());
   }
 
   // Extract Row Limit
   const rowLimitMatch = output.match(/Row Limit:\s*(\d+)/);
   if (rowLimitMatch) {
-    dryRun.row_limit = parseInt(rowLimitMatch[1], 10);
+    dryRun.row_limit = parseInt(rowLimitMatch[1] ?? '0', 10);
   }
 
   // Extract Data State
   const dataStateMatch = output.match(/Data State:\s*(\w+)/);
   if (dataStateMatch) {
-    dryRun.data_state = dataStateMatch[1].trim();
+    dryRun.data_state = (dataStateMatch[1] ?? '').trim();
   }
 
   // Extract Filters if present
@@ -365,11 +365,11 @@ function parseDryRunOutput(output: string): AnalyticsRunOutput {
     const filterRegex = /\d+\.\s*(\w+)\s+(\w+)\s+'([^']+)'/g;
     const filters: DryRunQuery['filters'] = [];
     let filterMatch;
-    while ((filterMatch = filterRegex.exec(filtersSection[1])) !== null) {
+    while ((filterMatch = filterRegex.exec(filtersSection[1] ?? '')) !== null) {
       filters.push({
-        dimension: filterMatch[1],
-        operator: filterMatch[2],
-        expression: filterMatch[3],
+        dimension: filterMatch[1] ?? '',
+        operator: filterMatch[2] ?? '',
+        expression: filterMatch[3] ?? '',
       });
     }
     if (filters.length > 0) {
@@ -484,7 +484,7 @@ function parseTableOutput(output: string): AnalyticsRunOutput {
   // 404 if used as input to a follow-up call). See issue #49.
   const siteMatch = output.match(/Querying search analytics for\s+(\S+)/);
   if (siteMatch) {
-    result.site = siteMatch[1].trim().replace(/\.+$/, '');
+    result.site = (siteMatch[1] ?? '').trim().replace(/\.+$/, '');
   }
 
   // Extract date range
@@ -496,12 +496,12 @@ function parseTableOutput(output: string): AnalyticsRunOutput {
   // Extract summary section
   const periodMatch = output.match(/Period:\s*(.+)/);
   if (periodMatch) {
-    result.period = periodMatch[1].trim();
+    result.period = (periodMatch[1] ?? '').trim();
   }
 
   const totalRowsMatch = output.match(/Total Rows:\s*(\d+)/);
   if (totalRowsMatch) {
-    result.total_rows = parseInt(totalRowsMatch[1], 10);
+    result.total_rows = parseInt(totalRowsMatch[1] ?? '0', 10);
   }
 
   const totalClicksMatch = output.match(/Total Clicks:\s*(\d+)/);
@@ -511,10 +511,10 @@ function parseTableOutput(output: string): AnalyticsRunOutput {
 
   if (totalClicksMatch || totalImpressionsMatch) {
     result.aggregates = {
-      total_clicks: totalClicksMatch ? parseInt(totalClicksMatch[1], 10) : 0,
-      total_impressions: totalImpressionsMatch ? parseInt(totalImpressionsMatch[1], 10) : 0,
-      average_ctr: avgCtrMatch ? parseFloat(avgCtrMatch[1]) / 100 : 0,
-      average_position: avgPositionMatch ? parseFloat(avgPositionMatch[1]) : 0,
+      total_clicks: totalClicksMatch ? parseInt(totalClicksMatch[1] ?? '0', 10) : 0,
+      total_impressions: totalImpressionsMatch ? parseInt(totalImpressionsMatch[1] ?? '0', 10) : 0,
+      average_ctr: avgCtrMatch ? parseFloat(avgCtrMatch[1] ?? '0') / 100 : 0,
+      average_position: avgPositionMatch ? parseFloat(avgPositionMatch[1] ?? '0') : 0,
     };
   }
 
@@ -526,7 +526,7 @@ function parseTableOutput(output: string): AnalyticsRunOutput {
     const remainingMatch = output.match(/Remaining:\s*(\d+)/);
 
     if (queriesUsedMatch) {
-      const usedPercent = parseFloat(queriesUsedMatch[3]);
+      const usedPercent = parseFloat(queriesUsedMatch[3] ?? '0');
       let status: 'healthy' | 'warning' | 'critical' = 'healthy';
       if (usedPercent >= 95) {
         status = 'critical';
@@ -535,10 +535,10 @@ function parseTableOutput(output: string): AnalyticsRunOutput {
       }
 
       result.quota = {
-        date: quotaDateMatch ? quotaDateMatch[1] : '',
-        queries_used: parseInt(queriesUsedMatch[1], 10),
-        queries_limit: parseInt(queriesUsedMatch[2], 10),
-        remaining: remainingMatch ? parseInt(remainingMatch[1], 10) : 0,
+        date: quotaDateMatch?.[1] ?? '',
+        queries_used: parseInt(queriesUsedMatch[1] ?? '0', 10),
+        queries_limit: parseInt(queriesUsedMatch[2] ?? '0', 10),
+        remaining: remainingMatch ? parseInt(remainingMatch[1] ?? '0', 10) : 0,
         percentage_used: usedPercent,
         status,
       };
@@ -630,10 +630,6 @@ export const gscAnalyticsRunTool = {
 // ============================================================================
 // Exports
 // ============================================================================
-
-export const gscAnalyticsTools = [
-  gscAnalyticsRunTool,
-] as const;
 
 export const gscAnalyticsRunSpec = cli({
   tool: gscAnalyticsRunTool,

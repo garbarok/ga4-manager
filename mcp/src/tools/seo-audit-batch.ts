@@ -22,7 +22,7 @@ const HONEST_UA =
 // Input Schema
 // ============================================================================
 
-export const seoAuditBatchInputSchema = z
+const seoAuditBatchInputSchema = z
   .object({
     urls: z
       .array(z.string().url())
@@ -157,7 +157,7 @@ async function fetchSitemapUrls(
     for (const block of indexBlocks) {
       const m = LOC_RE.exec(block)
       LOC_RE.lastIndex = 0
-      if (m) children.push(m[1].trim())
+      if (m) children.push((m[1] ?? '').trim())
     }
     const all: string[] = []
     for (const child of children) {
@@ -175,7 +175,7 @@ async function fetchSitemapUrls(
   let m: RegExpExecArray | null
   LOC_RE.lastIndex = 0
   while ((m = LOC_RE.exec(xml)) !== null) {
-    urls.push(m[1].trim())
+    urls.push((m[1] ?? '').trim())
   }
   return urls
 }
@@ -195,7 +195,7 @@ async function runPool<T, R>(
     for (;;) {
       const i = next++
       if (i >= items.length) return
-      results[i] = await fn(items[i])
+      results[i] = await fn(items[i] as T)
     }
   }
   const workers = Math.max(1, Math.min(concurrency, items.length))
@@ -348,7 +348,7 @@ function summarize(results: SeoPageAuditOutput[]): SeoAuditBatchSummary {
 // MCP Tool Definition
 // ============================================================================
 
-export const seoAuditBatchTool = {
+const seoAuditBatchTool = {
   name: 'seo_audit_batch',
   description:
     'Audit many pages at once for SEO problems (missing title/description, bad canonical, noindex, redirect issues, HTTP errors). ' +

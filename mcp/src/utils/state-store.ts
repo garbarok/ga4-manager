@@ -23,7 +23,7 @@ import { ToolError, ErrorCode } from './errors.js'
  */
 
 export const STATE_SCHEMA_VERSION = 1
-export const DEFAULT_STATE_DIRNAME = '.ga4-state'
+const DEFAULT_STATE_DIRNAME = '.ga4-state'
 
 export interface StateEnvelope<T> {
   schema_version: number

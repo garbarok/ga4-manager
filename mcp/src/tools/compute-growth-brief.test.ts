@@ -89,7 +89,7 @@ describe('digestFindings', () => {
 
     const out = digestFindings([hygiene, small, big])
     expect(out.map((f) => f.impact)).toEqual([5000, 12, null])
-    expect(out[0].summary).toContain('long-tail')
+    expect(out[0]!.summary).toContain('long-tail')
   })
 
   it('caps at MAX_FINDINGS', () => {
@@ -101,6 +101,6 @@ describe('digestFindings', () => {
     }))
     const out = digestFindings(many)
     expect(out).toHaveLength(MAX_FINDINGS)
-    expect(out[0].impact).toBe(24)
+    expect(out[0]!.impact).toBe(24)
   })
 })

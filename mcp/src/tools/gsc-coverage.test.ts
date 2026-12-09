@@ -378,8 +378,8 @@ describe('parseIndexCoverageOutput - JSON format', () => {
     expect(result.total_pages).toBe(100);
     expect(result.indexed_pages).toBe(90);
     expect(result.indexed_percentage).toBe(90);
-    expect(result.top_issues?.[0].issue).toBe('Indexed');
-    expect(result.pages_sample?.[0].url).toBe('https://example.com/test');
+    expect(result.top_issues?.[0]!.issue).toBe('Indexed');
+    expect(result.pages_sample?.[0]!.url).toBe('https://example.com/test');
   });
 
   it('handles JSON output with no data', () => {

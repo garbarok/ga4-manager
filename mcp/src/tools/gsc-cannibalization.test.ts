@@ -180,8 +180,8 @@ describe('parseCannibalizationOutput', () => {
     expect(out.site).toBe('sc-domain:example.com')
     expect(out.quota_used).toBe(1)
     expect(out.results).toHaveLength(1)
-    expect(out.results[0].canonical_candidate).toBe('https://example.com/a')
-    expect(out.results[0].pages[0].impressions).toBe(50)
+    expect(out.results[0]!.canonical_candidate).toBe('https://example.com/a')
+    expect(out.results[0]!.pages[0]!.impressions).toBe(50)
   })
 
   it('parses an empty-results envelope', () => {
@@ -234,9 +234,9 @@ describe('gscCannibalizationTool definition', () => {
       { type: string }
     >
     expect(props.config).toBeDefined()
-    expect(props.config.type).toBe('string')
+    expect(props.config!.type).toBe('string')
     expect(props.min_impressions).toBeDefined()
-    expect(props.min_impressions.type).toBe('number')
+    expect(props.min_impressions!.type).toBe('number')
   })
 
   it('marks config as required', () => {

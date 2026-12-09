@@ -115,7 +115,7 @@ export async function runDataforseoRequest(input: DataforseoRequestInput): Promi
 // MCP Tool Definition
 // ============================================================================
 
-export const dataforseoRequestTool = {
+const dataforseoRequestTool = {
   name: 'dataforseo_request',
   description:
     'Escape hatch: call any DataForSEO v3 endpoint by path. Prefer the specialised tools (keyword_volume, ranked_keywords, backlinks_overview, ...) ' +

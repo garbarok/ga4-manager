@@ -61,7 +61,7 @@ export function runIssueRules(signals: HtmlSignals, finalUrl: string, chain: Red
     }
 
     // redirect.cross_domain — final eTLD+1 differs from start eTLD+1
-    const startUrl = chain[0].from
+    const startUrl = chain[0]?.from ?? finalUrl
     const startDomain = registrableDomain(startUrl)
     const finalDomain = registrableDomain(finalUrl)
     if (startDomain && finalDomain && startDomain !== finalDomain) {

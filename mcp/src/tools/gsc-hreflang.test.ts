@@ -55,7 +55,7 @@ describe('parseHreflangOutput', () => {
 
   it('parses a valid envelope', () => {
     const out = parseHreflangOutput(JSON.stringify(valid))
-    expect(out.results[0].expected_page).toBe('https://www.x.app/a')
+    expect(out.results[0]!.expected_page).toBe('https://www.x.app/a')
     expect(out.pages_fetched).toBe(2)
   })
 

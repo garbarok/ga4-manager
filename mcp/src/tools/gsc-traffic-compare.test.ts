@@ -228,7 +228,7 @@ describe('querySearchAnalytics', () => {
     expect(body.dimensions).toEqual(['page'])
     expect(body.rowLimit).toBe(500)
     expect(rows).toHaveLength(1)
-    expect(rows[0].clicks).toBe(100)
+    expect(rows[0]!.clicks).toBe(100)
   })
 
   it('returns empty array when API returns no rows', async () => {
@@ -349,8 +349,8 @@ describe('runGscTrafficCompare', () => {
       expect(result.period_a).toBe('2026-01-01 to 2026-01-31')
       expect(result.period_b).toBe('2026-02-01 to 2026-03-03')
       expect(result.drops).toHaveLength(1)
-      expect(result.drops[0].url).toBe('/page-a')
-      expect(result.drops[0].clicks_delta).toBe(-30)
+      expect(result.drops[0]!.url).toBe('/page-a')
+      expect(result.drops[0]!.clicks_delta).toBe(-30)
       expect(result.drops[0]).toHaveProperty('ctr_delta')
       expect(result.drops[0]).toHaveProperty('position_delta')
       expect(result.gains).toHaveLength(0)
@@ -857,7 +857,7 @@ describe('runGscTrafficCompare before/after mode', () => {
     ]) {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValueOnce(gscResponse(first)).mockResolvedValueOnce(gscResponse(second)),
+        vi.fn().mockResolvedValueOnce(gscResponse(first!)).mockResolvedValueOnce(gscResponse(second!)),
       )
       const result = await runGscTrafficCompare(
         gscTrafficCompareInputSchema.parse({
@@ -871,7 +871,7 @@ describe('runGscTrafficCompare before/after mode', () => {
         const ba = result.before_after!
         expect(ba.position_delta).toBeNull()
         expect(ba.ctr_delta).toBeNull()
-        expect(first.length === 0 ? ba.before.position : ba.after.position).toBeNull()
+        expect(first!.length === 0 ? ba.before.position : ba.after.position).toBeNull()
       }
     }
   })

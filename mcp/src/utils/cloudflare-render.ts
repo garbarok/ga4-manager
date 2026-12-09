@@ -26,7 +26,7 @@ interface CloudflareContentResponse {
 
 // 5-minute TTL: Browser Rendering is billed per call, so repeated audits of the
 // same URL within a short window reuse the last render (mirrors seo-page-audit's psiCache).
-export const renderCache = new TTLCache<string>(5 * 60 * 1000)
+const renderCache = new TTLCache<string>(5 * 60 * 1000)
 
 /**
  * Render `url` with Cloudflare Browser Rendering and return the resulting HTML

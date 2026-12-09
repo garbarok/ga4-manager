@@ -40,7 +40,7 @@ describe('dataforseoPost', () => {
     })
 
     expect(result).toEqual([{ keyword: 'x', search_volume: 100 }])
-    const [url, init] = mockFetch.mock.calls[0]
+    const [url, init] = mockFetch.mock.calls[0]!
     expect(url).toBe('https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live')
     expect(init.headers.Authorization).toBe(`Basic ${Buffer.from('user1:pass1').toString('base64')}`)
     expect(JSON.parse(init.body)).toEqual([{ keywords: ['x'] }])
@@ -58,7 +58,7 @@ describe('dataforseoPost', () => {
 
     await dataforseoPost('keywords_data/google_ads/search_volume/live', { keywords: ['x'] })
 
-    const [, init] = mockFetch.mock.calls[0]
+    const [, init] = mockFetch.mock.calls[0]!
     expect(init.headers.Authorization).toBe(`Basic ${Buffer.from('env-user:env-pass').toString('base64')}`)
   })
 
@@ -119,7 +119,7 @@ describe('dataforseoRequest', () => {
     const mockFetch = okResponse({ status_code: 20000, status_message: 'Ok.', cost: 0, tasks: [{ status_code: 20000, status_message: 'Ok.', result: [{ login: 'u' }] }] })
     vi.stubGlobal('fetch', mockFetch)
     await dataforseoRequest({ method: 'GET', path: 'appendix/user_data' }, creds)
-    const [url, init] = mockFetch.mock.calls[0]
+    const [url, init] = mockFetch.mock.calls[0]!
     expect(url).toBe('https://api.dataforseo.com/v3/appendix/user_data')
     expect(init.method).toBe('GET')
     expect(init.body).toBeUndefined()

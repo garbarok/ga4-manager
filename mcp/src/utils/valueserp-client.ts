@@ -69,7 +69,7 @@ export interface ValueSerpSearchResult {
  * it also renders the AI Overview, which regularly takes well over 30 s. The
  * old 30 s limit timed out on most AI Overview checks.
  */
-export const VALUESERP_TIMEOUT_MS = 90_000
+const VALUESERP_TIMEOUT_MS = 90_000
 const MAX_ATTEMPTS = 2
 
 function isRetryable(err: unknown): boolean {
