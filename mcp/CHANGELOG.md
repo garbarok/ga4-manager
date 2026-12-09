@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gsc_analytics_run` without `limit` returned up to 1000 rows (the CLI default) instead of the documented 100, and without `days` queried 28 days instead of 30: it now always passes `--limit` and `--days`. `gsc_index_coverage` passes `--days`, `--state` and `--top-issues` explicitly as well.
 - `gsc_analytics_run` rejects `scope: generativeAi` with a `search_type` other than `web`, `webMultimodal` or `discover` as `INVALID_INPUT`, instead of failing in the CLI as `CLI_FAILED`.
 
+### Changed
+
+- Published from GitHub Actions with npm Trusted Publishing: each version on npm carries a provenance attestation linking it to its tag and workflow run.
+
 ## [5.2.2] - 2026-12-09
 
 ### Fixed

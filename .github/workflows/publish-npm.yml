@@ -1,0 +1,103 @@
+name: Publish to npm
+
+# Publishes ga4-manager-mcp when scripts/release-mcp.sh pushes a vX.Y.Z tag.
+# Authentication is npm Trusted Publishing (OIDC): npmjs.com trusts this
+# workflow file in garbarok/ga4-manager, so there is no NPM_TOKEN secret and
+# no 2FA prompt. npm attaches a provenance attestation on its own.
+# Re-running a tag is safe: a version already on npm is skipped.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions: {}
+
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PNPM_VERSION: 12.26.0
+  PACKAGE: ga4-manager-mcp
+
+jobs:
+  publish:
+    name: npm publish ga4-manager-mcp
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag matches mcp/package.json and mcp/manifest.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          want="${TAG#v}"
+          for f in package.json manifest.json; do
+            have="$(jq -r .version "$f")"
+            if [ "$have" != "$want" ]; then
+              echo "::error::tag $TAG but mcp/$f has version $have"; exit 1
+            fi
+          done
+          echo "VERSION=$want" >> "$GITHUB_ENV"
+
+      # Anonymous registry read: 200 means this version is already published.
+      - name: Already on npm?
+        id: npm
+        run: |
+          code="$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$PACKAGE/$VERSION")"
+          case "$code" in
+            200) echo "$PACKAGE@$VERSION is already on npm: nothing to publish"
+                 echo "published=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "published=false" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "::error::registry returned HTTP $code"; exit 1 ;;
+          esac
+
+      - if: steps.npm.outputs.published != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - if: steps.npm.outputs.published != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - if: steps.npm.outputs.published != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 24 bundles 11.x.
+      - name: npm supports trusted publishing
+        if: steps.npm.outputs.published != 'true'
+        run: |
+          v="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$v" | sort -V | head -n1)" != 11.5.1 ]; then
+            echo "::error::npm $v is older than 11.5.1"; exit 1
+          fi
+          echo "npm $v"
+
+      # The CLI integration tests run by prepublishOnly use the real binary.
+      - name: Build the ga4 CLI
+        if: steps.npm.outputs.published != 'true'
+        working-directory: .
+        run: make build
+
+      - name: Install
+        if: steps.npm.outputs.published != 'true'
+        run: pnpm install --frozen-lockfile
+
+      # prepublishOnly runs lint, knip, tsc, vitest, build and smoke:pack.
+      - name: Publish
+        if: steps.npm.outputs.published != 'true'
+        env:
+          GA4_BINARY_PATH: ${{ github.workspace }}/ga4
+        run: npm publish --access public
