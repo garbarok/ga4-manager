@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-09
+
 ### Added
 
 - `gsc_analytics_run` takes `scope` (`overall` or `generativeAi`) and `search_type`. `generativeAi` limits clicks, impressions and CTR to AI Overviews, AI Mode and Discover generative AI; `metadata.position_omitted` is true because the API returns no position. `site` accepts platform properties (`sc-creator-profile:…`).
