@@ -14,7 +14,7 @@ import (
 
 // SchemaVersion is the on-disk envelope version this build reads and writes.
 // Bumping it is a breaking change: prior snapshots become unreadable and the
-// Operator must delete the state file to rebaseline (see ADR-0005).
+// Operator must delete the state file to rebaseline.
 const SchemaVersion = 1
 
 // defaultStateDir is the directory used when no override is supplied. It is

@@ -8,7 +8,7 @@ import { applyCredentialsFromEnv } from './utils/credentials-env.js'
 import type { ToolDef } from './tool-spec.js'
 
 /**
- * `ga4m`: every MCP tool as a command-line command (ADR-0006).
+ * `ga4m`: every MCP tool as a command-line command.
  *
  *   ga4m list                                  list tools
  *   ga4m help <tool>                           description + flags

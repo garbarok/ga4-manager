@@ -317,7 +317,7 @@ npm install -g ga4-manager-mcp@latest
 ga4m --version
 ```
 
-`ga4m` runs every MCP tool from the terminal: `ga4m list`, `ga4m help <tool>`, `ga4m <tool> --flag value`. See [ADR-0006](docs/adr/0006-native-tool-cli-parity-and-local-state.md).
+`ga4m` runs every MCP tool from the terminal: `ga4m list`, `ga4m help <tool>`, `ga4m <tool> --flag value`.
 
 ### The `ga4` CLI binary
 

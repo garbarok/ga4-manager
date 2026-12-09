@@ -85,6 +85,18 @@ linters:
           deny:
             - pkg: github.com/garbarok/ga4-manager/internal/ga4
               desc: internal/ga4 and internal/gsc are independent
+        # internal/ga4 owns the GA4 Admin API. cmd/init.go and cmd/report.go predate the rule.
+        ga4-admin-api:
+          files: ["$all", "!**/internal/ga4/**", "!**/cmd/init.go", "!**/cmd/report.go"]
+          deny:
+            - pkg: google.golang.org/api/analyticsadmin
+              desc: call the GA4 Admin API through internal/ga4
+        # internal/gsc owns the Search Console API.
+        search-console-api:
+          files: ["$all", "!**/internal/gsc/**"]
+          deny:
+            - pkg: google.golang.org/api/searchconsole
+              desc: call the Search Console API through internal/gsc
 
   exclusions:
     rules:

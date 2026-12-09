@@ -5,7 +5,7 @@ import { domainMatches, summarize, type Entity, type ModelSummary, type PromptMo
 import type { AnswerRecord, ModelId } from './models.js'
 
 /**
- * Persistence for AI-visibility tracking (ADR-0006 collections):
+ * Persistence for AI-visibility tracking:
  *   ai-visibility-trackers/<site>/<tracker_id>.json   the saved prompt set
  *   ai-visibility-runs/<site>/<run_id>.json           one run across models
  * Plus the pure aggregates over stored runs: trend, sources, export.

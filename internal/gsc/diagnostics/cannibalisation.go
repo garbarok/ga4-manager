@@ -1,7 +1,6 @@
 // Package diagnostics implements the GSC SEO signal predicates as pure
-// functions over slices of search-analytics rows. Each predicate matches the
-// canonical vocabulary defined in CONTEXT.md and has no I/O, no logging, and
-// no flag-handling: callers pass rows in and receive a classified result out.
+// functions over slices of search-analytics rows. Each predicate has no I/O,
+// no logging and no flag-handling: callers pass rows in and receive a classified result out.
 package diagnostics
 
 import (
@@ -12,7 +11,7 @@ import (
 )
 
 // DefaultMinImpressions is the threshold below which a page does not count as
-// a participant in a cannibalising query, per the CONTEXT.md predicate
+// a participant in a cannibalising query
 // "cannibalisation := >=2 pages on the same query with impressions >= 10".
 const DefaultMinImpressions int64 = 10
 

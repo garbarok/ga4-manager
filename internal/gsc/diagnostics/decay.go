@@ -18,7 +18,7 @@ type DecayResult struct {
 
 // Decay classifies row pairs under the decay predicate.
 //
-// Predicate (see CONTEXT.md "SEO Diagnostics"):
+// Predicate:
 //
 //	decay := position_delta >= +1.0 AND clicks_delta <= -20%
 //

@@ -51,7 +51,7 @@ and report regressions, recoveries, and first-time baselines. Designed to run
 on a weekly cron so noindex bugs and canonical mismatches are caught within
 days instead of weeks.
 
-State per ADR-0005: ` + "`" + `.ga4-state/health.<site>.json` + "`" + ` (or use --state-dir
+State: ` + "`" + `.ga4-state/health.<site>.json` + "`" + ` (or use --state-dir
 to override). Atomic temp-file-plus-rename writes; an interrupted run never
 corrupts the snapshot.
 

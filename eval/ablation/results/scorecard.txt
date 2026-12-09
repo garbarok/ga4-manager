@@ -1,0 +1,9 @@
+task cond | totals | median | auto | judge | mean $ | mean turns | text opened
+T1 A | [10.0, 9.0, 9.0] | 9.0 | [8.0, 8.0, 8.0] | [2, 1, 1] | 0.278 | 12.0 | ['CONTEXT.md']
+T1 B | [9.0, 9.0, 10.0] | 9.0 | [8.0, 8.0, 8.0] | [1, 1, 2] | 0.241 | 12.7 | ['CONTEXT.md', 'docs/agents/ga4-constraints.md']
+T1 C | [9.0, 8.5, 9.0] | 9.0 | [8.0, 7.5, 8.0] | [1, 1, 1] | 0.234 | 11.3 | []
+T2 A | [9.0, 10.0, 10.0] | 10.0 | [8.0, 8.0, 8.0] | [1, 2, 2] | 0.250 | 10.3 | ['CONTEXT.md', 'docs/agents/ga4-constraints.md']
+T2 B | [10.0, 10.0, 9.0] | 10.0 | [8.0, 8.0, 8.0] | [2, 2, 1] | 0.247 | 12.0 | ['docs/agents/ga4-constraints.md']
+T2 C | [10.0, 10.0, 9.0] | 10.0 | [8.0, 8.0, 8.0] | [2, 2, 1] | 0.209 | 9.3 | []
+SKILLS+PROCESS: A-B median deltas T1=+0.0 T2=+0.0 -> DELETE
+DOMAIN: B-C median deltas T1=+0.0 T2=+0.0 -> DELETE
