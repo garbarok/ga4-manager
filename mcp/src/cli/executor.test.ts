@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { CLIExecutor } from '../../src/cli/executor';
-import type { CLIResult } from '../../src/types/cli';
+import { CLIExecutor } from './executor.js';
+import type { CLIResult } from '../types/cli.js';
 import path from 'path';
 import { accessSync, constants, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
