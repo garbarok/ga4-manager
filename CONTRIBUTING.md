@@ -226,6 +226,35 @@ go tool cover -html=coverage.out
 go test -v ./internal/validation/...
 ```
 
+### What CI checks
+
+Every pull request runs `.github/workflows/ci.yml`. To run the same gates locally:
+
+```bash
+# Go
+gofmt -l . && go mod tidy -diff && go vet ./... && go test -race ./... && make lint
+go run golang.org/x/vuln/cmd/govulncheck ./...
+
+# MCP server (needs the ga4 binary for its CLI tests: make build)
+cd mcp && pnpm install --frozen-lockfile
+pnpm exec tsc --noEmit && pnpm run lint && pnpm run knip && pnpm exec vitest run
+
+# Repository hygiene
+scripts/check-home-paths.sh
+```
+
+**Changing a `ga4` command or flag?** `testdata/cli-surface.json` is the contract between the CLI and the MCP server. Regenerate it with `go test ./cmd -run TestCLISurfaceGolden -update`, then run `cd mcp && pnpm exec vitest run src/cli/contract.test.ts`: it fails if a tool still builds the old arguments.
+
+**Fuzzing and mutation testing** run weekly in `.github/workflows/deep-checks.yml`. Locally:
+
+```bash
+go test -run='^$' -fuzz='^FuzzParseConfig$' -fuzztime=1m ./internal/config
+go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0 unleash ./internal/validation
+cd mcp && pnpm run mutation   # Stryker; modules listed in stryker.config.json
+```
+
+A fuzz failure writes the input to `<pkg>/testdata/fuzz/`; commit it with the fix so it stays in the regression corpus.
+
 ### Writing Tests
 
 **Test File Naming**: `*_test.go` (e.g., `validation_test.go`)
