@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.3] - 2026-12-09
+
 ### Added
 
 - `gsc_analytics_run` returns `metadata.truncated` and `site_totals` (the query totals from one extra request, before row filters) when the rows reach `limit`. `aggregates` still sum the returned rows.
