@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - TypeScript checks with `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
-- New tests: a contract test of every argument list against the `ga4` command surface (`src/cli/contract.test.ts`), property-based tests with fast-check (`src/properties.test.ts`), and Stryker mutation testing of the write gate, dispatch, error and cost-gate modules (`pnpm run mutation`). `knip` (`pnpm run knip`) fails on unused exports, files and dependencies, and runs before publishing.
+- New tests: a contract test of every argument list against the `ga4` command surface (`src/cli/contract.test.ts`), property-based tests with fast-check (`src/properties.test.ts`), and Stryker mutation testing of the write gate, dispatch, error and cost-gate modules (`pnpm run mutation`, fails below a 95% score). `knip` (`pnpm run knip`) fails on unused exports, files and dependencies, and runs before publishing.
 
 ## [5.2.1] - 2026-12-09
 
