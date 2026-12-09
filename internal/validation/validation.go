@@ -3,6 +3,7 @@ package validation
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -62,8 +63,6 @@ func ValidateEventName(eventName string) error {
 		return fmt.Errorf("invalid event name format: %s (must start with letter, contain only alphanumeric and underscore)", eventName)
 	}
 
-	// Check for reserved GA4 event prefixes
-	reservedPrefixes := []string{"google_", "ga_", "firebase_"}
 	for _, prefix := range reservedPrefixes {
 		if strings.HasPrefix(strings.ToLower(eventName), prefix) {
 			return fmt.Errorf("event name cannot start with reserved prefix '%s': %s", prefix, eventName)
@@ -71,6 +70,23 @@ func ValidateEventName(eventName string) error {
 	}
 
 	return nil
+}
+
+// reservedPrefixes may not start an event or parameter name.
+var reservedPrefixes = []string{"google_", "ga_", "firebase_"}
+
+// ReservedParameterNames are parameter names GA4 rejects for custom
+// dimensions and metrics regardless of prefix. This is the single list; the
+// config loader, preflight and the GA4 client all validate through
+// ValidateParameterName.
+var ReservedParameterNames = []string{
+	"session_id",
+	"user_id",
+	"ga_session_id",
+	"ga_session_number",
+	"engagement_time_msec",
+	"firebase_screen",
+	"firebase_screen_class",
 }
 
 // ValidateParameterName validates a GA4 parameter name (for dimensions/metrics)
@@ -87,8 +103,10 @@ func ValidateParameterName(paramName string) error {
 		return fmt.Errorf("invalid parameter name format: %s (must start with letter, contain only alphanumeric and underscore)", paramName)
 	}
 
-	// Check for reserved GA4 parameter prefixes
-	reservedPrefixes := []string{"google_", "ga_", "firebase_"}
+	if slices.Contains(ReservedParameterNames, strings.ToLower(paramName)) {
+		return fmt.Errorf("parameter name %q is reserved by GA4", paramName)
+	}
+
 	for _, prefix := range reservedPrefixes {
 		if strings.HasPrefix(strings.ToLower(paramName), prefix) {
 			return fmt.Errorf("parameter name cannot start with reserved prefix '%s': %s", prefix, paramName)
@@ -238,7 +256,7 @@ func ValidateDimensionParams(propertyID, paramName, displayName, scope string) e
 // ValidateMetricParams validates all inputs required to create a custom metric.
 // It is a composite of ValidatePropertyID, ValidateParameterName, ValidateDisplayName,
 // ValidateMeasurementUnit, and ValidateScope.
-func ValidateMetricParams(propertyID, paramName, displayName, measurementUnit, metricType string) error {
+func ValidateMetricParams(propertyID, paramName, displayName, measurementUnit, scope string) error {
 	if err := ValidatePropertyID(propertyID); err != nil {
 		return err
 	}
@@ -251,7 +269,7 @@ func ValidateMetricParams(propertyID, paramName, displayName, measurementUnit, m
 	if err := ValidateMeasurementUnit(measurementUnit); err != nil {
 		return err
 	}
-	return ValidateScope(metricType)
+	return ValidateScope(scope)
 }
 
 // ValidateNotEmpty validates that a string is not empty or whitespace

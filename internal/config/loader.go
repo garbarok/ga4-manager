@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/garbarok/ga4-manager/internal/validation"
 	"gopkg.in/yaml.v3"
 )
 
@@ -17,8 +18,13 @@ func LoadConfig(path string) (*ProjectConfig, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to read config file: %w", err)
 	}
+	return ParseConfig(data)
+}
 
-	// Parse YAML
+// ParseConfig parses and validates a project configuration from YAML. A
+// config it returns satisfies every name rule in internal/validation, so code
+// downstream of it does not need to re-check them.
+func ParseConfig(data []byte) (*ProjectConfig, error) {
 	var config ProjectConfig
 	if err := yaml.Unmarshal(data, &config); err != nil {
 		return nil, fmt.Errorf("failed to parse YAML: %w", err)
@@ -86,17 +92,20 @@ func validateConfig(config *ProjectConfig) error {
 	}
 
 	// Validate GA4 config (only if GA4 features are configured)
-	hasGA4Config := config.GA4.PropertyID != "" || len(config.Conversions) > 0 ||
+	hasGA4Config := len(config.Conversions) > 0 ||
 		len(config.Dimensions) > 0 || len(config.Metrics) > 0
 
-	if hasGA4Config && config.GA4.PropertyID == "" {
-		return fmt.Errorf("ga4.property_id is required when using GA4 features")
+	if hasGA4Config && config.GetPropertyID() == "" {
+		return fmt.Errorf("analytics.property_id (or legacy ga4.property_id) is required when using GA4 features")
 	}
 
 	// Validate conversions
 	for i, conv := range config.Conversions {
 		if conv.Name == "" {
 			return fmt.Errorf("conversions[%d].name is required", i)
+		}
+		if err := validation.ValidateEventName(conv.Name); err != nil {
+			return fmt.Errorf("conversions[%d].name: %w", i, err)
 		}
 		if conv.CountingMethod != "ONCE_PER_SESSION" && conv.CountingMethod != "ONCE_PER_EVENT" {
 			return fmt.Errorf("conversions[%d].counting_method must be ONCE_PER_SESSION or ONCE_PER_EVENT", i)
@@ -114,9 +123,8 @@ func validateConfig(config *ProjectConfig) error {
 		if dim.Scope != "USER" && dim.Scope != "EVENT" {
 			return fmt.Errorf("dimensions[%d].scope must be USER or EVENT", i)
 		}
-		// Check for reserved parameters
-		if IsReservedParameter(dim.ParameterName) {
-			return fmt.Errorf("dimensions[%d].parameter '%s' is reserved by GA4 and cannot be used", i, dim.ParameterName)
+		if err := validation.ValidateParameterName(dim.ParameterName); err != nil {
+			return fmt.Errorf("dimensions[%d].parameter: %w", i, err)
 		}
 	}
 
@@ -130,6 +138,9 @@ func validateConfig(config *ProjectConfig) error {
 		}
 		if metric.Scope != "EVENT" {
 			return fmt.Errorf("metrics[%d].scope must be EVENT", i)
+		}
+		if err := validation.ValidateParameterName(metric.ParameterName); err != nil {
+			return fmt.Errorf("metrics[%d].parameter: %w", i, err)
 		}
 		// Note: Unit validation is flexible - GA4 supports various units
 	}

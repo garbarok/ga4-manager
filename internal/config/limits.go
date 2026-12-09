@@ -47,11 +47,7 @@ func GetTierLimits(tier string) TierLimits {
 func ValidateTierLimits(cfg *ProjectConfig) []string {
 	var warnings []string
 
-	tier := cfg.GA4.Tier
-	if tier == "" {
-		tier = "standard"
-	}
-
+	tier := cfg.GetTier()
 	limits := GetTierLimits(tier)
 
 	// Check conversions
@@ -188,20 +184,4 @@ func GetTierName(tier string) string {
 	default:
 		return "GA4 Standard (Free)"
 	}
-}
-
-// ReservedParameters lists GA4 reserved parameter names that cannot be used
-var ReservedParameters = map[string]bool{
-	"session_id":            true,
-	"user_id":               true,
-	"firebase_screen":       true,
-	"firebase_screen_class": true,
-	"ga_session_id":         true,
-	"ga_session_number":     true,
-	"engagement_time_msec":  true,
-}
-
-// IsReservedParameter checks if a parameter name is reserved by GA4
-func IsReservedParameter(param string) bool {
-	return ReservedParameters[param]
 }
