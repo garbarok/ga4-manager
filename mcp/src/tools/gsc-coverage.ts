@@ -110,17 +110,11 @@ export function buildIndexCoverageArgs(input: GscIndexCoverageInput): string[] {
     args.push('--site', input.site);
   }
 
-  if (input.days !== undefined && input.days !== 30) {
-    args.push('--days', input.days.toString());
-  }
-
-  if (input.state !== undefined && input.state !== 'all') {
-    args.push('--state', input.state);
-  }
-
-  if (input.top_issues !== undefined && input.top_issues !== 10) {
-    args.push('--top-issues', input.top_issues.toString());
-  }
+  // Pass every defaulted value: the schema, not the CLI flag defaults,
+  // decides what an omitted input means.
+  args.push('--days', String(input.days ?? 30));
+  args.push('--state', input.state ?? 'all');
+  args.push('--top-issues', String(input.top_issues ?? 10));
 
   // Always request JSON from the CLI. Only the JSON path (parseJsonOutput)
   // carries the per-page `pages_sample` array; the CLI's own default is

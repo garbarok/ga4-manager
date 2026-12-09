@@ -150,12 +150,12 @@ describe('gsc_index_coverage input schema', () => {
 describe('buildIndexCoverageArgs', () => {
   it('builds args with site only', () => {
     const args = buildIndexCoverageArgs({ site: 'sc-domain:example.com' } as GscIndexCoverageInput);
-    expect(args).toEqual(['coverage', '--site', 'sc-domain:example.com', '--format', 'json']);
+    expect(args).toEqual(['coverage', '--site', 'sc-domain:example.com', '--days', '30', '--state', 'all', '--top-issues', '10', '--format', 'json']);
   });
 
   it('builds args with config only', () => {
     const args = buildIndexCoverageArgs({ config: 'configs/mysite.yaml' } as GscIndexCoverageInput);
-    expect(args).toEqual(['coverage', '--config', 'configs/mysite.yaml', '--format', 'json']);
+    expect(args).toEqual(['coverage', '--config', 'configs/mysite.yaml', '--days', '30', '--state', 'all', '--top-issues', '10', '--format', 'json']);
   });
 
   it('builds args with custom days', () => {
@@ -164,9 +164,10 @@ describe('buildIndexCoverageArgs', () => {
     expect(args).toContain('7');
   });
 
-  it('omits default days value (30)', () => {
+  // Defaults are passed explicitly, never left to the CLI flag defaults.
+  it('passes default days value (30)', () => {
     const args = buildIndexCoverageArgs({ site: 'sc-domain:example.com', days: 30 } as GscIndexCoverageInput);
-    expect(args).not.toContain('--days');
+    expect(args[args.indexOf('--days') + 1]).toBe('30');
   });
 
   it('builds args with custom state', () => {
@@ -175,9 +176,9 @@ describe('buildIndexCoverageArgs', () => {
     expect(args).toContain('indexed');
   });
 
-  it('omits default state (all)', () => {
+  it('passes default state (all)', () => {
     const args = buildIndexCoverageArgs({ site: 'sc-domain:example.com', state: 'all' } as GscIndexCoverageInput);
-    expect(args).not.toContain('--state');
+    expect(args[args.indexOf('--state') + 1]).toBe('all');
   });
 
   it('builds args with custom top_issues', () => {
@@ -186,9 +187,9 @@ describe('buildIndexCoverageArgs', () => {
     expect(args).toContain('5');
   });
 
-  it('omits default top_issues (10)', () => {
+  it('passes default top_issues (10)', () => {
     const args = buildIndexCoverageArgs({ site: 'sc-domain:example.com', top_issues: 10 } as GscIndexCoverageInput);
-    expect(args).not.toContain('--top-issues');
+    expect(args[args.indexOf('--top-issues') + 1]).toBe('10');
   });
 
   // The CLI is ALWAYS asked for JSON: only the JSON path carries the per-page
