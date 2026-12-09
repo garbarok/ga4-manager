@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { CLIExecutor } from '../cli/executor.js';
+import { dispatchTool } from '../dispatch.js';
 import { ga4CleanupInputSchema, buildCleanupArgs, parseCleanupOutput, GA4CleanupInput } from './ga4-cleanup.js';
 
 describe('ga4_cleanup tool', () => {
@@ -165,7 +167,7 @@ GA4 Manager - Cleanup
 Project: MyWebsite (Property: 123456789)
 -----------------------------------------------
 
-Custom Dimensions to Remove:
+🗑 Custom Dimensions to Remove:
 | PARAMETER NAME    | STATUS          |
 |-------------------|-----------------|
 | unused_dimension  | Will be archived|
@@ -258,6 +260,7 @@ Cleanup complete!
       expect(result.conversions?.errors).toBe(1);
       expect(result.conversions?.items[1].status).toBe('error');
       expect(result.conversions?.items[1].error).toBe('API error occurred');
+      expect(result.success).toBe(false);
     });
 
     it('handles no cleanup configured', () => {
@@ -354,5 +357,80 @@ Dry-run complete! No changes were applied.
       expect(result.dimensions?.items.length).toBe(1);
       expect(result.metrics?.items.length).toBe(1);
     });
+  });
+});
+
+describe('ga4_cleanup dispatch', () => {
+  const args = { all: true };
+  const env = { GA4M_ALLOW_DESTRUCTIVE: '1' };
+
+  it('preserves all per-project outcomes when the CLI exits with a failure', async () => {
+    const executor = new CLIExecutor('/unused');
+    const projects = [
+      { name: 'First', property_id: '123', items: [
+        { type: 'conversions', name: 'applied', status: 'deleted' },
+        { type: 'conversions', name: 'absent', status: 'already_removed' },
+        { type: 'dimensions', name: 'denied', status: 'error', error: '403 permission denied' },
+      ] },
+      { name: 'Second', property_id: '456', items: [{ type: 'metrics', name: 'later', status: 'archived' }] },
+    ];
+    const execute = vi.spyOn(executor, 'execute').mockResolvedValue({
+      stdout: JSON.stringify({ success: false, operation: 'cleanup', dry_run: false, projects, error: 'cleanup failed for 1 item' }),
+      stderr: 'Error: cleanup failed for 1 item',
+      exitCode: 1,
+      duration: 1,
+    });
+
+    expect(await dispatchTool('ga4_cleanup', args, executor, env)).toMatchObject({
+      isError: true,
+      output: {
+        success: false, projects, error: { code: 'CLI_FAILED' },
+        conversions: { removed: 1, already_removed: 1 },
+        dimensions: { errors: 1 },
+        metrics: { removed: 1 },
+      },
+    });
+    expect(execute).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ command: 'cleanup', args: ['--all', '--yes', '--format', 'json'] }));
+  });
+
+  it('falls back after an old binary rejects --format and detects errors in two projects', async () => {
+    const executor = new CLIExecutor('/unused');
+    const execute = vi.spyOn(executor, 'execute')
+      .mockResolvedValueOnce({ stdout: '', stderr: 'Error: unknown flag: --format\nUsage: ...', exitCode: 1, duration: 1 })
+      .mockResolvedValueOnce({
+        stdout: [
+          '📦 Project: First (Property: 123)', '🗑 Removing conversion events...', '  ✓ applied',
+          '🗑 Archiving custom metrics...', '  ✗ failed: API refused',
+          '📦 Project: Second (Property: 456)', '🗑 Archiving custom dimensions...', '  ○ absent (already archived)',
+          'Cleanup complete!',
+        ].join('\n'),
+        stderr: '', exitCode: 0, duration: 1,
+      });
+
+    expect(await dispatchTool('ga4_cleanup', args, executor, env)).toMatchObject({
+      isError: true,
+      output: { success: false, projects: [
+        { property_id: '123', items: [{ name: 'applied', status: 'deleted' }, { name: 'failed', status: 'error' }] },
+        { property_id: '456', items: [{ name: 'absent', status: 'already_removed' }] },
+      ] },
+    });
+    expect(execute).toHaveBeenCalledTimes(2);
+    expect(execute).toHaveBeenLastCalledWith(expect.objectContaining({ args: ['--all', '--yes'] }));
+  });
+
+  it('never retries a write when the result is malformed', async () => {
+    const executor = new CLIExecutor('/unused');
+    const execute = vi.spyOn(executor, 'execute').mockResolvedValue({ stdout: '{', stderr: '', exitCode: 0, duration: 1 });
+    expect(await dispatchTool('ga4_cleanup', args, executor, env)).toMatchObject({ isError: true, output: { success: false } });
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails closed when the legacy binary shows a section with no readable outcomes', () => {
+    const result = parseCleanupOutput([
+      '📦 Project: First (Property: 123)', '🗑 Removing conversion events...', '  ? old_event',
+      'Cleanup complete!',
+    ].join('\n'), false);
+    expect(result).toMatchObject({ success: false, error: 'Could not verify every cleanup result from the older ga4 binary' });
+    expect(result.message).toBeUndefined();
   });
 });

@@ -46,24 +46,16 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	// Default configuration
 	cfg := config.DefaultClientConfig()
 
-	// Default logger
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
-	}))
-
-	// Create client with defaults
-	client := &Client{
-		config: cfg,
-		logger: logger,
-	}
+	client := &Client{config: cfg}
 
 	// Apply options
 	for _, opt := range opts {
 		opt(client)
 	}
 
-	// Update logger based on config
-	client.logger = createLogger(client.config.Logging)
+	if client.logger == nil {
+		client.logger = createLogger(client.config.Logging)
+	}
 
 	// Create context with timeout
 	ctx, cancel := context.WithTimeout(context.Background(), client.config.Timeouts.ContextTimeout)

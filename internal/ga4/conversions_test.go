@@ -132,7 +132,7 @@ func TestDeleteConversion_NotFound(t *testing.T) {
 	err := c.DeleteConversion("123456789", "missing_event")
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "conversion event 'missing_event' not found in property 123456789")
+	assert.ErrorIs(t, err, ErrResourceAbsent)
 	assert.Equal(t, 0, fake.deleteConvCalls, "delete must not be called when the event is absent")
 }
 

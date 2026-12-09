@@ -179,8 +179,8 @@ func (c *Client) DeleteMetric(propertyID, parameterName string) error {
 			slog.String("parameter_name", parameterName),
 			slog.String("property_id", propertyID),
 		)
-		return fmt.Errorf("custom metric with parameter '%s' not found in property %s", parameterName, propertyID)
+		return fmt.Errorf("%w: custom metric %q in property %s", ErrResourceAbsent, parameterName, propertyID)
 	}
 
-	return c.ArchiveCustomMetric(metric.Name)
+	return markAbsentOnRemoval(c.ArchiveCustomMetric(metric.Name))
 }

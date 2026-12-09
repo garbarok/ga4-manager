@@ -68,11 +68,12 @@ func (a *realAdminAPI) createConversionEvent(ctx context.Context, parent string,
 }
 
 func (a *realAdminAPI) listConversionEvents(ctx context.Context, parent string) ([]*admin.GoogleAnalyticsAdminV1alphaConversionEvent, error) {
-	resp, err := a.svc.Properties.ConversionEvents.List(parent).Context(ctx).Do()
-	if err != nil {
-		return nil, err
-	}
-	return resp.ConversionEvents, nil
+	var events []*admin.GoogleAnalyticsAdminV1alphaConversionEvent
+	err := a.svc.Properties.ConversionEvents.List(parent).Pages(ctx, func(page *admin.GoogleAnalyticsAdminV1alphaListConversionEventsResponse) error {
+		events = append(events, page.ConversionEvents...)
+		return nil
+	})
+	return events, err
 }
 
 func (a *realAdminAPI) deleteConversionEvent(ctx context.Context, name string) error {
@@ -86,11 +87,12 @@ func (a *realAdminAPI) createCustomDimension(ctx context.Context, parent string,
 }
 
 func (a *realAdminAPI) listCustomDimensions(ctx context.Context, parent string) ([]*admin.GoogleAnalyticsAdminV1alphaCustomDimension, error) {
-	resp, err := a.svc.Properties.CustomDimensions.List(parent).PageSize(200).Context(ctx).Do()
-	if err != nil {
-		return nil, err
-	}
-	return resp.CustomDimensions, nil
+	var dimensions []*admin.GoogleAnalyticsAdminV1alphaCustomDimension
+	err := a.svc.Properties.CustomDimensions.List(parent).PageSize(200).Pages(ctx, func(page *admin.GoogleAnalyticsAdminV1alphaListCustomDimensionsResponse) error {
+		dimensions = append(dimensions, page.CustomDimensions...)
+		return nil
+	})
+	return dimensions, err
 }
 
 func (a *realAdminAPI) archiveCustomDimension(ctx context.Context, name string) error {
@@ -104,11 +106,12 @@ func (a *realAdminAPI) createCustomMetric(ctx context.Context, parent string, m 
 }
 
 func (a *realAdminAPI) listCustomMetrics(ctx context.Context, parent string) ([]*admin.GoogleAnalyticsAdminV1alphaCustomMetric, error) {
-	resp, err := a.svc.Properties.CustomMetrics.List(parent).Context(ctx).Do()
-	if err != nil {
-		return nil, err
-	}
-	return resp.CustomMetrics, nil
+	var metrics []*admin.GoogleAnalyticsAdminV1alphaCustomMetric
+	err := a.svc.Properties.CustomMetrics.List(parent).Pages(ctx, func(page *admin.GoogleAnalyticsAdminV1alphaListCustomMetricsResponse) error {
+		metrics = append(metrics, page.CustomMetrics...)
+		return nil
+	})
+	return metrics, err
 }
 
 func (a *realAdminAPI) patchCustomMetric(ctx context.Context, name string, m *admin.GoogleAnalyticsAdminV1alphaCustomMetric) error {

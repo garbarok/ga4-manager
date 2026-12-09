@@ -66,7 +66,9 @@ export async function dispatchTool(
 
     const result = await runWithContext(ctx, async (): Promise<DispatchResult> => {
       if (spec.kind === 'native') return spec.run(input, executor)
-      const run = await executor.execute({ command: spec.command, args: spec.buildArgs(input), timeout: spec.timeoutMs })
+      const params = { command: spec.command, args: spec.buildArgs(input), timeout: spec.timeoutMs }
+      const run = await executor.execute(params)
+      if (spec.resolveResult) return spec.resolveResult(run, params, executor, input)
       if (!isSuccessExit(run.exitCode)) return { output: cliFailure(run, name), isError: true }
       const output = spec.parse(run.stdout, input)
       // Some commands exit 0 but report a failure in their output (ga4 link --list

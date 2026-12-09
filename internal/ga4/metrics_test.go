@@ -149,7 +149,7 @@ func TestDeleteMetric_NotFound(t *testing.T) {
 	err := c.DeleteMetric("123456789", "load_time")
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "custom metric with parameter 'load_time' not found in property 123456789")
+	assert.ErrorIs(t, err, ErrResourceAbsent)
 	assert.Equal(t, 0, fake.archiveMetCalls)
 }
 

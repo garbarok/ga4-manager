@@ -134,7 +134,7 @@ func TestDeleteDimension_NotFound(t *testing.T) {
 	err := c.DeleteDimension("123456789", "user_type")
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "dimension 'user_type' not found in property 123456789")
+	assert.ErrorIs(t, err, ErrResourceAbsent)
 	assert.Equal(t, 0, fake.archiveDimCalls)
 }
 

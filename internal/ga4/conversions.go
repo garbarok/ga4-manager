@@ -102,7 +102,7 @@ func (c *Client) DeleteConversion(propertyID, eventName string) error {
 			slog.String("event_name", eventName),
 			slog.String("property_id", propertyID),
 		)
-		return fmt.Errorf("conversion event '%s' not found in property %s", eventName, propertyID)
+		return fmt.Errorf("%w: conversion event %q in property %s", ErrResourceAbsent, eventName, propertyID)
 	}
 
 	if err := c.waitForRateLimit(c.ctx, "DeleteConversion"); err != nil {
@@ -115,7 +115,7 @@ func (c *Client) DeleteConversion(propertyID, eventName string) error {
 			slog.String("property_id", propertyID),
 			slog.String("error", err.Error()),
 		)
-		return fmt.Errorf("failed to delete conversion '%s' from property %s: %w", eventName, propertyID, err)
+		return fmt.Errorf("failed to delete conversion '%s' from property %s: %w", eventName, propertyID, markAbsentOnRemoval(err))
 	}
 
 	c.logger.Info("conversion deleted successfully",

@@ -2,46 +2,15 @@
 
 This document describes the continuous integration and deployment workflows for GA4 Manager.
 
-## Overview
+## Continuous integration
 
-GA4 Manager uses GitHub Actions for automated testing, security scanning, dependency management, and release automation. All workflows are located in `.github/workflows/`.
+The [CI workflow](../../.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Its Ubuntu job runs the Go tests and lint, builds the `ga4` binary, installs MCP dependencies from the pnpm lockfile, and runs MCP lint, compilation, and tests. The MCP tests receive the freshly built binary, so the real CLI integration tests run in a fresh checkout. The tests use fixtures and local fakes and need no Google credentials.
 
-## Workflows
+Run the same checks locally with `make check`. The workflow reads the Go version from `go.mod` and pins Node and pnpm.
 
-### 1. Test Workflow (`test.yml`)
+## Previous workflow reference
 
-**Trigger**: Push to main, Pull Requests
-
-**Purpose**: Validates code quality through testing, linting, and building.
-
-**Jobs**:
-
-- **Test Matrix**:
-  - **Operating Systems**: Ubuntu, macOS, Windows
-  - **Go Versions**: 1.21, 1.22, 1.23
-  - **Total Combinations**: 9 parallel jobs
-  - **Coverage**: Generates coverage report and uploads to Codecov (Ubuntu + Go 1.23 only)
-
-- **Lint**:
-  - Runs `golangci-lint` v2.6.2
-  - Timeout: 5 minutes
-  - Only on Ubuntu with Go 1.23
-
-- **Build**:
-  - Verifies binary compilation
-  - Runs `./ga4 --version` to test the build
-  - Timeout: 5 minutes
-
-**Caching**: Go module cache enabled for all jobs
-
-**Example**:
-```bash
-# Locally replicate test workflow
-make test
-make lint
-make build
-./ga4 --version
-```
+The sections below describe older workflow configurations. The workflows enabled in this checkout are the files under `.github/workflows/`.
 
 ### 2. Security Workflow (`security.yml`)
 

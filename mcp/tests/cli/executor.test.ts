@@ -1,8 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CLIExecutor } from '../../src/cli/executor';
 import type { CLIResult } from '../../src/types/cli';
 import path from 'path';
-import { accessSync, constants } from 'fs';
+import { accessSync, constants, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { dispatchTool } from '../../src/dispatch';
 
 describe('CLIExecutor', () => {
   let executor: CLIExecutor;
@@ -32,6 +34,57 @@ describe('CLIExecutor', () => {
   });
 
   describe.skipIf(!hasBinary)('execute', () => {
+    it('keeps real GA4 client startup logs off cleanup JSON stdout', async () => {
+      const dir = mkdtempSync(path.join(tmpdir(), 'ga4-cleanup-logs-'));
+      try {
+        const config = path.join(dir, 'project.yaml');
+        const credentials = path.join(dir, 'test-service-account.json');
+        // The real client initializes, but a config with zero items never makes an API request.
+        writeFileSync(config, 'project:\n  name: Empty cleanup\nga4:\n  property_id: "123456789"\n');
+        writeFileSync(credentials, JSON.stringify({
+          type: 'service_account',
+          client_email: 'cleanup-test@example.invalid',
+          private_key: 'unused because there are no requests',
+          token_uri: 'https://oauth2.googleapis.com/token',
+        }));
+        vi.stubEnv('GOOGLE_APPLICATION_CREDENTIALS', credentials);
+        const result = await executor.execute({ command: 'cleanup', args: ['--config', config, '--yes', '--format', 'json'] });
+        expect(result.exitCode, result.stderr).toBe(0);
+        expect(JSON.parse(result.stdout)).toMatchObject({
+          success: true, dry_run: false,
+          projects: [{ name: 'Empty cleanup', property_id: '123456789', items: [] }],
+        });
+        expect(result.stderr).toContain('GA4 client initialized successfully');
+      } finally {
+        vi.unstubAllEnvs();
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it('passes a real ga4 cleanup preview through MCP without using GA4', async () => {
+      const dir = mkdtempSync(path.join(tmpdir(), 'ga4-cleanup-'));
+      try {
+        const config = path.join(dir, 'project.yaml');
+        writeFileSync(config, [
+          'project:', '  name: Sitio (España)', 'ga4:', '  property_id: "123456789"',
+          'cleanup:', '  conversions_to_remove: [old_conversion]', '  metrics_to_remove: [old_metric]',
+        ].join('\n'));
+        const args = { config_path: config, dry_run: true, type: 'metrics' };
+        expect(await dispatchTool('ga4_cleanup', args, executor, {})).toMatchObject({
+          isError: false,
+          output: {
+            success: true, dry_run: true,
+            projects: [{
+              name: 'Sitio (España)', property_id: '123456789',
+              items: [{ type: 'metrics', name: 'old_metric', status: 'will_archive' }],
+            }],
+          },
+        });
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
     it('should execute command and capture output', async () => {
       const result: CLIResult = await executor.execute({
         command: '--version',

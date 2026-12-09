@@ -68,14 +68,14 @@ export class CLIExecutor {
       let stdout = '';
       let stderr = '';
 
-      // Capture stdout
-      proc.stdout.on('data', (data: Buffer) => {
-        stdout += data.toString();
+      proc.stdout.setEncoding('utf8');
+      proc.stdout.on('data', (data: string) => {
+        stdout += data;
       });
 
-      // Capture stderr
-      proc.stderr.on('data', (data: Buffer) => {
-        stderr += data.toString();
+      proc.stderr.setEncoding('utf8');
+      proc.stderr.on('data', (data: string) => {
+        stderr += data;
       });
 
       // Handle timeout
@@ -84,8 +84,8 @@ export class CLIExecutor {
         reject(new Error(`Command execution timeout after ${timeout}ms`));
       }, timeout);
 
-      // Handle process exit
-      proc.on('exit', (exitCode: number | null) => {
+      // Wait until stdout and stderr have drained before parsing the result.
+      proc.on('close', (exitCode: number | null) => {
         clearTimeout(timeoutId);
 
         const duration = Date.now() - startTime;

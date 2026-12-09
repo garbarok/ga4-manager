@@ -13,8 +13,8 @@ import (
 // (No GSC equivalent: every gsc.NewClient call site already constructs and
 // closes its client consistently, so a wrapper would add indirection without
 // removing duplication.)
-func newGA4Client() (*ga4.Client, error) {
-	client, err := ga4.NewClient()
+func newGA4Client(opts ...ga4.ClientOption) (*ga4.Client, error) {
+	client, err := ga4.NewClient(opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create GA4 client: %w", err)
 	}
