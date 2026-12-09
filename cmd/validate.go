@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -143,15 +144,12 @@ func executeValidate(all, verbose bool, args []string) error {
 
 		// Step 4: Show config summary
 		if verbose {
-			tier := cfg.GA4.Tier
-			if tier == "" {
-				tier = "standard"
-			}
+			tier := cfg.GetTier()
 			limits := config.GetTierLimits(tier)
 
 			fmt.Printf("\n%s Configuration Summary:\n", blue("  ℹ"))
 			fmt.Printf("    Project: %s\n", cfg.Project.Name)
-			fmt.Printf("    Property ID: %s\n", cfg.GA4.PropertyID)
+			fmt.Printf("    Property ID: %s\n", cfg.GetPropertyID())
 			fmt.Printf("    Tier: %s\n", config.GetTierName(tier))
 			fmt.Printf("    Conversions: %d / %d limit\n", len(cfg.Conversions), limits.Conversions)
 			fmt.Printf("    Dimensions: %d / %d limit\n", len(cfg.Dimensions), limits.CustomDimensions)
@@ -204,7 +202,7 @@ func executeValidate(all, verbose bool, args []string) error {
 func handleValidateAction() {
 	projectPath, err := tui.RunProjectSelector()
 	if err != nil {
-		if err == tui.ErrBackToMenu || err.Error() == "no project selected" {
+		if errors.Is(err, tui.ErrBackToMenu) || errors.Is(err, tui.ErrNoProjectSelected) {
 			return
 		}
 		fmt.Fprintf(os.Stderr, "Error selecting project: %v\n", err)

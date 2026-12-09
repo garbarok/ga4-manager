@@ -48,7 +48,7 @@ type ProjectConfig struct {
 
 // HasAnalytics returns true if this config includes GA4 analytics setup
 func (pc *ProjectConfig) HasAnalytics() bool {
-	return pc.Analytics != nil || pc.GA4.PropertyID != ""
+	return pc.Analytics != nil || pc.GetPropertyID() != ""
 }
 
 // HasSearchConsole returns true if this config includes GSC setup
@@ -56,12 +56,28 @@ func (pc *ProjectConfig) HasSearchConsole() bool {
 	return pc.SearchConsole != nil
 }
 
+// analyticsBlock returns the effective GA4 settings: the `analytics` block
+// when present, otherwise the legacy `ga4` block. Read GA4 settings only
+// through the Get* accessors below; a lint rule (forbidigo in .golangci.yml)
+// rejects direct reads of the legacy block elsewhere.
+func (pc *ProjectConfig) analyticsBlock() AnalyticsConfig {
+	if pc.Analytics != nil {
+		return *pc.Analytics
+	}
+	return pc.GA4
+}
+
 // GetPropertyID returns the GA4 property ID from either Analytics or legacy GA4 config
 func (pc *ProjectConfig) GetPropertyID() string {
-	if pc.Analytics != nil {
-		return pc.Analytics.PropertyID
+	return pc.analyticsBlock().PropertyID
+}
+
+// GetTier returns the GA4 tier ("standard" or "360"), "standard" when unset.
+func (pc *ProjectConfig) GetTier() string {
+	if t := pc.analyticsBlock().Tier; t != "" {
+		return t
 	}
-	return pc.GA4.PropertyID
+	return "standard"
 }
 
 // ProjectInfo contains basic project metadata

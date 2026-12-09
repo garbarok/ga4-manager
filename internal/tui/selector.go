@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -185,9 +186,21 @@ type ProjectConfig struct {
 		Name        string `yaml:"name"`
 		Description string `yaml:"description"`
 	} `yaml:"project"`
+	Analytics *struct {
+		PropertyID string `yaml:"property_id"`
+	} `yaml:"analytics"`
 	GA4 struct {
 		PropertyID string `yaml:"property_id"`
 	} `yaml:"ga4"`
+}
+
+// propertyID mirrors config.ProjectConfig.GetPropertyID: the analytics block
+// wins, the legacy ga4 block is the fallback. (tui does not import config.)
+func (c ProjectConfig) propertyID() string {
+	if c.Analytics != nil {
+		return c.Analytics.PropertyID
+	}
+	return c.GA4.PropertyID
 }
 
 // parseProjectFile parses a YAML config file and extracts project info
@@ -212,14 +225,17 @@ func parseProjectFile(path string) (ProjectItem, error) {
 	return ProjectItem{
 		Name:       name,
 		Path:       path,
-		PropertyID: config.GA4.PropertyID,
+		PropertyID: config.propertyID(),
 		Desc:       config.Project.Description,
 		IsAll:      false,
 	}, nil
 }
 
 // ErrBackToMenu is returned when user selects "Back to Menu"
-var ErrBackToMenu = fmt.Errorf("back to menu")
+var ErrBackToMenu = errors.New("back to menu")
+
+// ErrNoProjectSelected is returned when the selector closes without a choice.
+var ErrNoProjectSelected = errors.New("no project selected")
 
 // RunProjectSelector runs the project selector and returns the selected path
 func RunProjectSelector() (string, error) {
@@ -241,7 +257,7 @@ func RunProjectSelector() (string, error) {
 
 	choice := selectorModel.GetChoice()
 	if choice == "" {
-		return "", fmt.Errorf("no project selected")
+		return "", ErrNoProjectSelected
 	}
 
 	// Handle back to menu
