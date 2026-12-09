@@ -32,7 +32,7 @@ ga4 --version
 
 ### Updating
 
-From 5.3.0, `ga4 update` replaces the binary with the latest release after checking it against `checksums.txt` (`ga4 update --check` only reports versions). It also prints the latest MCP server version on npm. Older binaries: run the install steps again.
+From 5.2.1, `ga4 update` replaces the binary with the latest release after checking it against `checksums.txt` (`ga4 update --check` only reports versions). It also prints the latest MCP server version on npm. Older binaries: run the install steps again.
 
 ---
 
@@ -307,7 +307,7 @@ ga4m --version
 
 ### The `ga4` CLI binary
 
-The MCP server calls the `ga4` binary for GA4 admin tools and most `gsc_*` diagnostics. From 5.3.0, run `ga4 update`. Older release binaries: re-download them (see [Quick Install](#quick-install-macoslinux)). Builds from source:
+The MCP server calls the `ga4` binary for GA4 admin tools and most `gsc_*` diagnostics. From 5.2.1, run `ga4 update`. Older release binaries: re-download them (see [Quick Install](#quick-install-macoslinux)). Builds from source:
 
 ```bash
 git pull && make build
