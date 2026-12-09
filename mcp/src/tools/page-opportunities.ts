@@ -16,7 +16,7 @@ import { scoreOpportunities, zoneOffsetHours, type Ga4LandingRow, type GscPageRo
 // Input Schema
 // ============================================================================
 
-export const pageOpportunitiesInputSchema = z
+const pageOpportunitiesInputSchema = z
   .object({
     config: z.string().min(1).optional().describe('YAML config with search_console.site_url and ga4.property_id'),
     site: z.string().min(1).optional().describe('GSC site (sc-domain:example.com or https://example.com/); with property_id instead of config'),
@@ -110,7 +110,7 @@ export async function runPageOpportunities(input: PageOpportunitiesInput, execut
     const ga4: Ga4LandingRow[] = (ga4Report.rows ?? [])
       .filter((r) => r.dimensionValues[0]?.value && r.dimensionValues[0].value !== '(not set)')
       .map((r) => ({
-        landing_page: r.dimensionValues[0].value,
+        landing_page: r.dimensionValues[0]?.value ?? '',
         sessions: n(r.metricValues[0]?.value),
         engaged_sessions: n(r.metricValues[1]?.value),
         engagement_rate: n(r.metricValues[2]?.value),
@@ -155,7 +155,7 @@ export async function runPageOpportunities(input: PageOpportunitiesInput, execut
 // MCP Tool Definition
 // ============================================================================
 
-export const pageOpportunitiesTool = {
+const pageOpportunitiesTool = {
   name: 'page_opportunities',
   description:
     'Use to decide which pages to improve first: joins Search Console pages ranking in a position band (default 4–20, min_impressions 50) with their GA4 Organic Search ' +

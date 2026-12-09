@@ -43,7 +43,7 @@ describe('parsePsi', () => {
     expect(run.lab).toEqual({ lcp_ms: 2534, cls: 0.041, tbt_ms: 120, ttfb_ms: 310, fcp_ms: 900 })
     expect(run.field).toEqual({ source: 'url', lcp_ms: 2100, cls: 0.05, inp_ms: 180, ttfb_ms: 600 })
     expect(run.top_savings.map((s) => s.id)).toEqual(['render-blocking-resources', 'unused-javascript'])
-    expect(run.top_savings[1].resources[0]).toEqual({ url: 'https://example.com/app.js', wasted_bytes: 80000 })
+    expect(run.top_savings[1]!.resources[0]).toEqual({ url: 'https://example.com/app.js', wasted_bytes: 80000 })
   })
   it('falls back to origin field data', () => {
     const run = parsePsi('https://example.com/x', 'desktop', { originLoadingExperience: { metrics: { INTERACTION_TO_NEXT_PAINT: { percentile: 90 } } } })
@@ -108,7 +108,7 @@ describe('site audit job', () => {
 
     // The worker then runs the job to completion.
     const { fetch } = fakeFetcher()
-    const rec = await runAuditJob(dir, 'example.com', launched[0], { fetch, sleep })
+    const rec = await runAuditJob(dir, 'example.com', launched[0]!, { fetch, sleep })
     expect(rec.status).toBe('done')
   })
 

@@ -48,7 +48,7 @@ export function decodeEntities(text: string): string {
 export function extractTitle(html: string): string | null {
   const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
   if (!match) return null
-  return decodeEntities(match[1]).replace(/\s+/g, ' ').trim() || null
+  return decodeEntities(match[1] ?? '').replace(/\s+/g, ' ').trim() || null
 }
 
 export function extractMetaContent(html: string, name: string): string | null {
@@ -90,7 +90,7 @@ export function extractSchemaTypes(html: string): string[] {
 
   while ((match = scriptPattern.exec(html)) !== null) {
     try {
-      const parsed = JSON.parse(match[1]) as Record<string, unknown> | unknown[]
+      const parsed = JSON.parse(match[1] ?? '') as Record<string, unknown> | unknown[]
       const extractType = (obj: unknown): void => {
         if (Array.isArray(obj)) {
           obj.forEach(extractType)

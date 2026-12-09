@@ -13,10 +13,10 @@ import { siteKey } from '../utils/state-store.js'
  * from DataForSEO Labs domain_rank_overview + relevant_pages.
  */
 
-export const DOMAIN_RANK_PATH = 'dataforseo_labs/google/domain_rank_overview/live'
-export const RELEVANT_PAGES_PATH = 'dataforseo_labs/google/relevant_pages/live'
+const DOMAIN_RANK_PATH = 'dataforseo_labs/google/domain_rank_overview/live'
+const RELEVANT_PAGES_PATH = 'dataforseo_labs/google/relevant_pages/live'
 
-export const domainOverviewSchema = z
+const domainOverviewSchema = z
   .object({
     domain: z.string().optional(),
     site: z.string().optional(),
@@ -73,7 +73,7 @@ export function summarizeOverview(item: RankOverviewItem | undefined) {
   }
 }
 
-export function summarizePages(items: RelevantPageItem[]) {
+function summarizePages(items: RelevantPageItem[]) {
   return items
     .filter((i) => i.page_address)
     .map((i) => {
@@ -88,7 +88,7 @@ export function summarizePages(items: RelevantPageItem[]) {
     })
 }
 
-export function planDomainOverview(target: string, input: DomainOverviewInput): PlannedRequest[] {
+function planDomainOverview(target: string, input: DomainOverviewInput): PlannedRequest[] {
   const market = marketTask(input)
   const plan: PlannedRequest[] = [{ path: DOMAIN_RANK_PATH, task: { target, ...market }, expected_results: 1 }]
   if (input.include_pages) {
@@ -109,6 +109,7 @@ export async function runDomainOverview(input: DomainOverviewInput) {
     if (!gate.proceed) return gate.output
 
     const [rank, pages] = await Promise.allSettled(plan.map((p) => dataforseoRequest<{ items?: unknown[] | null }>({ path: p.path, task: p.task })))
+    if (!rank) throw new ToolError(ErrorCode.UPSTREAM_5XX, 'DataForSEO returned no ranking response.')
     if (rank.status === 'rejected') throw rank.reason instanceof Error ? rank.reason : new ToolError(ErrorCode.UPSTREAM_5XX, String(rank.reason))
     const overviewItem = rank.value.items[0]?.items?.[0] as RankOverviewItem | undefined
     const warnings: string[] = []

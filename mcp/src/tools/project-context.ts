@@ -40,7 +40,7 @@ const siteSchemaProps = {
 }
 
 /** The site key for a tool input: `site` wins, else the config's GSC site. */
-export async function resolveSite(input: { site?: string; config?: string }, executor: CLIExecutor): Promise<string> {
+async function resolveSite(input: { site?: string; config?: string }, executor: CLIExecutor): Promise<string> {
   if (input.site) return siteKey(input.site)
   if (input.config) {
     const [cfg] = await resolveConfigs(executor, { config: input.config })
@@ -53,7 +53,7 @@ export async function resolveSite(input: { site?: string; config?: string }, exe
   throw new ToolError(ErrorCode.INVALID_INPUT, 'Pass `site` (e.g. example.com) or `config`.')
 }
 
-export function storeFor(): StateStore {
+function storeFor(): StateStore {
   const ctx = currentContext()
   if (!ctx) throw new ToolError(ErrorCode.INVALID_INPUT, 'No tool context: call through the dispatcher.')
   return new StateStore(ctx.stateDir)
@@ -63,7 +63,7 @@ export function storeFor(): StateStore {
 // project_context_get
 // ============================================================================
 
-export const projectContextGetInputSchema = z.object({
+const projectContextGetInputSchema = z.object({
   ...siteFields,
   research_limit: z.number().int().min(0).max(500).optional().default(50).describe('Newest research-log entries to return (default 50)'),
   research_since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Only research-log entries on or after this date (YYYY-MM-DD)'),
@@ -118,7 +118,7 @@ export function missingParts(ctx: ProjectContext): string[] {
   return missing
 }
 
-export async function runProjectContextGet(input: ProjectContextGetInput, executor: CLIExecutor): Promise<ProjectContextGetResult> {
+async function runProjectContextGet(input: ProjectContextGetInput, executor: CLIExecutor): Promise<ProjectContextGetResult> {
   try {
     const site = await resolveSite(input, executor)
     const store = storeFor()
@@ -142,7 +142,7 @@ export async function runProjectContextGet(input: ProjectContextGetInput, execut
 
 const PROJECT_CONTEXT_FILE_COMMAND = 'project-context'
 
-export const projectContextGetTool = {
+const projectContextGetTool = {
   name: 'project_context_get',
   description:
     'Use at the start of any SEO task for a site, and before buying DataForSEO data: returns the site\'s shared project context — brand name, prose sections ' +
@@ -175,7 +175,7 @@ export const projectContextGetSpec = native({
 
 const TARGETS = ['brand_name', 'section', 'competitor', 'key_page', 'research_log'] as const
 
-export const contextOperationSchema = z.object({
+const contextOperationSchema = z.object({
   op: z.enum(['add', 'upsert', 'remove']).describe('add (fails if it exists), upsert (insert or merge), remove'),
   target: z.enum(TARGETS),
   name: z.string().optional().describe('section: section name (business_overview, current_goal, positioning, writing_preferences or a custom name)'),
@@ -194,7 +194,7 @@ export const contextOperationSchema = z.object({
 
 export type ContextOperation = z.infer<typeof contextOperationSchema>
 
-export const projectContextUpdateInputSchema = z.object({
+const projectContextUpdateInputSchema = z.object({
   ...siteFields,
   operations: z.array(contextOperationSchema).min(1).max(100),
   dry_run: z.boolean().optional().default(false).describe('Validate and return the result without saving'),
@@ -270,8 +270,8 @@ export function applyOperations(ctx: ProjectContext, ops: ContextOperation[], no
         } else if (idx >= 0) {
           if (op.op === 'add') fail(`competitor ${domain} is already listed; use upsert.`)
           const c = next.competitors[idx]
-          if (op.label !== undefined) c.name = op.label
-          if (op.notes !== undefined) c.notes = op.notes
+          if (c && op.label !== undefined) c.name = op.label
+          if (c && op.notes !== undefined) c.notes = op.notes
         } else {
           next.competitors.push({ domain, ...(op.label ? { name: op.label } : {}), ...(op.notes ? { notes: op.notes } : {}) })
         }
@@ -287,8 +287,8 @@ export function applyOperations(ctx: ProjectContext, ops: ContextOperation[], no
         } else if (idx >= 0) {
           if (op.op === 'add') fail(`key page ${url} is already listed; use upsert.`)
           const p = next.key_pages[idx]
-          if (op.role) p.role = op.role
-          if (op.topic !== undefined) p.topic = op.topic
+          if (p && op.role) p.role = op.role
+          if (p && op.topic !== undefined) p.topic = op.topic
         } else {
           next.key_pages.push({ url, role: op.role ?? 'other', ...(op.topic ? { topic: op.topic } : {}) })
         }
@@ -322,7 +322,7 @@ export type ProjectContextUpdateResult =
   | { success: true; site: string; dry_run: boolean; applied: string[]; context: ProjectContext; missing: string[] }
   | ToolFailureResult
 
-export async function runProjectContextUpdate(input: ProjectContextUpdateInput, executor: CLIExecutor): Promise<ProjectContextUpdateResult> {
+async function runProjectContextUpdate(input: ProjectContextUpdateInput, executor: CLIExecutor): Promise<ProjectContextUpdateResult> {
   try {
     const site = await resolveSite(input, executor)
     const store = storeFor()
@@ -335,7 +335,7 @@ export async function runProjectContextUpdate(input: ProjectContextUpdateInput, 
   }
 }
 
-export const projectContextUpdateTool = {
+const projectContextUpdateTool = {
   name: 'project_context_update',
   description:
     'Use to record what you learn about a site so the next agent starts from it: brand name, prose sections (business_overview, current_goal, positioning, ' +

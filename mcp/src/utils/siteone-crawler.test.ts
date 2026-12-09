@@ -80,15 +80,15 @@ describe('discoverWithSiteOne', () => {
 
     expect(out.html_urls).toHaveLength(2)
     expect(calls).toHaveLength(1)
-    expect(calls[0].binary).toBe('/usr/local/bin/siteone-crawler')
-    expect(calls[0].args).toContain('--url=https://example.com/')
-    expect(calls[0].args).toContain('--max-visited-urls=25')
-    expect(calls[0].args).toContain('--output=json')
-    expect(calls[0].args).toContain('--no-cache')
-    expect(calls[0].args).toContain('--output-html-report=')
-    expect(calls[0].args).toContain('--output-text-file=')
-    const jsonFlag = calls[0].args.find((a) => a.startsWith('--output-json-file='))!
-    expect(calls[0].cwd).toBe(dirname(jsonFlag.slice('--output-json-file='.length)))
+    expect(calls[0]!.binary).toBe('/usr/local/bin/siteone-crawler')
+    expect(calls[0]!.args).toContain('--url=https://example.com/')
+    expect(calls[0]!.args).toContain('--max-visited-urls=25')
+    expect(calls[0]!.args).toContain('--output=json')
+    expect(calls[0]!.args).toContain('--no-cache')
+    expect(calls[0]!.args).toContain('--output-html-report=')
+    expect(calls[0]!.args).toContain('--output-text-file=')
+    const jsonFlag = calls[0]!.args.find((a) => a.startsWith('--output-json-file='))!
+    expect(calls[0]!.cwd).toBe(dirname(jsonFlag.slice('--output-json-file='.length)))
     expect(buildCrawlerArgs('https://x.com/', 1, '/tmp/o.json')).toContain('--output-json-file=/tmp/o.json')
   })
 

@@ -75,7 +75,7 @@ describe('runAdsenseReport', () => {
         end_date: '2026-06-07',
       }),
     )
-    const query = mockGet.mock.calls[0][1] as Record<string, unknown>
+    const query = mockGet.mock.calls[0]![1] as Record<string, unknown>
     expect(query).toMatchObject({
       dateRange: 'CUSTOM',
       'startDate.year': '2026',
@@ -147,11 +147,11 @@ describe('date_range presets', () => {
   it('sends a supported preset through', async () => {
     mockGet.mockResolvedValueOnce(SAMPLE_REPORT as never)
     await runAdsenseReport(adsenseReportInputSchema.parse({ account: 'accounts/pub-1', date_range: 'LAST_30_DAYS' }))
-    expect(mockGet.mock.calls[0][1]).toMatchObject({ dateRange: 'LAST_30_DAYS' })
+    expect(mockGet.mock.calls[0]![1]).toMatchObject({ dateRange: 'LAST_30_DAYS' })
   })
 
   it('advertises exactly the supported presets', () => {
-    const advertised = (adsenseReportTool.inputSchema.properties as Record<string, { enum?: string[] }>).date_range.enum
+    const advertised = (adsenseReportTool.inputSchema.properties as Record<string, { enum?: string[] }>).date_range!.enum
     expect(advertised).toEqual([...DATE_RANGES])
     expect(advertised).toEqual([
       'CUSTOM',
@@ -177,7 +177,7 @@ describe('order_by', () => {
         limit: 10,
       }),
     )
-    expect(mockGet.mock.calls[0][1]).toMatchObject({
+    expect(mockGet.mock.calls[0]![1]).toMatchObject({
       orderBy: ['-ESTIMATED_EARNINGS', '+COUNTRY_NAME'],
       limit: '10',
     })
@@ -202,7 +202,7 @@ describe('order_by', () => {
   it('sends no orderBy when omitted', async () => {
     mockGet.mockResolvedValueOnce(SAMPLE_REPORT as never)
     await runAdsenseReport(adsenseReportInputSchema.parse({ account: 'accounts/pub-1' }))
-    expect((mockGet.mock.calls[0][1] as Record<string, unknown>).orderBy).toBeUndefined()
+    expect((mockGet.mock.calls[0]![1] as Record<string, unknown>).orderBy).toBeUndefined()
   })
 })
 

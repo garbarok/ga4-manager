@@ -30,7 +30,7 @@ ${(opts.links ?? []).map((l) => `<a href="${l}">link</a>`).join('\n')}
 
 const DESC = 'A description that is long enough to pass the minimum length check for meta descriptions on this page.'
 
-export const SITE: Record<string, { status: number; headers?: Record<string, string>; body?: string; ms?: number }> = {
+const SITE: Record<string, { status: number; headers?: Record<string, string>; body?: string; ms?: number }> = {
   'https://example.com/robots.txt': { status: 200, body: 'User-agent: *\nDisallow: /private/\nSitemap: https://example.com/sitemap.xml\n' },
   'https://example.com/sitemap.xml': {
     status: 200,

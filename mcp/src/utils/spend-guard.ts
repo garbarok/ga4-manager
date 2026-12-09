@@ -17,8 +17,8 @@ import { ToolError, ErrorCode } from './errors.js'
 
 export type PaidProvider = 'dataforseo' | 'valueserp' | 'cloudflare'
 
-export const DEFAULT_MAX_SPEND_USD = 5
-export const DEFAULT_MAX_PAID_CALLS = 300
+const DEFAULT_MAX_SPEND_USD = 5
+const DEFAULT_MAX_PAID_CALLS = 300
 
 export interface SpendLimits {
   max_spend_usd: number | null

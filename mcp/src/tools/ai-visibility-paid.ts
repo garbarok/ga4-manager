@@ -5,7 +5,7 @@ import { ToolError, toolErrorToFailure, errorResult, ErrorCode, type ToolFailure
 import { gatePaidRun, gateSchemaProperties, gateZodShape, type CostEstimate, type PlannedRequest } from '../utils/paid-gate.js'
 import { StateStore, resolveStateDir, siteKey, newId } from '../utils/state-store.js'
 import { loadContext } from '../utils/project-context-store.js'
-import { MODEL_IDS, MODELS, DEFAULT_MODELS, type ModelId } from './ai-visibility/models.js'
+import { MODEL_IDS, DEFAULT_MODELS, type ModelId } from './ai-visibility/models.js'
 import { analyzeAnswer, domainMatches, summarize, type Entity, type ModelSummary, type PromptModelResult } from './ai-visibility/detect.js'
 import { cells, fetchAll, planFor } from './ai-visibility/engine.js'
 import { loadTracker, requireTracker, saveRun, DEFAULT_TRACKER_ID, normalizeCompetitors, type Run, type Tracker } from './ai-visibility/store.js'
@@ -99,7 +99,7 @@ const STOPWORDS = new Set([
 ])
 
 /** Lowercase, accent-free content words, cut to a 5-letter stem so plurals and inflections match. */
-export function topicStems(text: string): string[] {
+function topicStems(text: string): string[] {
   return (text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]+/g) ?? [])
     .filter((w) => w.length >= 3 && !STOPWORDS.has(w))
     .map((w) => (w.length > 4 ? w.replace(/(es|s)$/, '') : w).slice(0, 5))
@@ -117,9 +117,9 @@ export function relevanceTo(seed: string, question: string): number {
   return Math.round((want.filter((w) => have.has(w)).length / want.length) * 100) / 100
 }
 
-export const MIN_RELEVANCE = 0.5
+const MIN_RELEVANCE = 0.5
 
-export function researchPlan(input: AiVisibilityResearchInput): PlannedRequest[] {
+function researchPlan(input: AiVisibilityResearchInput): PlannedRequest[] {
   return input.keywords.map((keyword) => ({
     path: 'ai_optimization/llm_mentions/search/live',
     // Same task shape as llm_mentions, so the two share the lookup cache.
@@ -184,7 +184,7 @@ export async function runAiVisibilityResearch(input: AiVisibilityResearchInput):
     const settled = await Promise.allSettled(
       plan.map(async (req, i) => {
         const { items, cost } = await dataforseoRequest<{ items?: MentionItem[] | null }>({ path: req.path, task: req.task, timeoutMs: 150_000 })
-        return { keyword: input.keywords[i], items: items[0]?.items ?? [], cost }
+        return { keyword: input.keywords[i] ?? '', items: items[0]?.items ?? [], cost }
       }),
     )
     if (settled.every((s) => s.status === 'rejected')) return fail((settled[0] as PromiseRejectedResult).reason)
@@ -281,7 +281,7 @@ export async function runAiVisibilityExplore(input: AiVisibilityExploreInput): P
 
     const { terms, competitors } = brandAndCompetitors(store, site, input, tracker)
     const { answers, cost_usd } = await fetchAll(list, opts)
-    if (answers.every((a) => a.error)) return errorResult(ErrorCode.UPSTREAM_5XX, answers[0].error ?? 'All engines failed.')
+    if (answers.every((a) => a.error)) return errorResult(ErrorCode.UPSTREAM_5XX, answers[0]?.error ?? 'All engines failed.')
     const results = answers.map((a) => analyzeAnswer(a, { site, terms }, competitors))
     return {
       success: true,
@@ -437,7 +437,7 @@ export async function runAiVisibilityRun(input: AiVisibilityRunInput, now: () =>
 
     const started = now()
     const { answers, cost_usd } = await fetchAll(list, opts)
-    if (answers.every((a) => a.error)) return errorResult(ErrorCode.UPSTREAM_5XX, `Every request failed: ${answers[0].error}`)
+    if (answers.every((a) => a.error)) return errorResult(ErrorCode.UPSTREAM_5XX, `Every request failed: ${answers[0]?.error ?? 'unknown error'}`)
 
     const brand = { site, terms: tracker.brand_terms }
     const results: PromptModelResult[] = answers.map((a) => analyzeAnswer(a, brand, tracker.competitors))
@@ -502,4 +502,4 @@ export const aiVisibilityRunSpec = native({
   },
 })
 
-export { MODELS }
+

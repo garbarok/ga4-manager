@@ -106,7 +106,7 @@ describe('runKeywordRankCheck', () => {
       })
     }
     expect(mockSearch).toHaveBeenCalledTimes(2)
-    expect(mockSearch.mock.calls[1][0]).toMatchObject({ include_ai_overview: true })
+    expect(mockSearch.mock.calls[1]![0]).toMatchObject({ include_ai_overview: true })
   })
 
   it('skips the AI Overview fallback when check_ai_overview is false', async () => {

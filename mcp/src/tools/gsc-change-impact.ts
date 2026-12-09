@@ -23,7 +23,7 @@ import type { GscRow } from './compute-traffic-diff.js'
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'use YYYY-MM-DD')
 
-export const changeSchema = z
+const changeSchema = z
   .object({
     url: z.string().url().optional().describe('One page, exactly as Search Console reports it'),
     prefix: z.string().min(1).optional().describe('Every page whose URL starts with this: a full URL (https://www.example.com/blog/) or a path (/blog/, any host of the property)'),
@@ -325,7 +325,7 @@ export async function runGscChangeImpact(input: GscChangeImpactInput, executor: 
 // MCP Tool Definition
 // ============================================================================
 
-export const gscChangeImpactTool = {
+const gscChangeImpactTool = {
   name: 'gsc_change_impact',
   description:
     'Use to judge whether a site change worked (new titles, a rewrite, a migration, a template fix): for each change {url or prefix (or the whole site), changed_on, label} ' +

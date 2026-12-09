@@ -85,7 +85,7 @@ export function resultUrl(r: SerpResultFields): ResultUrl {
   let hint: string | null = null
   if (crumb) {
     const [origin, ...segs] = crumb.split('›').map((s) => s.trim()).filter(Boolean)
-    const base = hostOf(origin) ? origin.replace(/\/+$/, '') : null
+    const base = origin && hostOf(origin) ? origin.replace(/\/+$/, '') : null
     if (base) {
       const clean = segs.map((s) => s.replace(/(\.\.\.|…)$/, '')).filter(Boolean)
       hint = clean.length ? `${base}/${clean.join('/')}` : `${base}/`

@@ -200,7 +200,7 @@ export function itemHost(item: SerpResultFields): string | null {
   return resultHost(item)
 }
 
-export function hostMatches(host: string | null, site: string): boolean {
+function hostMatches(host: string | null, site: string): boolean {
   return hostMatchesSite(host, site)
 }
 
@@ -298,7 +298,7 @@ export function buildHistory(tracker: Tracker, runs: RankRun[], keywords?: strin
       pinned: k.pinned,
       points,
       best: ranked.length ? Math.min(...ranked) : null,
-      latest: points.length ? points[points.length - 1].position : null,
+      latest: points[points.length - 1]?.position ?? null,
     }
   })
   return sortKeywords(histories, pinned)

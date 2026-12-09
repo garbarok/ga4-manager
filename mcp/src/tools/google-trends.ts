@@ -106,7 +106,7 @@ export function summarizeTrend(keyword: string, index: number, series: TrendPoin
   return {
     keyword,
     average: typeof reportedAverage === 'number' ? reportedAverage : round1(mean(points.map((p) => p.v))),
-    latest: points[points.length - 1].v,
+    latest: points[points.length - 1]!.v,
     peak: peak.v,
     peak_date: peak.date,
     change_pct: first > 0 ? Math.round(((last - first) / first) * 100) : null,
@@ -158,7 +158,7 @@ export async function runGoogleTrends(input: GoogleTrendsInput): Promise<GoogleT
 // MCP Tool Definition
 // ============================================================================
 
-export const googleTrendsTool = {
+const googleTrendsTool = {
   name: 'google_trends',
   description:
     'Use when the user wants to know whether interest in a topic is rising or falling, its seasonality, or how up to 5 terms compare over time ' +

@@ -23,7 +23,7 @@ export {
   extractCanonical,
   countHreflang,
   extractSchemaTypes,
-  extractSignals,
+  
   type HtmlSignals,
 } from './html-signals.js'
 export {
@@ -225,7 +225,7 @@ function extractMetaRefreshUrl(html: string): string | null {
   if (!match) return null
   const content = (match[1] ?? match[2] ?? '').trim()
   const urlMatch = content.match(/url\s*=\s*([^\s;,]+)/i)
-  return urlMatch ? urlMatch[1] : null
+  return urlMatch?.[1] ?? null
 }
 
 // ============================================================================

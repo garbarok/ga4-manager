@@ -62,9 +62,9 @@ describe('runDataforseoRequest', () => {
       truncated: false,
       cost_usd: 0.02,
     })
-    expect(mockFetch.mock.calls[0][0]).toBe('https://api.dataforseo.com/v3/serp/google/organic/live/advanced')
-    expect(mockFetch.mock.calls[0][1].method).toBe('POST')
-    expect(mockFetch.mock.calls[0][1].body).toBe(JSON.stringify([{ keyword: 'a' }]))
+    expect(mockFetch.mock.calls[0]![0]).toBe('https://api.dataforseo.com/v3/serp/google/organic/live/advanced')
+    expect(mockFetch.mock.calls[0]![1].method).toBe('POST')
+    expect(mockFetch.mock.calls[0]![1].body).toBe(JSON.stringify([{ keyword: 'a' }]))
   })
 
   it('sends GET without a body', async () => {
@@ -73,8 +73,8 @@ describe('runDataforseoRequest', () => {
 
     await runDataforseoRequest(parse({ path: 'appendix/user_data', method: 'GET' }))
 
-    expect(mockFetch.mock.calls[0][1].method).toBe('GET')
-    expect(mockFetch.mock.calls[0][1].body).toBeUndefined()
+    expect(mockFetch.mock.calls[0]![1].method).toBe('GET')
+    expect(mockFetch.mock.calls[0]![1].body).toBeUndefined()
   })
 
   it('validates the path', () => {

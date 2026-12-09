@@ -148,7 +148,7 @@ export function evaluateHealth(h: HealthInputs): HealthCheck[] {
 
   // 3. Consent.
   if (h.grant_event && h.deny_event) {
-    const rows = (h.events.rows ?? []).map((r) => ({ dimensionValues: r.dimensionValues, metricValues: [r.metricValues[0], { value: '0' }] }))
+    const rows = (h.events.rows ?? []).map((r) => ({ dimensionValues: r.dimensionValues, metricValues: [r.metricValues[0] ?? { value: '0' }, { value: '0' }] }))
     const c = computeConsentHealth(rows, { grant_event: h.grant_event, deny_event: h.deny_event, view_event: 'page_view' })
     checks.push(
       !c.available
@@ -318,7 +318,7 @@ export async function runGa4MeasurementHealth(input: Ga4MeasurementHealthInput, 
   })
 }
 
-export const ga4MeasurementHealthTool = {
+const ga4MeasurementHealthTool = {
   name: 'ga4_measurement_health',
   description:
     'Use before trusting any GA4 organic numbers, or when a GA4 report comes back empty: checks whether the property records sessions at all, ' +

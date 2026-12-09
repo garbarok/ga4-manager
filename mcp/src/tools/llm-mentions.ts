@@ -74,7 +74,7 @@ function matchesTarget(host: string, target: string): boolean {
 }
 
 /** Fold the AI answers for one keyword into a mention/citation summary for the target domain. */
-export function summarizeMentions(keyword: string, target: string, items: LlmMentionItem[]): LlmMentionsRow {
+function summarizeMentions(keyword: string, target: string, items: LlmMentionItem[]): LlmMentionsRow {
   if (items.length === 0) {
     return { keyword, target_mentioned: null, answers_checked: 0, target_citations: [], top_cited_domains: [] }
   }
@@ -143,7 +143,7 @@ export async function runLlmMentions(input: LlmMentionsInput): Promise<LlmMentio
   const results = settled.map((s, i): LlmMentionsRow => {
     if (s.status === 'fulfilled') return s.value.row
     const message = s.reason instanceof Error ? s.reason.message : String(s.reason)
-    return { keyword: input.keywords[i], target_mentioned: null, answers_checked: 0, target_citations: [], top_cited_domains: [], error: message }
+    return { keyword: input.keywords[i]!, target_mentioned: null, answers_checked: 0, target_citations: [], top_cited_domains: [], error: message }
   })
 
   return {
@@ -159,7 +159,7 @@ export async function runLlmMentions(input: LlmMentionsInput): Promise<LlmMentio
 // MCP Tool Definition
 // ============================================================================
 
-export const llmMentionsTool = {
+const llmMentionsTool = {
   name: 'llm_mentions',
   description:
     'Use when the user wants to know whether AI answers (Google AI Overviews/AI Mode or ChatGPT) mention or cite a site for given queries, ' +

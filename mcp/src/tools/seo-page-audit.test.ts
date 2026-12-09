@@ -1178,6 +1178,6 @@ describe('runSeoPageAudit — per-host throttle', () => {
 
     // Both should complete; throttle ensures ≥1s apart
     expect(callOrder).toHaveLength(2)
-    expect(callOrder[1] - callOrder[0]).toBeGreaterThanOrEqual(990) // allow 10ms jitter
+    expect(callOrder[1]! - callOrder[0]!).toBeGreaterThanOrEqual(990) // allow 10ms jitter
   }, 10_000)
 })

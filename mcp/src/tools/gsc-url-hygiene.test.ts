@@ -51,7 +51,7 @@ describe('parseUrlHygieneOutput', () => {
         quota_used: 1,
       }),
     )
-    expect(out.results[0].issue).toBe('malformed_path')
+    expect(out.results[0]!.issue).toBe('malformed_path')
     expect(out.quota_used).toBe(1)
   })
 

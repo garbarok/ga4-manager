@@ -51,23 +51,23 @@ describe('scoreOpportunities', () => {
     expect(res.coverage).toEqual({ gsc_pages_total: 6, rows_considered: 3, matched: 2, unmatched: 1, ga4_landing_pages: 3 })
     expect(res.business_value_basis).toBe('key_event_rate')
     const [first, second, third] = res.opportunities
-    expect(first.path).toBe('/a')
-    expect(first.components!.demand).toBe(1)
-    expect(first.components!.reachability).toBeCloseTo((20 - 5) / 16, 3)
-    expect(second.path).toBe('/b')
-    expect(second.components!.business_value).toBe(1)
+    expect(first!.path).toBe('/a')
+    expect(first!.components!.demand).toBe(1)
+    expect(first!.components!.reachability).toBeCloseTo((20 - 5) / 16, 3)
+    expect(second!.path).toBe('/b')
+    expect(second!.components!.business_value).toBe(1)
     expect(third).toMatchObject({ path: '/c', score: null, ga4: null, unmatched_reason: expect.stringMatching(/No GA4/) })
     // score formula
-    const c = first.components!
-    expect(first.score).toBe(Math.round(100 * (0.5 * c.demand + 0.3 * c.business_value! + 0.2 * c.reachability)))
-    expect(first.potential_clicks).toBe(Math.round(4000 * (0.1 - 5 / 4000)))
+    const c = first!.components!
+    expect(first!.score).toBe(Math.round(100 * (0.5 * c.demand + 0.3 * c.business_value! + 0.2 * c.reachability)))
+    expect(first!.potential_clicks).toBe(Math.round(4000 * (0.1 - 5 / 4000)))
   })
 
   it('falls back to engagement rate when there are no key events, and warns', () => {
     const res = scoreOpportunities([gscRow('/a', 500, 6), gscRow('/b', 500, 6)], [ga4Row('/a', 100, 0, 0.9), ga4Row('/b', 100, 0, 0.3)], OPTS)
     expect(res.business_value_basis).toBe('engagement_rate')
     expect(res.warnings.join(' ')).toMatch(/no key events/)
-    expect(res.opportunities[0].path).toBe('/a')
+    expect(res.opportunities[0]!.path).toBe('/a')
   })
 
   it('smooths small samples toward the site average', () => {

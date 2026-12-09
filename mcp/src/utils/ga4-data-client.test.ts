@@ -31,7 +31,7 @@ describe('runReport', () => {
     fetchMock.mockResolvedValueOnce(new Response('{"rows":[]}', { status: 200 }))
     const data = await runReport('properties/42', { limit: 5 })
     expect(data.rows).toEqual([])
-    const [url, init] = fetchMock.mock.calls[0]
+    const [url, init] = fetchMock.mock.calls[0]!
     expect(url).toBe('https://analyticsdata.googleapis.com/v1beta/properties/42:runReport')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toEqual({ limit: 5 })

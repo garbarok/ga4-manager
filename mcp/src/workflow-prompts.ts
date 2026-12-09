@@ -185,7 +185,7 @@ Output: one table per cluster (keywords, volume sum, target page, role, status r
 
   competitor_analysis: (a, site) => {
     const m = market(a)
-    const rival = a.competitor.trim()
+    const rival = (a.competitor ?? '').trim()
     return `Compare ${site} with ${rival} in ${m.location} (${m.language}).
 
 ${SPEND_RULES(site)}
@@ -267,7 +267,7 @@ export function buildWorkflowPrompt(name: string, args: Record<string, string>, 
   if (!def) throw new WorkflowPromptError(`Unknown prompt: ${name}`)
   const missing = def.arguments.filter((x) => x.required && !args[x.name]?.trim()).map((x) => x.name)
   if (missing.length) throw new WorkflowPromptError(`Missing required arguments: ${missing.join(', ')}`)
-  const site = args.site
+  const site = (args.site ?? '')
     .trim()
     .toLowerCase()
     .replace(/^sc-domain:/, '')
@@ -277,5 +277,7 @@ export function buildWorkflowPrompt(name: string, args: Record<string, string>, 
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site)) throw new WorkflowPromptError(`site must be a domain such as example.com, got "${args.site}"`)
   const trimmed: Record<string, string> = {}
   for (const [k, v] of Object.entries(args)) if (typeof v === 'string' && v.trim()) trimmed[k] = v.trim()
-  return BUILDERS[name](trimmed, site, now)
+  const build = BUILDERS[name]
+  if (!build) throw new WorkflowPromptError(`Unknown prompt: ${name}`)
+  return build(trimmed, site, now)
 }

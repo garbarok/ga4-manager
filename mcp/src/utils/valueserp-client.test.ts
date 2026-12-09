@@ -35,7 +35,7 @@ describe('valueSerpSearch', () => {
     expect(result.organic).toEqual([{ position: 1, title: 'Example', link: 'https://example.com/' }])
     expect(result.aiOverviewPresent).toBe(false)
     expect(result.aiOverviewSources).toEqual([])
-    const [url] = mockFetch.mock.calls[0]
+    const [url] = mockFetch.mock.calls[0]!
     const parsed = new URL(url)
     expect(parsed.origin + parsed.pathname).toBe('https://api.valueserp.com/search')
     expect(parsed.searchParams.get('q')).toBe('test query')
@@ -96,7 +96,7 @@ describe('valueSerpSearch', () => {
     expect(result.aiOverviewSources).toEqual([
       { url: 'https://example.com/page', domain: 'example.com', title: 'Example' },
     ])
-    const [url] = mockFetch.mock.calls[0]
+    const [url] = mockFetch.mock.calls[0]!
     expect(new URL(url).searchParams.get('include_ai_overview')).toBe('true')
   })
 

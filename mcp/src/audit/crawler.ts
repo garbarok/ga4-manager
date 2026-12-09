@@ -225,10 +225,10 @@ export function simhash(tokens: string[]): string | null {
   const v = new Array<number>(64).fill(0)
   for (let i = 0; i + 2 < tokens.length; i++) {
     const h = fnv64(`${tokens[i]} ${tokens[i + 1]} ${tokens[i + 2]}`)
-    for (let b = 0; b < 64; b++) v[b] += (h >> BigInt(b)) & 1n ? 1 : -1
+    for (let b = 0; b < 64; b++) v[b] = (v[b] ?? 0) + ((h >> BigInt(b)) & 1n ? 1 : -1)
   }
   let out = 0n
-  for (let b = 0; b < 64; b++) if (v[b] > 0) out |= 1n << BigInt(b)
+  for (let b = 0; b < 64; b++) if ((v[b] ?? 0) > 0) out |= 1n << BigInt(b)
   return out.toString(16).padStart(16, '0')
 }
 
@@ -374,7 +374,7 @@ function retryAfterMs(headers: Record<string, string>, attempt: number, now: num
 }
 
 function extractLocs(xml: string): string[] {
-  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => decodeEntities(m[1]))
+  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => decodeEntities(m[1] ?? ''))
 }
 
 export async function crawlSite(opts: CrawlOptions, deps: CrawlDeps): Promise<CrawlResult> {
@@ -528,9 +528,10 @@ export async function crawlSite(opts: CrawlOptions, deps: CrawlDeps): Promise<Cr
       }
       page.final_url = cur
       if (!res) return
-      if (page.redirect_chain.length > 0) {
+      const firstHop = page.redirect_chain[0]
+      if (firstHop) {
         // A redirecting URL is reported as a redirect; its target is crawled as its own page.
-        page.status = page.redirect_chain[0].status
+        page.status = firstHop.status
         page.status_kind = 'redirect'
         if (!page.redirect_loop && res.status !== 0) enqueue(cur, item.via, item.depth)
         return

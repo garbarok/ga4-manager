@@ -381,10 +381,10 @@ URLs to inspect: 1
 
       expect(result.success).toBe(true);
       expect(result.results).toHaveLength(3);
-      expect(result.results?.[0].url).toBe('https://example.com/');
-      expect(result.results?.[0].index_status).toBe('PASS');
-      expect(result.results?.[2].index_status).toBe('FAIL');
-      expect(result.results?.[2].indexing_issues).toHaveLength(1);
+      expect(result.results?.[0]!.url).toBe('https://example.com/');
+      expect(result.results?.[0]!.index_status).toBe('PASS');
+      expect(result.results?.[2]!.index_status).toBe('FAIL');
+      expect(result.results?.[2]!.indexing_issues).toHaveLength(1);
     });
 
     it('parses JSON with snake_case field names', () => {
@@ -407,8 +407,8 @@ URLs to inspect: 1
 
       expect(result.success).toBe(true);
       expect(result.results).toHaveLength(1);
-      expect(result.results?.[0].url).toBe('https://example.com/');
-      expect(result.results?.[0].index_status).toBe('PASS');
+      expect(result.results?.[0]!.url).toBe('https://example.com/');
+      expect(result.results?.[0]!.index_status).toBe('PASS');
     });
 
     it('calculates summary statistics correctly', () => {
@@ -545,9 +545,9 @@ Remaining: 50
       const input: GscMonitorUrlsInput = { config: 'configs/mysite.yaml', format: 'json' };
       const result = parseMonitorUrlsOutput(output, input);
 
-      expect(result.results?.[0].mobile_usable).toBe(false);
-      expect(result.results?.[0].mobile_issues).toHaveLength(2);
-      expect(result.results?.[0].mobile_issues).toContain('TEXT_TOO_SMALL');
+      expect(result.results?.[0]!.mobile_usable).toBe(false);
+      expect(result.results?.[0]!.mobile_issues).toHaveLength(2);
+      expect(result.results?.[0]!.mobile_issues).toContain('TEXT_TOO_SMALL');
     });
 
     it('parses robots.txt blocking', () => {
@@ -570,9 +570,9 @@ Remaining: 50
       const input: GscMonitorUrlsInput = { config: 'configs/mysite.yaml', format: 'json' };
       const result = parseMonitorUrlsOutput(output, input);
 
-      expect(result.results?.[0].robots_blocked).toBe(true);
-      expect(result.results?.[0].indexing_allowed).toBe(false);
-      expect(result.results?.[0].indexing_issues[0].issue_type).toBe('ROBOTS_TXT');
+      expect(result.results?.[0]!.robots_blocked).toBe(true);
+      expect(result.results?.[0]!.indexing_allowed).toBe(false);
+      expect(result.results?.[0]!.indexing_issues[0]!.issue_type).toBe('ROBOTS_TXT');
     });
 
     it('parses canonical URL information', () => {
@@ -595,8 +595,8 @@ Remaining: 50
       const input: GscMonitorUrlsInput = { config: 'configs/mysite.yaml', format: 'json' };
       const result = parseMonitorUrlsOutput(output, input);
 
-      expect(result.results?.[0].google_canonical).toBe('https://example.com/canonical-page');
-      expect(result.results?.[0].user_canonical).toBe('https://example.com/page');
+      expect(result.results?.[0]!.google_canonical).toBe('https://example.com/canonical-page');
+      expect(result.results?.[0]!.user_canonical).toBe('https://example.com/page');
     });
 
     it('parses rich results information', () => {
@@ -619,8 +619,8 @@ Remaining: 50
       const input: GscMonitorUrlsInput = { config: 'configs/mysite.yaml', format: 'json' };
       const result = parseMonitorUrlsOutput(output, input);
 
-      expect(result.results?.[0].rich_results_status).toBe('PASS');
-      expect(result.results?.[0].rich_results_issues).toHaveLength(0);
+      expect(result.results?.[0]!.rich_results_status).toBe('PASS');
+      expect(result.results?.[0]!.rich_results_issues).toHaveLength(0);
     });
   });
 

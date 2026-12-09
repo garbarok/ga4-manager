@@ -70,7 +70,7 @@ describe('per-resource access (B13)', () => {
       { resource: 'properties/123456789', api: 'ga4', ok: true, permission: 'viewer or above' },
     ])
     expect(out.map((g) => [g.id, g.status])).toEqual([['search_console', 'degraded'], ['ga4_data', 'enabled'], ['dataforseo', 'enabled']])
-    expect(out[0].reasons[0]).toMatch(/No access to sc-domain:example.com: add sa@example.iam/)
+    expect(out[0]!.reasons[0]).toMatch(/No access to sc-domain:example.com: add sa@example.iam/)
   })
 
   it('probes the site and property with free read calls', async () => {

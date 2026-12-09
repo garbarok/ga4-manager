@@ -160,7 +160,7 @@ export function parseReportOutput(output: string): ReportOutput {
   const errorMatch = output.match(/Error:\s*(.+)/);
   if (errorMatch) {
     result.success = false;
-    result.error = errorMatch[1].trim();
+    result.error = (errorMatch[1] ?? '').trim();
     return result;
   }
 
@@ -207,7 +207,7 @@ function extractProjectInfo(output: string): ProjectInfo | undefined {
   const projectMatch = output.match(/([^\n]+?)\s*\(Property:\s*(\d+)\)/);
   if (projectMatch) {
     // Clean up project name - remove emoji prefix
-    let name = projectMatch[1].trim();
+    let name = (projectMatch[1] ?? '').trim();
     // Remove common emoji prefixes
     name = name.replace(/^[^\w\s]*\s*/, '').trim();
 
@@ -340,7 +340,7 @@ function parseAudiencesTable(output: string): AudienceInfo[] {
   for (const row of rows) {
     if (row['NAME'] && row['CATEGORY'] && row['DURATION']) {
       const durationMatch = String(row['DURATION']).match(/(\d+)/);
-      const duration = durationMatch ? parseInt(durationMatch[1], 10) : 0;
+      const duration = durationMatch ? parseInt(durationMatch[1] ?? '0', 10) : 0;
 
       audiences.push({
         name: String(row['NAME']),
@@ -363,8 +363,8 @@ function parseDataRetention(output: string): DataRetentionInfo | undefined {
 
   if (monthsMatch) {
     return {
-      months: parseInt(monthsMatch[1], 10),
-      reset_on_new_activity: resetMatch ? resetMatch[1].toLowerCase() === 'true' : false,
+      months: parseInt(monthsMatch[1] ?? '0', 10),
+      reset_on_new_activity: resetMatch ? resetMatch[1]?.toLowerCase() === 'true' : false,
     };
   }
 
@@ -434,7 +434,7 @@ function parseTableRows(section: string, expectedHeaders: string[]): Array<Recor
   let columnNames: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
-    const cells = splitPipes(lines[i]).map(c => c.trim().toUpperCase());
+    const cells = splitPipes(lines[i] ?? '').map(c => c.trim().toUpperCase());
     if (cells.length < expectedHeaders.length) continue;
 
     const allHeadersPresent = expectedHeaders.every(h => cells.some(c => c.includes(h)));
@@ -453,6 +453,7 @@ function parseTableRows(section: string, expectedHeaders: string[]): Array<Recor
 
   for (let i = headerLineIdx + 1; i < lines.length; i++) {
     const line = lines[i];
+    if (line === undefined) continue;
     if (borderRegex.test(line) || line.trim().length === 0) continue;
 
     const cells = splitPipes(line).map(c => c.trim());
@@ -461,7 +462,8 @@ function parseTableRows(section: string, expectedHeaders: string[]): Array<Recor
     const row: Record<string, string> = {};
     for (let j = 0; j < columnNames.length && j < cells.length; j++) {
       const value = cells[j];
-      if (value) row[columnNames[j]] = value;
+      const column = columnNames[j];
+      if (value && column) row[column] = value;
     }
 
     if (Object.keys(row).length > 0) rows.push(row);
@@ -482,11 +484,11 @@ function parseTableRows(section: string, expectedHeaders: string[]): Array<Recor
 function splitPipes(line: string): string[] {
   const cells = line.split('|');
   // Drop a leading empty cell if the row starts with `|`.
-  if (cells.length > 0 && cells[0].trim() === '' && line.trimStart().startsWith('|')) {
+  if (cells.length > 0 && cells[0]?.trim() === '' && line.trimStart().startsWith('|')) {
     cells.shift();
   }
   // Drop a trailing empty cell if the row ends with `|`.
-  if (cells.length > 0 && cells[cells.length - 1].trim() === '' && line.trimEnd().endsWith('|')) {
+  if (cells.length > 0 && cells[cells.length - 1]?.trim() === '' && line.trimEnd().endsWith('|')) {
     cells.pop();
   }
   return cells;
@@ -495,7 +497,7 @@ function splitPipes(line: string): string[] {
 /**
  * MCP Tool definition for ga4_report
  */
-export const ga4ReportTool = {
+const ga4ReportTool = {
   name: 'ga4_report',
   description: 'Generate GA4 configuration reports showing conversions, dimensions, metrics, and settings',
   inputSchema: {

@@ -50,7 +50,7 @@ export const DEFAULT_THRESHOLDS: IssueThresholds = {
 const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, notice: 2 }
 
 /** A crawled HTML page that answered 200 (not a redirect, not blocked). */
-export function isContentPage(p: CrawledPage): boolean {
+function isContentPage(p: CrawledPage): boolean {
   return p.status_kind === 'ok' && p.content_type !== null && /html/i.test(p.content_type)
 }
 
@@ -219,11 +219,15 @@ export function analyzeSite(crawl: CrawlResult, t: IssueThresholds = DEFAULT_THR
   // Exact duplicates by hash, near duplicates by simhash; union-find into clusters.
   const candidates = indexable.filter((p) => p.word_count >= 50 && p.simhash)
   const parent = candidates.map((_, i) => i)
-  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
+  const find = (i: number): number => {
+    const up = parent[i]
+    return up === undefined || up === i ? i : (parent[i] = find(up))
+  }
   for (let i = 0; i < candidates.length; i++) {
     for (let j = i + 1; j < candidates.length; j++) {
       const a = candidates[i]
       const b = candidates[j]
+      if (!a || !b) continue
       if (a.content_hash === b.content_hash || hammingHex(a.simhash!, b.simhash!) <= t.near_duplicate_bits) parent[find(j)] = find(i)
     }
   }
@@ -255,6 +259,7 @@ export function analyzeSite(crawl: CrawlResult, t: IssueThresholds = DEFAULT_THR
     for (let i = 1; i < p.headings.length; i++) {
       const prev = p.headings[i - 1]
       const cur = p.headings[i]
+      if (!prev || !cur) continue
       if (cur.level - prev.level > 1) {
         issues.add('heading-order-skip', 'notice', 'Heading levels skipped (e.g. H1 → H3)', 'Use headings in order (H1 → H2 → H3) so the outline is clear to screen readers and crawlers; style with CSS, not heading level.', {
           url: p.url,

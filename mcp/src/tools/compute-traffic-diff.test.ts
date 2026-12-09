@@ -20,8 +20,8 @@ describe('computeTrafficDiff', () => {
       [row('/a', 80)], // -20%
     )
     expect(drops).toHaveLength(1)
-    expect(drops[0].url).toBe('/a')
-    expect(drops[0].clicks_delta).toBe(-20)
+    expect(drops[0]!.url).toBe('/a')
+    expect(drops[0]!.clicks_delta).toBe(-20)
     expect(gains).toHaveLength(0)
   })
 
@@ -31,8 +31,8 @@ describe('computeTrafficDiff', () => {
       [row('/b', 130)], // +30%
     )
     expect(gains).toHaveLength(1)
-    expect(gains[0].url).toBe('/b')
-    expect(gains[0].clicks_delta).toBe(30)
+    expect(gains[0]!.url).toBe('/b')
+    expect(gains[0]!.clicks_delta).toBe(30)
     expect(drops).toHaveLength(0)
   })
 
@@ -65,11 +65,11 @@ describe('computeTrafficDiff', () => {
       [row('/p', 200, 4000, 0.05, 3.0)],
       [row('/p', 100, 2000, 0.03, 5.0)], // -50%, -2000 imp, -0.02 ctr, +2 pos
     )
-    expect(drops[0].clicks_delta).toBe(-100)
-    expect(drops[0].clicks_pct).toBe(-50)
-    expect(drops[0].impressions_delta).toBe(-2000)
-    expect(drops[0].ctr_delta).toBeCloseTo(-0.02, 4)
-    expect(drops[0].position_delta).toBe(2)
+    expect(drops[0]!.clicks_delta).toBe(-100)
+    expect(drops[0]!.clicks_pct).toBe(-50)
+    expect(drops[0]!.impressions_delta).toBe(-2000)
+    expect(drops[0]!.ctr_delta).toBeCloseTo(-0.02, 4)
+    expect(drops[0]!.position_delta).toBe(2)
   })
 
   it('includes ctr_delta and position_delta in output', () => {
@@ -79,7 +79,7 @@ describe('computeTrafficDiff', () => {
     )
     expect(drops[0]).toHaveProperty('ctr_delta')
     expect(drops[0]).toHaveProperty('position_delta')
-    expect(drops[0].position_delta).toBeCloseTo(1.5, 1)
+    expect(drops[0]!.position_delta).toBeCloseTo(1.5, 1)
   })
 
   // ── Filtering ──────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ describe('computeTrafficDiff', () => {
       [row('/big', 1000), row('/small', 100)],
       [row('/big', 500), row('/small', 80)],
     )
-    expect(drops[0].url).toBe('/big')
+    expect(drops[0]!.url).toBe('/big')
   })
 
   it('sorts drops by clicks_pct when sort_by=clicks_pct', () => {
@@ -111,7 +111,7 @@ describe('computeTrafficDiff', () => {
       [row('/pct', 10), row('/abs', 500)],
       { sort_by: 'clicks_pct' },
     )
-    expect(drops[0].url).toBe('/pct')
+    expect(drops[0]!.url).toBe('/pct')
   })
 
   it('sorts drops by impressions_abs when sort_by=impressions_abs', () => {
@@ -120,7 +120,7 @@ describe('computeTrafficDiff', () => {
       [row('/big-imp', 80, 1000), row('/small-imp', 80, 400)],
       { sort_by: 'impressions_abs' },
     )
-    expect(drops[0].url).toBe('/big-imp')
+    expect(drops[0]!.url).toBe('/big-imp')
   })
 
   // ── Top-N truncation ───────────────────────────────────────────────────
@@ -229,7 +229,7 @@ describe('computeTrafficDiff', () => {
       [row('/p', 200)],
       [row('/p', 100)],
     )
-    expect(drops[0].clicks_pct).toBe(-50)
+    expect(drops[0]!.clicks_pct).toBe(-50)
   })
 
   it('computes impressions_delta correctly', () => {
@@ -237,7 +237,7 @@ describe('computeTrafficDiff', () => {
       [row('/p', 100, 2000)],
       [row('/p', 80, 1500)],
     )
-    expect(drops[0].impressions_delta).toBe(-500)
+    expect(drops[0]!.impressions_delta).toBe(-500)
   })
 
   it('URLs not present in both periods are excluded from diff', () => {
@@ -290,7 +290,7 @@ describe('computeTrafficDiff', () => {
       { normalize: 'minimal' },
     )
     expect(summary.urls_compared).toBe(1)
-    expect(drops[0].clicks_delta).toBe(-30)
+    expect(drops[0]!.clicks_delta).toBe(-30)
   })
 
   it('minimal: different host casing inner-joins', () => {

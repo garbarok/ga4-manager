@@ -99,7 +99,7 @@ describe('keyword_suggestions', () => {
     expect(gscWindow(7, new Date('2026-01-10T00:00:00Z'))).toEqual({ start: '2026-01-01', end: '2026-01-07' })
     const picked = pickGscSuggestions(rows, new Set(['best widgets']), { min_position: 4, max_position: 30, min_impressions: 10, limit: 50 })
     expect(picked.map((p) => p.keyword)).toEqual(['widget price', 'widget repair'])
-    expect(picked[1].position).toBe(22.1)
+    expect(picked[1]!.position).toBe(22.1)
   })
 
   it('free path: striking-distance GSC queries not yet saved, no DataForSEO call', async () => {
@@ -152,8 +152,8 @@ describe('serp_competitors', () => {
   it('maps rows, marks site and known competitors', () => {
     const rows = mapCompetitors(ITEMS, 4, 'example.com', new Set(['known.example']))
     expect(rows[0]).toMatchObject({ domain: 'competitor.example', share_of_keywords: 0.75, avg_position: 3.46, visibility: 0.4123, best_positions: { a: 3, b: 2, c: 5 }, is_site: false })
-    expect(rows[1].is_site).toBe(true)
-    expect(rows[3].is_known_competitor).toBe(true)
+    expect(rows[1]!.is_site).toBe(true)
+    expect(rows[3]!.is_known_competitor).toBe(true)
   })
 
   it('reads keywords by tag, gates, and suggests unknown frequent rankers', async () => {
@@ -222,7 +222,7 @@ describe('domain_overview', () => {
   const PAGES = [{ items: [{ page_address: 'https://example.com/a', metrics: { organic: { etv: 500.2, count: 12, pos_1: 2, pos_2_3: 1, pos_4_10: 4 } } }] }]
 
   it('summarizes bands', () => {
-    const s = summarizeOverview(OVERVIEW[0].items[0])
+    const s = summarizeOverview(OVERVIEW[0]!.items[0])
     expect(s.organic).toMatchObject({ estimated_traffic: 1235, keywords: 70, top_3: 30, top_10: 60, traffic_value_usd: 999, movement: { new: 3, up: 0, down: 0, lost: 1 } })
   })
 

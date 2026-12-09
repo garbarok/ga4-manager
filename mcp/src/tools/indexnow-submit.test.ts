@@ -47,7 +47,7 @@ describe('runIndexnowSubmit', () => {
       would_send: { host: 'example.com', key: KEY, urlList: URLS },
     })
     expect(f).toHaveBeenCalledTimes(1)
-    expect(f.mock.calls[0][0]).toBe(`https://example.com/${KEY}.txt`)
+    expect(f.mock.calls[0]![0]).toBe(`https://example.com/${KEY}.txt`)
   })
 
   it('POSTs the JSON payload with the right content type on a real submit', async () => {
@@ -59,7 +59,7 @@ describe('runIndexnowSubmit', () => {
     )
 
     expect(result).toMatchObject({ success: true, dry_run: false, status: 200, outcome: 'accepted', submitted: 2 })
-    const [url, init] = f.mock.calls[1]
+    const [url, init] = f.mock.calls[1]!
     expect(url).toBe('https://api.indexnow.org/indexnow')
     expect(init.method).toBe('POST')
     expect(init.headers['Content-Type']).toBe('application/json; charset=utf-8')

@@ -19,7 +19,7 @@ import { saveTemplate, deleteTemplate, listTemplates, findTemplate, type ListedT
  * Operator (or an assistant) sends or publishes it. Nothing is uploaded.
  */
 
-export const REPORTS_COLLECTION = 'reports'
+const REPORTS_COLLECTION = 'reports'
 
 // ============================================================================
 // Shared input pieces
@@ -130,7 +130,7 @@ export type ReportSaveInput = z.infer<typeof reportSaveInputSchema>
 export type ReportSaveResult = ({ success: true } & ReportMeta & { path: string; not_run: string[] }) | ToolFailureResult
 
 /** Fill a template's sections from section_data; unfilled ones become "not run" notices. */
-export function fillTemplate(template: ListedTemplate, sectionData: Record<string, unknown> = {}): ReportSection[] {
+function fillTemplate(template: ListedTemplate, sectionData: Record<string, unknown> = {}): ReportSection[] {
   return template.sections.map((ts) => {
     if (!(ts.heading in sectionData) || sectionData[ts.heading] === undefined) {
       return { heading: ts.heading, not_run: { tool: ts.tool, instructions: ts.instructions } }
@@ -196,7 +196,7 @@ export function runReportSave(input: ReportSaveInput, now: Date = new Date()): R
   }
 }
 
-export const reportSaveTool = {
+const reportSaveTool = {
   name: 'report_save',
   description:
     'Use to save a shareable report: writes ONE self-contained HTML file (inline CSS, no scripts, no remote resources, light/dark, readable on phones) per site in the state dir. ' +
@@ -254,7 +254,7 @@ export const reportSaveSpec = native({
 // report_list
 // ============================================================================
 
-export const reportListInputSchema = z.object({
+const reportListInputSchema = z.object({
   site: z.string().optional(),
   limit: z.number().int().min(1).max(500).optional().default(50),
   ...stateInputs,
@@ -284,7 +284,7 @@ export function runReportList(input: ReportListInput): ReportListResult {
   }
 }
 
-export const reportListTool = {
+const reportListTool = {
   name: 'report_list',
   description:
     'Use to find saved HTML reports: lists them newest first with id, title, site, created_at, template, section summary, size and the .html path. ' +
@@ -310,7 +310,7 @@ export const reportListSpec = native({
 // report_get
 // ============================================================================
 
-export const reportGetInputSchema = z.object({
+const reportGetInputSchema = z.object({
   site: z.string().min(1),
   id: z.string().optional(),
   format: z.enum(['meta', 'path', 'html']).optional().default('meta'),
@@ -346,7 +346,7 @@ export function runReportGet(input: ReportGetInput): ReportGetResult {
   }
 }
 
-export const reportGetTool = {
+const reportGetTool = {
   name: 'report_get',
   description:
     'Use to open or share a saved report (newest for the site when `id` is omitted). format "meta" (default) returns metadata and the .html path; ' +
@@ -375,7 +375,7 @@ export const reportGetSpec = native({
 // report_delete
 // ============================================================================
 
-export const reportDeleteInputSchema = z.object({
+const reportDeleteInputSchema = z.object({
   site: z.string().min(1),
   id: z.string().min(1),
   ...stateInputs,
@@ -408,7 +408,7 @@ export function runReportDelete(input: ReportDeleteInput): ReportDeleteResult {
   }
 }
 
-export const reportDeleteTool = {
+const reportDeleteTool = {
   name: 'report_delete',
   description: 'Use to delete a saved report: removes its metadata and its .html file from the local state dir. Cannot be undone. Free, local.',
   inputSchema: {
@@ -441,7 +441,7 @@ const templateSectionSchema = z.object({
   tool_input: z.record(z.string(), z.unknown()).optional(),
 })
 
-export const reportTemplateSaveInputSchema = z.object({
+const reportTemplateSaveInputSchema = z.object({
   name: z.string().min(1).max(64),
   title: z.string().min(1).max(200),
   description: z.string().max(2000).optional().default(''),
@@ -475,7 +475,7 @@ export function runReportTemplateSave(input: ReportTemplateSaveInput): ReportTem
   }
 }
 
-export const reportTemplateSaveTool = {
+const reportTemplateSaveTool = {
   name: 'report_template_save',
   description:
     'Use to create or replace a reusable report template (e.g. a client\'s monthly check-in): an ordered list of sections, each with a heading, ' +
@@ -515,7 +515,7 @@ export const reportTemplateSaveSpec = native({
   run: async (input) => done(runReportTemplateSave(input)),
 })
 
-export const reportTemplateListInputSchema = z.object({
+const reportTemplateListInputSchema = z.object({
   site: z.string().optional(),
   ...stateInputs,
 })
@@ -533,7 +533,7 @@ export function runReportTemplateList(input: ReportTemplateListInput): ReportTem
   }
 }
 
-export const reportTemplateListTool = {
+const reportTemplateListTool = {
   name: 'report_template_list',
   description:
     'Use before report_save with `template`: lists report templates with their sections (heading, instructions, tool, tool_input). ' +
@@ -555,7 +555,7 @@ export const reportTemplateListSpec = native({
   run: async (input) => done(runReportTemplateList(input)),
 })
 
-export const reportTemplateDeleteInputSchema = z.object({
+const reportTemplateDeleteInputSchema = z.object({
   name: z.string().min(1),
   site: z.string().optional(),
   ...stateInputs,
@@ -582,7 +582,7 @@ export function runReportTemplateDelete(input: ReportTemplateDeleteInput): Repor
   }
 }
 
-export const reportTemplateDeleteTool = {
+const reportTemplateDeleteTool = {
   name: 'report_template_delete',
   description: 'Use to delete a saved report template (global, or the site\'s when `site` is given). Built-in templates cannot be deleted. Saved reports are kept. Free, local.',
   inputSchema: {

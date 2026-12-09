@@ -100,8 +100,8 @@ describe('parseOpportunitiesOutput', () => {
         quota_used: 2,
       }),
     )
-    expect(out.results[0].anonymized_share).toBe(0.85)
-    expect(out.results[0].top_queries?.[0].query).toBe('mortgage calculator')
+    expect(out.results[0]!.anonymized_share).toBe(0.85)
+    expect(out.results[0]!.top_queries?.[0]!.query).toBe('mortgage calculator')
     expect(out.quota_used).toBe(2)
   })
 
@@ -129,7 +129,7 @@ describe('parseOpportunitiesOutput', () => {
     const out = parseOpportunitiesOutput(stdout)
     expect(out.command).toBe('gsc_opportunities')
     expect(out.results).toHaveLength(1)
-    expect(out.results[0].potential_clicks).toBe(25)
+    expect(out.results[0]!.potential_clicks).toBe(25)
   })
 
   it('throws on wrong command', () => {

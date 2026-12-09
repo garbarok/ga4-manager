@@ -142,7 +142,7 @@ async function collectGsc(site: string, windows: { current: Window; previous: Wi
   return {
     current: totals(cur),
     previous: totals(prev),
-    pages: pages.map((r) => ({ page: r.keys[0], clicks: r.clicks, impressions: r.impressions })),
+    pages: pages.map((r) => ({ page: r.keys[0] ?? '', clicks: r.clicks, impressions: r.impressions })),
   }
 }
 
@@ -191,7 +191,7 @@ async function collectGa4(propertyId: string, windows: { current: Window; previo
   const pages: Ga4PageMetrics[] = (data.rows ?? [])
     .filter((r) => r.dimensionValues?.[1]?.value === 'current')
     .map((r) => ({
-      pagePath: r.dimensionValues[0].value,
+      pagePath: r.dimensionValues[0]?.value ?? '',
       sessions: num(r.metricValues, 0),
       ad_revenue: num(r.metricValues, 2),
     }))
@@ -265,7 +265,7 @@ async function collectDiagnostics(executor: CLIExecutor, cfg: ResolvedConfig, da
       collected.findings.push(...s.value.findings)
       collected.quota += s.value.quota
     } else {
-      collected.gaps.push({ source: jobs[i][0], reason: gapReason(s.reason) })
+      collected.gaps.push({ source: jobs[i]![0], reason: gapReason(s.reason) })
     }
   })
   return collected
@@ -430,7 +430,7 @@ export async function runSiteGrowthBrief(
 // MCP Tool Definition
 // ============================================================================
 
-export const siteGrowthBriefTool = {
+const siteGrowthBriefTool = {
   name: 'site_growth_brief',
   description:
     'Use first when the user wants a plan to grow SEO traffic or ad/passive revenue for their site(s), or asks "how are my sites doing". ' +

@@ -66,7 +66,7 @@ const siteFields = {
 // site_audit_run
 // ============================================================================
 
-export const siteAuditRunInputSchema = z.object({
+const siteAuditRunInputSchema = z.object({
   start_url: z.string().url().describe('Absolute URL to start from, e.g. https://example.com/'),
   site: z.string().optional().describe('Site key for storage (default: the start URL host)'),
   state_dir: z.string().optional(),
@@ -155,7 +155,7 @@ export async function runSiteAuditRun(
   }
 }
 
-export const siteAuditRunTool = {
+const siteAuditRunTool = {
   name: 'site_audit_run',
   description:
     'Use to audit a whole site, not a URL list: crawls same-origin pages from start_url (robots.txt-aware, sitemap-seeded, page and time budget, exclude_paths with robots-style patterns, ' +
@@ -209,7 +209,7 @@ export const siteAuditRunSpec = native({
 // site_audit_status
 // ============================================================================
 
-export const siteAuditStatusInputSchema = z.object(siteFields)
+const siteAuditStatusInputSchema = z.object(siteFields)
 
 export function statusView(rec: AuditRecord, now: number = Date.now()): Record<string, unknown> {
   const status = effectiveStatus(rec, now)
@@ -240,7 +240,7 @@ export function statusView(rec: AuditRecord, now: number = Date.now()): Record<s
   }
 }
 
-export const siteAuditStatusTool = {
+const siteAuditStatusTool = {
   name: 'site_audit_status',
   description:
     'Use to poll a site audit started with site_audit_run: status (queued, running, lighthouse, done, failed, cancelled, or stalled if the worker died), progress with ETA, ' +
@@ -265,7 +265,7 @@ export const siteAuditStatusSpec = native({
 // site_audit_issues
 // ============================================================================
 
-export const siteAuditIssuesInputSchema = z.object({
+const siteAuditIssuesInputSchema = z.object({
   ...siteFields,
   severity: z.array(z.enum(['error', 'warning', 'notice'])).optional(),
   types: z.array(z.string()).optional(),
@@ -277,7 +277,7 @@ function notDone(rec: AuditRecord): Fail | null {
   return errorResult(ErrorCode.INVALID_INPUT, `Audit ${rec.id} is ${effectiveStatus(rec)}; issues are available when the crawl finishes.`, 'Poll site_audit_status.')
 }
 
-export const siteAuditIssuesTool = {
+const siteAuditIssuesTool = {
   name: 'site_audit_issues',
   description:
     'Use after a site audit finishes: the site-wide issues, most severe first, each with type, severity (error/warning/notice), title, a concrete how_to_fix, ' +
@@ -320,7 +320,7 @@ export const siteAuditIssuesSpec = native({
 
 const STATUS_KINDS = ['ok', 'redirect', 'client_error', 'server_error', 'blocked_robots', 'rate_limited', 'fetch_error', 'non_html'] as const
 
-export const siteAuditPagesInputSchema = z.object({
+const siteAuditPagesInputSchema = z.object({
   ...siteFields,
   status_kind: z.array(z.enum(STATUS_KINDS)).optional(),
   issue_type: z.string().optional(),
@@ -331,7 +331,7 @@ export const siteAuditPagesInputSchema = z.object({
   fields: z.enum(['summary', 'full']).optional().default('summary'),
 })
 
-export function pageSummary(p: CrawledPage): Record<string, unknown> {
+function pageSummary(p: CrawledPage): Record<string, unknown> {
   return {
     url: p.url,
     status: p.status,
@@ -349,7 +349,7 @@ export function pageSummary(p: CrawledPage): Record<string, unknown> {
   }
 }
 
-export const siteAuditPagesTool = {
+const siteAuditPagesTool = {
   name: 'site_audit_pages',
   description:
     'Use to inspect crawled pages from a site audit: filter by status_kind (ok, redirect, client_error, server_error, blocked_robots, rate_limited, fetch_error, non_html), ' +
@@ -477,7 +477,7 @@ export async function runSiteAuditLighthouse(
   }
 }
 
-export const siteAuditLighthouseTool = {
+const siteAuditLighthouseTool = {
   name: 'site_audit_lighthouse',
   description:
     'Use for page speed of a crawled site: Lighthouse results from a site audit for up to 10 representative pages (home page + most-linked page per section), mobile and desktop: ' +
@@ -509,13 +509,13 @@ export const siteAuditLighthouseSpec = native({
 // site_audit_list / site_audit_delete
 // ============================================================================
 
-export const siteAuditListInputSchema = z.object({
+const siteAuditListInputSchema = z.object({
   site: z.string().optional(),
   state_dir: z.string().optional(),
   limit: z.number().int().min(1).max(200).optional().default(20),
 })
 
-export const siteAuditListTool = {
+const siteAuditListTool = {
   name: 'site_audit_list',
   description: 'Use to find stored site audits: newest first, per site (or every site when site is omitted), with status, start URL, page count, issue counts and health score.',
   inputSchema: {
@@ -559,13 +559,13 @@ export const siteAuditListSpec = native({
   },
 })
 
-export const siteAuditDeleteInputSchema = z.object({
+const siteAuditDeleteInputSchema = z.object({
   site: z.string().min(1),
   audit_id: z.string().min(1),
   state_dir: z.string().optional(),
 })
 
-export const siteAuditDeleteTool = {
+const siteAuditDeleteTool = {
   name: 'site_audit_delete',
   description: 'Use to remove a stored site audit (its record and crawled pages). A running audit is stopped first.',
   inputSchema: {

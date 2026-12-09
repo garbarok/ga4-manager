@@ -9,8 +9,8 @@
  */
 
 export const MAX_TABLE_ROWS = 200
-export const MAX_TABLE_COLUMNS = 12
-export const MAX_CELL_CHARS = 300
+const MAX_TABLE_COLUMNS = 12
+const MAX_CELL_CHARS = 300
 const MAX_DEPTH = 3
 
 export interface ChartSpec {
@@ -52,7 +52,7 @@ function truncate(text: string, max: number): string {
 
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 })
 
-export function formatNumber(n: number): string {
+function formatNumber(n: number): string {
   if (!Number.isFinite(n)) return String(n)
   return numberFormat.format(n)
 }
@@ -60,7 +60,7 @@ export function formatNumber(n: number): string {
 /** Readable label from a snake_case / camelCase key. */
 export function humanize(key: string): string {
   const spaced = key.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim()
-  return spaced ? spaced[0].toUpperCase() + spaced.slice(1) : key
+  return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : key
 }
 
 // ============================================================================
@@ -88,7 +88,7 @@ function inlineMarkdown(escaped: string): string {
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
   s = s.replace(/(^|[^_\w])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>')
-  return s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => held[Number(i)])
+  return s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => held[Number(i)] ?? '')
 }
 
 export function renderMarkdown(markdown: string): string {
@@ -121,8 +121,8 @@ export function renderMarkdown(markdown: string): string {
       flushParagraph()
       flushList()
       // The page title is h1 and section headings are h2, so markdown headings start at h3.
-      const level = Math.min(6, heading[1].length + 2)
-      out.push(`<h${level}>${inlineMarkdown(escapeHtml(heading[2]))}</h${level}>`)
+      const level = Math.min(6, (heading[1] ?? '').length + 2)
+      out.push(`<h${level}>${inlineMarkdown(escapeHtml(heading[2] ?? ''))}</h${level}>`)
       continue
     }
     const bullet = line.match(/^[-*+]\s+(.*)$/)
@@ -132,7 +132,7 @@ export function renderMarkdown(markdown: string): string {
       const ordered = Boolean(numbered)
       if (list && list.ordered !== ordered) flushList()
       if (!list) list = { ordered, items: [] }
-      list.items.push((bullet ?? numbered)![1])
+      list.items.push((bullet ?? numbered)![1] ?? '')
       continue
     }
     flushList()
@@ -310,7 +310,7 @@ footer{margin-top:40px;color:var(--muted);font-size:.8rem;border-top:1px solid v
 
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
 
-export function renderSection(section: ReportSection): string {
+function renderSection(section: ReportSection): string {
   const parts = [`<h2>${escapeHtml(section.heading)}</h2>`]
   if (section.not_run) {
     const tool = section.not_run.tool ? ` Run <code>${escapeHtml(section.not_run.tool)}</code> and save again.` : ''

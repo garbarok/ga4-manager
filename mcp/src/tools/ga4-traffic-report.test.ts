@@ -59,7 +59,7 @@ describe('runGa4TrafficReport', () => {
     const r = await run({ property_id: '123456789' })
     expect(r.success).toBe(true)
 
-    const [propertyId, body] = mockRunReport.mock.calls[0]
+    const [propertyId, body] = mockRunReport.mock.calls[0]!
     expect(propertyId).toBe('properties/123456789')
     expect(body).toMatchObject({
       dateRanges: [{ startDate: '28daysAgo', endDate: 'yesterday' }],
@@ -87,9 +87,9 @@ describe('runGa4TrafficReport', () => {
     mockRunReport.mockResolvedValueOnce(LINKED)
     const r = await run({ property_id: '123456789' })
     if (!r.success) throw new Error('expected success')
-    expect(r.rows[0].ad_revenue).toBe(4.54)
-    expect(r.rows[0].ad_impressions).toBe(3000)
-    expect(r.rows[0].revenue_per_1k_sessions).toBe(2.27) // 4.54 / 2000 * 1000
+    expect(r.rows[0]!.ad_revenue).toBe(4.54)
+    expect(r.rows[0]!.ad_impressions).toBe(3000)
+    expect(r.rows[0]!.revenue_per_1k_sessions).toBe(2.27) // 4.54 / 2000 * 1000
     expect(r.totals.revenue_per_1k_sessions).toBe(1.75)
     expect(r.warnings.some((w) => w.startsWith(AD_REVENUE_UNAVAILABLE))).toBe(false)
   })
@@ -105,7 +105,7 @@ describe('runGa4TrafficReport', () => {
   it('order_by ad_revenue sorts on totalAdRevenue descending', async () => {
     mockRunReport.mockResolvedValueOnce(LINKED)
     await run({ property_id: '1', order_by: 'ad_revenue' })
-    expect(mockRunReport.mock.calls[0][1]).toMatchObject({
+    expect(mockRunReport.mock.calls[0]![1]).toMatchObject({
       orderBys: [{ metric: { metricName: 'totalAdRevenue' }, desc: true }],
     })
   })
@@ -152,7 +152,7 @@ describe('runGa4TrafficReport', () => {
       command: 'config',
       args: ['resolve', '--config', 'configs/site.yaml', '--format', 'json'],
     })
-    expect(mockRunReport.mock.calls[0][0]).toBe('properties/123456789')
+    expect(mockRunReport.mock.calls[0]![0]).toBe('properties/123456789')
   })
 
   it('config without a property_id is INVALID_INPUT', async () => {

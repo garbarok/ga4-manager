@@ -141,9 +141,9 @@ function parseIssues(output: string): IndexingIssue[] {
   let match;
   while ((match = tableRowRegex.exec(output)) !== null) {
     issues.push({
-      severity: match[1].trim() as 'ERROR' | 'WARNING',
-      issue_type: match[2].trim(),
-      message: match[3].trim(),
+      severity: (match[1] ?? '').trim() as 'ERROR' | 'WARNING',
+      issue_type: (match[2] ?? '').trim(),
+      message: (match[3] ?? '').trim(),
     });
   }
 
@@ -160,12 +160,12 @@ function parseRichResultsIssues(output: string): string[] {
   // Look for Rich Results Issues section
   const richSection = output.match(/Rich Results Issues:\s*([\s\S]*?)(?=\n\n|Issues Found:|$)/);
   if (richSection) {
-    const issueLines = richSection[1].match(/-\s*(.+)/g);
+    const issueLines = (richSection[1] ?? '').match(/-\s*(.+)/g);
     if (issueLines) {
       for (const line of issueLines) {
         const issueMatch = line.match(/-\s*(.+)/);
         if (issueMatch) {
-          issues.push(issueMatch[1].trim());
+          issues.push((issueMatch[1] ?? '').trim());
         }
       }
     }
@@ -184,7 +184,7 @@ function parseRichResultTypes(output: string): string[] {
   // Match "Detected Types: TYPE1, TYPE2, ..."
   const typesMatch = output.match(/Detected Types:\s*([^\n]+)/);
   if (typesMatch) {
-    const typesStr = typesMatch[1].trim();
+    const typesStr = (typesMatch[1] ?? '').trim();
     if (typesStr !== 'None' && typesStr !== '') {
       // Split by comma and trim each type
       const detectedTypes = typesStr.split(',').map(t => t.trim());
@@ -212,7 +212,7 @@ function parseRichResultItems(output: string): RichResultItem[] {
     return items;
   }
 
-  const itemsText = detectedSection[1];
+  const itemsText = detectedSection[1] ?? '';
 
   // Split by numbered items (look for pattern like "1.", "2.", etc. at start of line)
   const lines = itemsText.split('\n');
@@ -231,9 +231,9 @@ function parseRichResultItems(output: string): RichResultItem[] {
       }
 
       // Parse new item: "Type - Name" or just "Type"
-      const itemContent = itemMatch[2];
+      const itemContent = itemMatch[2] ?? '';
       const nameSplit = itemContent.split(' - ');
-      const type = nameSplit[0].trim();
+      const type = (nameSplit[0] ?? '').trim();
       const name = nameSplit.length > 1 ? nameSplit.slice(1).join(' - ').trim() : undefined;
 
       currentItem = {
@@ -268,9 +268,9 @@ function parseQuotaStatus(output: string): InspectQuotaStatus | undefined {
   // Pattern: Inspections: X / Y (Z% used, N remaining)
   const quotaMatch = output.match(/Inspections:\s*(\d+)\s*\/\s*(\d+)\s*\([^)]+,\s*(\d+)\s*remaining\)/);
   if (quotaMatch) {
-    const used = parseInt(quotaMatch[1], 10);
-    const limit = parseInt(quotaMatch[2], 10);
-    const remaining = parseInt(quotaMatch[3], 10);
+    const used = parseInt(quotaMatch[1] ?? '0', 10);
+    const limit = parseInt(quotaMatch[2] ?? '0', 10);
+    const remaining = parseInt(quotaMatch[3] ?? '0', 10);
 
     const quota: InspectQuotaStatus = {
       used,
@@ -290,7 +290,7 @@ function parseQuotaStatus(output: string): InspectQuotaStatus | undefined {
     } else if (output.includes('WARNING:')) {
       const warningMatch = output.match(/WARNING:\s*([^\n]+)/);
       if (warningMatch) {
-        quota.warning = warningMatch[1].trim();
+        quota.warning = (warningMatch[1] ?? '').trim();
       }
     }
 
@@ -314,14 +314,14 @@ export function parseInspectUrlOutput(output: string): InspectUrlOutput {
   if (output.includes('Failed to inspect URL:')) {
     const errorMatch = output.match(/Failed to inspect URL:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Unknown error';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Unknown error';
     return result;
   }
 
   if (output.includes('Failed to create GSC client:')) {
     const errorMatch = output.match(/Failed to create GSC client:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Failed to create GSC client';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Failed to create GSC client';
     return result;
   }
 
@@ -335,7 +335,7 @@ export function parseInspectUrlOutput(output: string): InspectUrlOutput {
   // Extract URL
   const urlMatch = output.match(/URL:\s*(https?:\/\/[^\s\n]+)/);
   if (urlMatch) {
-    result.url = urlMatch[1].trim();
+    result.url = (urlMatch[1] ?? '').trim();
   }
 
   // Extract verdict/index status
@@ -344,25 +344,25 @@ export function parseInspectUrlOutput(output: string): InspectUrlOutput {
   // Extract coverage state
   const coverageMatch = output.match(/Coverage:\s*(.+)/);
   if (coverageMatch) {
-    result.coverage_state = coverageMatch[1].trim();
+    result.coverage_state = (coverageMatch[1] ?? '').trim();
   }
 
   // Extract last crawl time
   const crawlMatch = output.match(/Last Crawl:\s*(.+)/);
   if (crawlMatch) {
-    result.last_crawl = crawlMatch[1].trim();
+    result.last_crawl = (crawlMatch[1] ?? '').trim();
   }
 
   // Extract Google canonical URL
   const googleCanonicalMatch = output.match(/Google Canonical:\s*(https?:\/\/[^\s\n]+)/);
   if (googleCanonicalMatch) {
-    result.google_canonical = googleCanonicalMatch[1].trim();
+    result.google_canonical = (googleCanonicalMatch[1] ?? '').trim();
   }
 
   // Extract user canonical URL
   const userCanonicalMatch = output.match(/User Canonical:\s*(https?:\/\/[^\s\n]+)/);
   if (userCanonicalMatch) {
-    result.user_canonical = userCanonicalMatch[1].trim();
+    result.user_canonical = (userCanonicalMatch[1] ?? '').trim();
   }
 
   // Extract indexing allowed status
@@ -437,7 +437,7 @@ export function parseInspectUrlOutput(output: string): InspectUrlOutput {
 /**
  * MCP Tool definition for gsc_inspect_url
  */
-export const gscInspectUrlTool = {
+const gscInspectUrlTool = {
   name: 'gsc_inspect_url',
   description:
     'Inspect URL indexing status in Google Search Console. Shows whether a URL is indexed, coverage state, crawl info, mobile usability, rich results, and any indexing issues. Rate limits: 2,000 inspections/day, 600/minute per property.',
@@ -466,8 +466,6 @@ export const gscInspectUrlTool = {
 // ============================================================================
 // Exports
 // ============================================================================
-
-export const gscInspectTools = [gscInspectUrlTool] as const;
 
 export const gscInspectUrlSpec = cli({
   tool: gscInspectUrlTool,

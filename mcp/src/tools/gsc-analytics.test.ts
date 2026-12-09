@@ -420,7 +420,7 @@ describe('parseAnalyticsRunOutput - JSON format', () => {
     expect(result.site).toBe('sc-domain:example.com');
     expect(result.total_rows).toBe(10);
     expect(result.aggregates?.total_clicks).toBe(500);
-    expect(result.rows?.[0].clicks).toBe(50);
+    expect(result.rows?.[0]!.clicks).toBe(50);
   });
 
   it('handles invalid JSON gracefully', () => {

@@ -22,10 +22,10 @@ import { normalizeKeyword } from './rank-tracker-core.js'
  * keywords_for_site, the keywords DataForSEO associates with the domain.
  */
 
-export const KEYWORDS_FOR_SITE_PATH = 'dataforseo_labs/google/keywords_for_site/live'
+const KEYWORDS_FOR_SITE_PATH = 'dataforseo_labs/google/keywords_for_site/live'
 const GSC_LAG_DAYS = 3
 
-export const keywordSuggestionsSchema = z
+const keywordSuggestionsSchema = z
   .object({
     site: z.string().optional(),
     config: z.string().optional(),
@@ -100,7 +100,7 @@ export function pickGscSuggestions(rows: GscQueryRow[], saved: Set<string>, inpu
     .map((r) => ({ ...r, position: Math.round(r.position * 10) / 10, ctr: Math.round(r.ctr * 10000) / 10000 }))
 }
 
-export function mapPaid(items: KeywordsForSiteItem[], saved: Set<string>, gsc: Set<string>): PaidSuggestion[] {
+function mapPaid(items: KeywordsForSiteItem[], saved: Set<string>, gsc: Set<string>): PaidSuggestion[] {
   return items
     .filter((i) => i.keyword)
     .map((i) => ({
@@ -114,7 +114,7 @@ export function mapPaid(items: KeywordsForSiteItem[], saved: Set<string>, gsc: S
     .filter((i) => !saved.has(i.keyword))
 }
 
-export function planKeywordsForSite(domain: string, input: KeywordSuggestionsInput): PlannedRequest {
+function planKeywordsForSite(domain: string, input: KeywordSuggestionsInput): PlannedRequest {
   return {
     path: KEYWORDS_FOR_SITE_PATH,
     task: { target: domain, ...marketTask(input), limit: input.paid_limit, include_subdomains: true, order_by: ['keyword_info.search_volume,desc'] },

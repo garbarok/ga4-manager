@@ -253,8 +253,8 @@ function extractCreatedSkipped(
   const match = section.match(/Created:\s*(\d+),?\s*Skipped:\s*(\d+)/);
   if (match) {
     return {
-      created: parseInt(match[1], 10),
-      skipped: parseInt(match[2], 10),
+      created: parseInt(match[1] ?? '0', 10),
+      skipped: parseInt(match[2] ?? '0', 10),
     };
   }
 
@@ -276,7 +276,7 @@ function extractProjectInfo(output: string): ProjectInfo | undefined {
   // Extract config name from "Configuration loaded" message
   const configMatch = output.match(/Configuration loaded \(([^)]+)\)/);
   if (configMatch) {
-    const configPath = configMatch[1];
+    const configPath = configMatch[1] ?? '';
     // Extract filename without extension
     const nameMatch = configPath.match(/([^/]+)\.ya?ml$/);
     if (nameMatch) {
@@ -295,8 +295,8 @@ function extractSubmittedSkipped(output: string): { submitted: number; skipped: 
   const match = output.match(/Submitted:\s*(\d+),?\s*Skipped:\s*(\d+)/);
   if (match) {
     return {
-      submitted: parseInt(match[1], 10),
-      skipped: parseInt(match[2], 10),
+      submitted: parseInt(match[1] ?? '0', 10),
+      skipped: parseInt(match[2] ?? '0', 10),
     };
   }
 
@@ -306,7 +306,7 @@ function extractSubmittedSkipped(output: string): { submitted: number; skipped: 
 /**
  * MCP Tool definition for ga4_setup
  */
-export const ga4SetupTool = {
+const ga4SetupTool = {
   name: 'ga4_setup',
   description:
     'DESTRUCTIVE: Setup GA4/GSC from YAML config with pre-flight validation and rollback. Blocked unless GA4M_ALLOW_DESTRUCTIVE=1.',

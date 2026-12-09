@@ -213,6 +213,6 @@ describe('runSeoAuditBatch', () => {
     const out = await runSeoAuditBatch({ ...base, urls: ['https://example.com/a'] })
 
     expect(out.summary.redirect_loops).toBe(1)
-    expect(out.results[0].issues.some((i) => i.field === 'redirect_loop' && i.severity === 'error')).toBe(true)
+    expect(out.results[0]!.issues.some((i) => i.field === 'redirect_loop' && i.severity === 'error')).toBe(true)
   })
 })

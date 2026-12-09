@@ -20,7 +20,7 @@ import { pickRepresentativePages, runLighthouse, psiFetcher, type LighthouseRun,
 
 export const AUDITS = 'site-audits'
 export const AUDIT_PAGES = 'site-audit-pages'
-export const STALL_MS = 3 * 60_000
+const STALL_MS = 3 * 60_000
 
 export type AuditStatus = 'queued' | 'running' | 'lighthouse' | 'done' | 'failed' | 'cancelled'
 
@@ -122,7 +122,7 @@ export interface JobDeps {
   sleep?: (ms: number) => Promise<void>
 }
 
-export function auditUserAgent(): string {
+function auditUserAgent(): string {
   return `ga4-manager-audit/${readServerVersion()} (+https://github.com/garbarok/ga4-manager)`
 }
 
@@ -195,7 +195,7 @@ export async function runAuditJob(stateDir: string, site: string, id: string, de
       })
       const failed = rec.lighthouse.runs.filter((r) => r.error)
       rec.lighthouse.status = failed.length === rec.lighthouse.runs.length && failed.length > 0 ? 'failed' : 'done'
-      if (rec.lighthouse.status === 'failed') rec.lighthouse.error = failed[0].error
+      if (rec.lighthouse.status === 'failed') rec.lighthouse.error = failed[0]?.error
     }
 
     rec.status = 'done'

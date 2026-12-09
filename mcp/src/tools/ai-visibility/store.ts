@@ -11,8 +11,8 @@ import type { AnswerRecord, ModelId } from './models.js'
  * Plus the pure aggregates over stored runs: trend, sources, export.
  */
 
-export const TRACKERS = 'ai-visibility-trackers'
-export const RUNS = 'ai-visibility-runs'
+const TRACKERS = 'ai-visibility-trackers'
+const RUNS = 'ai-visibility-runs'
 export const DEFAULT_TRACKER_ID = 'default'
 
 export interface TrackedPrompt {
@@ -146,7 +146,7 @@ export function trend(runs: Run[], model?: ModelId): { model: ModelId; points: T
     return {
       model: m,
       points,
-      change: points.length < 2 ? { mention_rate: null, citation_rate: null } : { mention_rate: diff(first.mention_rate, last.mention_rate), citation_rate: diff(first.citation_rate, last.citation_rate) },
+      change: points.length < 2 || !first || !last ? { mention_rate: null, citation_rate: null } : { mention_rate: diff(first.mention_rate, last.mention_rate), citation_rate: diff(first.citation_rate, last.citation_rate) },
     }
   })
 }

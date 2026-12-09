@@ -79,8 +79,8 @@ describe('parseHealthOutput', () => {
     })
     const out = parseHealthOutput(stdout)
     expect(out.results).toHaveLength(1)
-    expect(out.results[0].change).toBe('regression')
-    expect(out.results[0].changes?.[0].field).toBe('coverage_state')
+    expect(out.results[0]!.change).toBe('regression')
+    expect(out.results[0]!.changes?.[0]!.field).toBe('coverage_state')
   })
 
   it('throws on wrong command', () => {

@@ -11,8 +11,8 @@ import { normalizeKeyword } from './rank-tracker-core.js'
  * Saving is an upsert: tags are merged, a note or metrics replace the old ones.
  */
 
-export const KEYWORDS_COMMAND = 'keywords'
-export const MAX_SAVED_KEYWORDS = 5000
+const KEYWORDS_COMMAND = 'keywords'
+const MAX_SAVED_KEYWORDS = 5000
 
 export interface KeywordMetrics {
   volume?: number | null
@@ -44,7 +44,7 @@ export function loadWorkspace(store: StateStore, site: string): KeywordWorkspace
   return snap?.data ?? { site: siteKey(site), keywords: [] }
 }
 
-export function saveWorkspace(store: StateStore, ws: KeywordWorkspace, now: Date = new Date()): void {
+function saveWorkspace(store: StateStore, ws: KeywordWorkspace, now: Date = new Date()): void {
   store.writeSnapshot(KEYWORDS_COMMAND, ws.site, ws, now)
 }
 
@@ -64,7 +64,7 @@ export interface SaveInput {
   replace_tags?: boolean
 }
 
-export function upsertKeywords(ws: KeywordWorkspace, input: SaveInput, now: Date = new Date()): { ws: KeywordWorkspace; added: string[]; updated: string[] } {
+function upsertKeywords(ws: KeywordWorkspace, input: SaveInput, now: Date = new Date()): { ws: KeywordWorkspace; added: string[]; updated: string[] } {
   const at = now.toISOString()
   const tags = (input.tags ?? []).map(normTag).filter(Boolean)
   const metrics = new Map(Object.entries(input.metrics ?? {}).map(([k, v]) => [normalizeKeyword(k), v]))
@@ -91,7 +91,7 @@ export function upsertKeywords(ws: KeywordWorkspace, input: SaveInput, now: Date
   return { ws: { ...ws, keywords: [...byKey.values()] }, added, updated }
 }
 
-export function tagCounts(ws: KeywordWorkspace): Record<string, number> {
+function tagCounts(ws: KeywordWorkspace): Record<string, number> {
   const counts: Record<string, number> = {}
   for (const k of ws.keywords) for (const t of k.tags) counts[t] = (counts[t] ?? 0) + 1
   return Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])))

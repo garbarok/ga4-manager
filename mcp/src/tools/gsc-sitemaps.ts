@@ -61,14 +61,14 @@ export function parseSitemapsListOutput(output: string): SitemapsListOutput {
   if (output.includes('Failed to list sitemaps:')) {
     const errorMatch = output.match(/Failed to list sitemaps:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Unknown error';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Unknown error';
     return result;
   }
 
   // Extract site from output
   const siteMatch = output.match(/Listing sitemaps for\s+(.+)/);
   if (siteMatch) {
-    result.site = siteMatch[1].trim();
+    result.site = (siteMatch[1] ?? '').trim();
   }
 
   // Check for no sitemaps
@@ -89,7 +89,7 @@ export function parseSitemapsListOutput(output: string): SitemapsListOutput {
     const parts = trimmed.split(/\s{2,}/);
     if (parts.length < 5) continue;
 
-    let url = parts[0].trim();
+    let url = (parts[0] ?? '').trim();
     const isIndex = url.includes('(Index)');
     if (isIndex) {
       url = url.replace(/\s*\(Index\)/, '').trim();
@@ -98,15 +98,15 @@ export function parseSitemapsListOutput(output: string): SitemapsListOutput {
     // 6 parts → date is present: [url, urls, errors, warnings, date_time, status]
     // 5 parts → no date:          [url, urls, errors, warnings, status]
     const hasDate = parts.length >= 6;
-    const lastSubmitted = hasDate ? parts[4].trim() : undefined;
-    const status = (hasDate ? parts[5] : parts[4]).trim();
+    const lastSubmitted = hasDate ? (parts[4] ?? '').trim() : undefined;
+    const status = ((hasDate ? parts[5] : parts[4]) ?? '').trim();
     const isPending = status.toLowerCase().includes('pending');
 
     result.sitemaps.push({
       url,
-      urls_count: parseInt(parts[1], 10) || 0,
-      errors: parseInt(parts[2], 10) || 0,
-      warnings: parseInt(parts[3], 10) || 0,
+      urls_count: parseInt(parts[1] ?? '', 10) || 0,
+      errors: parseInt(parts[2] ?? '', 10) || 0,
+      warnings: parseInt(parts[3] ?? '', 10) || 0,
       last_submitted: lastSubmitted,
       status,
       is_index: isIndex || undefined,
@@ -120,7 +120,7 @@ export function parseSitemapsListOutput(output: string): SitemapsListOutput {
 /**
  * MCP Tool definition for gsc_sitemaps_list
  */
-export const gscSitemapsListTool = {
+const gscSitemapsListTool = {
   name: 'gsc_sitemaps_list',
   description: 'List all sitemaps for a Google Search Console site',
   inputSchema: {
@@ -186,19 +186,19 @@ export function parseSitemapsSubmitOutput(output: string): SitemapsSubmitOutput 
   if (output.includes('Failed to submit sitemap:')) {
     const errorMatch = output.match(/Failed to submit sitemap:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Unknown error';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Unknown error';
     return result;
   }
 
   // Extract site and sitemap URL
   const siteMatch = output.match(/Site:\s*(.+)/);
   if (siteMatch) {
-    result.site = siteMatch[1].trim();
+    result.site = (siteMatch[1] ?? '').trim();
   }
 
   const sitemapMatch = output.match(/Sitemap:\s*(.+)/);
   if (sitemapMatch) {
-    result.sitemap_url = sitemapMatch[1].trim();
+    result.sitemap_url = (sitemapMatch[1] ?? '').trim();
   }
 
   // Verify success
@@ -212,7 +212,7 @@ export function parseSitemapsSubmitOutput(output: string): SitemapsSubmitOutput 
 /**
  * MCP Tool definition for gsc_sitemaps_submit
  */
-export const gscSitemapsSubmitTool = {
+const gscSitemapsSubmitTool = {
   name: 'gsc_sitemaps_submit',
   description: 'Submit a sitemap URL to Google Search Console for crawling',
   inputSchema: {
@@ -284,19 +284,19 @@ export function parseSitemapsDeleteOutput(output: string): SitemapsDeleteOutput 
   if (output.includes('Failed to delete sitemap:')) {
     const errorMatch = output.match(/Failed to delete sitemap:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Unknown error';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Unknown error';
     return result;
   }
 
   // Extract site and sitemap URL
   const siteMatch = output.match(/Site:\s*(.+)/);
   if (siteMatch) {
-    result.site = siteMatch[1].trim();
+    result.site = (siteMatch[1] ?? '').trim();
   }
 
   const sitemapMatch = output.match(/Sitemap:\s*(.+)/);
   if (sitemapMatch) {
-    result.sitemap_url = sitemapMatch[1].trim();
+    result.sitemap_url = (sitemapMatch[1] ?? '').trim();
   }
 
   // Verify success
@@ -310,7 +310,7 @@ export function parseSitemapsDeleteOutput(output: string): SitemapsDeleteOutput 
 /**
  * MCP Tool definition for gsc_sitemaps_delete
  */
-export const gscSitemapsDeleteTool = {
+const gscSitemapsDeleteTool = {
   name: 'gsc_sitemaps_delete',
   description:
     'DESTRUCTIVE: Delete a sitemap from Google Search Console (does not delete the file itself). ' +
@@ -409,7 +409,7 @@ export function parseSitemapsGetOutput(output: string): SitemapsGetOutput {
   if (output.includes('Failed to get sitemap:')) {
     const errorMatch = output.match(/Failed to get sitemap:\s*(.+)/);
     result.success = false;
-    result.error = errorMatch ? errorMatch[1].trim() : 'Unknown error';
+    result.error = errorMatch ? (errorMatch[1] ?? '').trim() : 'Unknown error';
     return result;
   }
 
@@ -423,44 +423,44 @@ export function parseSitemapsGetOutput(output: string): SitemapsGetOutput {
   // Extract URL
   const urlMatch = output.match(/URL:\s*(.+)/);
   if (urlMatch) {
-    sitemap.url = urlMatch[1].trim();
+    sitemap.url = (urlMatch[1] ?? '').trim();
   }
 
   // Extract type
   const typeMatch = output.match(/Type:\s*(.+)/);
   if (typeMatch) {
-    sitemap.type = typeMatch[1].trim();
+    sitemap.type = (typeMatch[1] ?? '').trim();
     sitemap.is_index = sitemap.type.toLowerCase().includes('index');
   }
 
   // Extract last submitted
   const lastSubmittedMatch = output.match(/Last Submitted:\s*(.+)/);
   if (lastSubmittedMatch) {
-    sitemap.last_submitted = lastSubmittedMatch[1].trim();
+    sitemap.last_submitted = (lastSubmittedMatch[1] ?? '').trim();
   }
 
   // Extract last downloaded
   const lastDownloadedMatch = output.match(/Last Downloaded:\s*(.+)/);
   if (lastDownloadedMatch) {
-    sitemap.last_downloaded = lastDownloadedMatch[1].trim();
+    sitemap.last_downloaded = (lastDownloadedMatch[1] ?? '').trim();
   }
 
   // Extract status (pending check)
   const statusMatch = output.match(/Status:\s*(.+)/);
   if (statusMatch) {
-    sitemap.is_pending = statusMatch[1].toLowerCase().includes('pending');
+    sitemap.is_pending = (statusMatch[1] ?? '').toLowerCase().includes('pending');
   }
 
   // Extract errors
   const errorsMatch = output.match(/Errors:\s*(\d+)/);
   if (errorsMatch) {
-    sitemap.errors = parseInt(errorsMatch[1], 10);
+    sitemap.errors = parseInt(errorsMatch[1] ?? '', 10);
   }
 
   // Extract warnings
   const warningsMatch = output.match(/Warnings:\s*(\d+)/);
   if (warningsMatch) {
-    sitemap.warnings = parseInt(warningsMatch[1], 10);
+    sitemap.warnings = parseInt(warningsMatch[1] ?? '', 10);
   }
 
   // Parse content breakdown table
@@ -469,10 +469,10 @@ export function parseSitemapsGetOutput(output: string): SitemapsGetOutput {
   const contents: SitemapContent[] = [];
   let contentMatch;
   while ((contentMatch = contentRowRegex.exec(output)) !== null) {
-    const submitted = parseInt(contentMatch[2], 10);
-    const indexed = parseInt(contentMatch[3], 10);
+    const submitted = parseInt(contentMatch[2] ?? '', 10);
+    const indexed = parseInt(contentMatch[3] ?? '', 10);
     contents.push({
-      type: contentMatch[1].trim(),
+      type: (contentMatch[1] ?? '').trim(),
       submitted,
       indexed,
       indexed_percent: submitted > 0 ? (indexed / submitted) * 100 : 0,
@@ -490,7 +490,7 @@ export function parseSitemapsGetOutput(output: string): SitemapsGetOutput {
 /**
  * MCP Tool definition for gsc_sitemaps_get
  */
-export const gscSitemapsGetTool = {
+const gscSitemapsGetTool = {
   name: 'gsc_sitemaps_get',
   description: 'Get detailed information about a specific sitemap including status, errors, and content breakdown',
   inputSchema: {
@@ -516,13 +516,6 @@ export const gscSitemapsGetTool = {
 // ============================================================================
 // Exports
 // ============================================================================
-
-export const gscSitemapsTools = [
-  gscSitemapsListTool,
-  gscSitemapsSubmitTool,
-  gscSitemapsDeleteTool,
-  gscSitemapsGetTool,
-] as const;
 
 export const gscSitemapsListSpec = cli({
   tool: gscSitemapsListTool,

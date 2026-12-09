@@ -16,7 +16,7 @@ const FULL = {
 }
 
 const textOf = (name: string, args: Record<string, string> = FULL) =>
-  getPrompt(name, args).messages[0].content.text
+  getPrompt(name, args).messages[0]!.content.text
 
 describe('prompts', () => {
   it('lists the three prompts with required arguments', () => {
@@ -35,8 +35,8 @@ describe('prompts', () => {
     for (const p of PROMPTS) {
       const r = getPrompt(p.name, FULL)
       expect(r.messages).toHaveLength(1)
-      expect(r.messages[0].role).toBe('user')
-      expect(r.messages[0].content.text).toContain(FULL.site)
+      expect(r.messages[0]!.role).toBe('user')
+      expect(r.messages[0]!.content.text).toContain(FULL.site)
     }
   })
 

@@ -15,7 +15,7 @@ import { normalizeGa4Property } from '../utils/url-normalize.js'
 // Input Schema
 // ============================================================================
 
-export const serverInfoInputSchema = z.object({
+const serverInfoInputSchema = z.object({
   site: z.string().min(1).optional().describe('Search Console site to check access to (sc-domain:example.com or https://example.com/)'),
   property_id: z.string().min(1).optional().describe('GA4 property to check access to (numeric or properties/N)'),
   config: z.string().min(1).optional().describe("YAML config whose site and property to check"),
@@ -168,7 +168,7 @@ async function ga4CliVersion(executor: CLIExecutor): Promise<string | null> {
   try {
     const r = await executor.execute({ command: '--version', args: [], timeout: 5000 })
     const m = (r.stdout + r.stderr).match(/version\s+(\S+)/)
-    return m ? m[1] : r.stdout.trim() || null
+    return m?.[1] ?? (r.stdout.trim() || null)
   } catch {
     return null
   }
@@ -325,7 +325,7 @@ export async function runServerInfo(input: ServerInfoInput, executor: CLIExecuto
 // MCP Tool Definition
 // ============================================================================
 
-export const serverInfoTool = {
+const serverInfoTool = {
   name: 'server_info',
   description:
     'Use first when a tool seems missing or fails with a credentials error, or to see what this install can do. ' +

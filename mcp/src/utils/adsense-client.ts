@@ -17,7 +17,7 @@ import { ToolError, ErrorCode, errorCodeForStatus } from './errors.js'
 const ADSENSE_BASE = 'https://adsense.googleapis.com/v2'
 
 /** Read-only AdSense scope. Mirrors the per-API scope pattern of the GSC tools. */
-export const ADSENSE_READONLY_SCOPE = 'https://www.googleapis.com/auth/adsense.readonly'
+const ADSENSE_READONLY_SCOPE = 'https://www.googleapis.com/auth/adsense.readonly'
 
 /**
  * Perform an authorized GET against the AdSense Management API and parse JSON.

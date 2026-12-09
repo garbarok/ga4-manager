@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { StateStore, resolveStateDir, siteKey } from './state-store.js'
+import { StateStore, resolveStateDir } from './state-store.js'
 import { ToolError, toolErrorToFailure, errorResult, ErrorCode, type ToolFailureResult } from './errors.js'
 
 /**
@@ -33,4 +33,4 @@ export async function guard<T>(fn: () => Promise<T> | T): Promise<T | ToolFailur
   }
 }
 
-export { siteKey }
+

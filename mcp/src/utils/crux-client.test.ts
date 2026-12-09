@@ -76,7 +76,7 @@ describe('fetchCruxFieldData', () => {
       },
     })
     expect(mockFetch).toHaveBeenCalledTimes(1)
-    const [calledUrl, init] = mockFetch.mock.calls[0]
+    const [calledUrl, init] = mockFetch.mock.calls[0]!
     expect(calledUrl).toBe('https://chromeuxreport.googleapis.com/v1/records:queryRecord?key=KEY')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body)).toMatchObject({ url: 'https://example.com/page', formFactor: 'PHONE' })
@@ -90,11 +90,11 @@ describe('fetchCruxFieldData', () => {
 
     expect(result?.scope).toBe('origin')
     expect(mockFetch).toHaveBeenCalledTimes(2)
-    expect(JSON.parse(mockFetch.mock.calls[1][1].body)).toMatchObject({
+    expect(JSON.parse(mockFetch.mock.calls[1]![1].body)).toMatchObject({
       origin: 'https://example.com',
       formFactor: 'DESKTOP',
     })
-    expect(JSON.parse(mockFetch.mock.calls[1][1].body).url).toBeUndefined()
+    expect(JSON.parse(mockFetch.mock.calls[1]![1].body).url).toBeUndefined()
   })
 
   it('returns null when neither the URL nor the origin has a record', async () => {
@@ -138,7 +138,7 @@ describe('fetchCruxHistory', () => {
         cls: [0.05, null, 0.12],
       },
     })
-    const [calledUrl, init] = mockFetch.mock.calls[0]
+    const [calledUrl, init] = mockFetch.mock.calls[0]!
     expect(calledUrl).toBe('https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord?key=KEY')
     expect(JSON.parse(init.body)).toMatchObject({ collectionPeriodCount: 3, formFactor: 'PHONE' })
   })

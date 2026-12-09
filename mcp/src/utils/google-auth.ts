@@ -285,9 +285,3 @@ export async function getGoogleAuthHeaders(
   return headers
 }
 
-/**
- * Clear the in-memory token cache. Useful for testing.
- */
-export function clearTokenCache(): void {
-  tokenCache.clear()
-}

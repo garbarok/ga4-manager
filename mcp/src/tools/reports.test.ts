@@ -158,7 +158,7 @@ describe('report templates', () => {
   })
 
   it('rejects duplicate headings and bad names; deletes', () => {
-    expect(runReportTemplateSave({ ...tpl, sections: [tpl.sections[0], tpl.sections[0]], state_dir: dir })).toMatchObject({ success: false })
+    expect(runReportTemplateSave({ ...tpl, sections: [tpl.sections[0]!, tpl.sections[0]!], state_dir: dir })).toMatchObject({ success: false })
     expect(runReportTemplateSave({ ...tpl, name: 'Bad Name', state_dir: dir })).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } })
     runReportTemplateSave({ ...tpl, state_dir: dir })
     expect(runReportTemplateDelete({ name: 'client_monthly', state_dir: dir })).toMatchObject({ success: true, scope: 'global' })

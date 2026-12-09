@@ -49,7 +49,7 @@ interface BacklinksSummaryResult {
 // Handler
 // ============================================================================
 
-export function toOverviewRow(domain: string, r: BacklinksSummaryResult | undefined): BacklinksOverviewRow {
+function toOverviewRow(domain: string, r: BacklinksSummaryResult | undefined): BacklinksOverviewRow {
   const backlinks = r?.backlinks ?? null
   const nofollow = r?.referring_links_attributes?.nofollow ?? 0
   return {
@@ -81,8 +81,9 @@ export async function runBacklinksOverview(input: BacklinksOverviewInput): Promi
   }
 
   const results = settled.map((s, i): BacklinksOverviewRow => {
-    if (s.status === 'fulfilled') return toOverviewRow(domains[i], s.value.items[0])
-    return { domain: domains[i], error: s.reason instanceof Error ? s.reason.message : String(s.reason) }
+    const domain = domains[i]!
+    if (s.status === 'fulfilled') return toOverviewRow(domain, s.value.items[0])
+    return { domain, error: s.reason instanceof Error ? s.reason.message : String(s.reason) }
   })
 
   return {
@@ -96,7 +97,7 @@ export async function runBacklinksOverview(input: BacklinksOverviewInput): Promi
 // MCP Tool Definition
 // ============================================================================
 
-export const backlinksOverviewTool = {
+const backlinksOverviewTool = {
   name: 'backlinks_overview',
   description:
     'Use when the user wants to compare link authority between their site and competitors ("why do thinner sites outrank us?"). ' +

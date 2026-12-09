@@ -14,7 +14,7 @@ import { guard } from '../utils/site-input.js'
  * Lists are cached in memory for the server's lifetime; they change rarely.
  */
 
-export const LABS_LOCATIONS_PATH = 'dataforseo_labs/locations_and_languages'
+const LABS_LOCATIONS_PATH = 'dataforseo_labs/locations_and_languages'
 
 interface LabsLocation {
   location_code: number
@@ -48,7 +48,7 @@ async function freeList<T>(path: string): Promise<T[]> {
   return (await memo.get(path)) as T[]
 }
 
-export const serpLocationsSchema = z.object({
+const serpLocationsSchema = z.object({
   query: z.string().optional(),
   country_iso_code: z.string().length(2).optional(),
   include_regions: z.boolean().optional().default(false),

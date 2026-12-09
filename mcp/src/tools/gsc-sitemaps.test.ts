@@ -92,8 +92,8 @@ Found 3 sitemap(s)
         warnings: 0,
         status: 'OK',
       });
-      expect(result.sitemaps[1].warnings).toBe(2);
-      expect(result.sitemaps[2].errors).toBe(1);
+      expect(result.sitemaps[1]!.warnings).toBe(2);
+      expect(result.sitemaps[2]!.errors).toBe(1);
     });
 
     it('parses output with no sitemaps', () => {
@@ -121,7 +121,7 @@ Found 1 sitemap(s)
 
       expect(result.success).toBe(true);
       expect(result.sitemaps).toHaveLength(1);
-      expect(result.sitemaps[0].is_index).toBe(true);
+      expect(result.sitemaps[0]!.is_index).toBe(true);
     });
 
     it('parses output with pending status', () => {
@@ -136,7 +136,7 @@ Found 1 sitemap(s)
       const result = parseSitemapsListOutput(output);
 
       expect(result.success).toBe(true);
-      expect(result.sitemaps[0].is_pending).toBe(true);
+      expect(result.sitemaps[0]!.is_pending).toBe(true);
     });
 
     it('handles error output', () => {

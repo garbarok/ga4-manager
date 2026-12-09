@@ -33,7 +33,7 @@ describe('runLinkGap', () => {
       ])
       expect(result.cost_usd).toBe(0.02)
     }
-    expect(mockRequest.mock.calls[0][0].task).toMatchObject({ targets: { '1': 'rival.com' }, exclude_targets: ['ours.com'], limit: 100 })
+    expect(mockRequest.mock.calls[0]![0].task).toMatchObject({ targets: { '1': 'rival.com' }, exclude_targets: ['ours.com'], limit: 100 })
   })
 
   it('merges competitors and lists both in links_to', async () => {
@@ -46,7 +46,7 @@ describe('runLinkGap', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.results[0]).toEqual({ referring_domain: 'shared.io', rank: 50, links_to: ['a.com', 'b.com'] })
-      expect(result.results[1].links_to).toEqual(['a.com'])
+      expect(result.results[1]!.links_to).toEqual(['a.com'])
       expect(result.cost_usd).toBe(0.04)
     }
   })

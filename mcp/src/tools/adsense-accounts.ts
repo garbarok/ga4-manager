@@ -13,7 +13,7 @@ import {
 // Input Schema
 // ============================================================================
 
-export const adsenseAccountsListInputSchema = z.object({})
+const adsenseAccountsListInputSchema = z.object({})
 
 export type AdsenseAccountsListInput = z.infer<typeof adsenseAccountsListInputSchema>
 

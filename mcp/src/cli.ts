@@ -82,7 +82,7 @@ export function parseToolArgs(tool: ToolDef, argv: string[]): Record<string, unk
   const props = propsOf(tool)
   let input: Record<string, unknown> = {}
   for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]
+    const arg = argv[i]!
     if (!arg.startsWith('--')) throw new UsageError(`Unexpected argument "${arg}". Flags look like --field value.`)
     let [flag, value] = arg.slice(2).split(/=(.*)/s, 2) as [string, string | undefined]
     if (flag === 'input' || flag === 'input-file') {
@@ -104,7 +104,10 @@ export function parseToolArgs(tool: ToolDef, argv: string[]): Record<string, unk
       const next = argv[i + 1]
       if (isBool && (next === undefined || next.startsWith('--'))) value = ''
       else if (next === undefined) throw new UsageError(`--${flag} needs a value`)
-      else value = argv[++i]
+      else {
+        value = next
+        i++
+      }
     }
     const coerced = coerce(value, prop, flag)
     if (prop.type === 'array' && Array.isArray(input[field]) && !value.trim().startsWith('[')) {

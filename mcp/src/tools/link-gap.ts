@@ -76,13 +76,15 @@ export async function runLinkGap(input: LinkGapInput): Promise<LinkGapResult> {
 
     const merged = new Map<string, LinkGapRow>()
     responses.forEach(({ items }, i) => {
+      const competitor = competitors[i]
+      if (competitor === undefined) return
       for (const item of items[0]?.items ?? []) {
         const entry = item.domain_intersection?.['1']
         if (!entry?.target) continue
         const referring = normalizeDomain(entry.target)
         if (referring === domain) continue
         const row = merged.get(referring) ?? { referring_domain: referring, rank: entry.rank ?? null, links_to: [] }
-        if (!row.links_to.includes(competitors[i])) row.links_to.push(competitors[i])
+        if (!row.links_to.includes(competitor)) row.links_to.push(competitor)
         row.rank = Math.max(row.rank ?? 0, entry.rank ?? 0)
         merged.set(referring, row)
       }
@@ -101,7 +103,7 @@ export async function runLinkGap(input: LinkGapInput): Promise<LinkGapResult> {
 // MCP Tool Definition
 // ============================================================================
 
-export const linkGapTool = {
+const linkGapTool = {
   name: 'link_gap',
   description:
     'Use when the user wants link-building/outreach targets: domains that link to competitors but not to their site. ' +

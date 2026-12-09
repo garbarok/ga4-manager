@@ -52,6 +52,6 @@ describe('adsenseGet error mapping', () => {
   it('repeats array query params', async () => {
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 200 }))
     await adsenseGet('x', { orderBy: ['-A', '+B'] })
-    expect(String(fetchMock.mock.calls[0][0])).toContain('orderBy=-A&orderBy=%2BB')
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('orderBy=-A&orderBy=%2BB')
   })
 })

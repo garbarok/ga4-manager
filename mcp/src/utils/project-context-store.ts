@@ -7,10 +7,10 @@ import type { PaidLookup } from './tool-context.js'
  * `project-context.<site>.json` in the state dir next to the site config.
  */
 
-export const PROJECT_CONTEXT_COMMAND = 'project-context'
+const PROJECT_CONTEXT_COMMAND = 'project-context'
 export const STANDARD_SECTIONS = ['business_overview', 'current_goal', 'positioning', 'writing_preferences'] as const
 export const KEY_PAGE_ROLES = ['hub', 'spoke', 'money', 'other'] as const
-export const RESEARCH_LOG_LIMIT = 500
+const RESEARCH_LOG_LIMIT = 500
 
 export type KeyPageRole = (typeof KEY_PAGE_ROLES)[number]
 
@@ -71,13 +71,13 @@ export function saveContext(store: StateStore, ctx: ProjectContext, now: Date = 
 }
 
 /** Billed lookups only: a cached result cost nothing and is already on record. */
-export function researchEntries(tool: string, lookups: PaidLookup[], now: Date = new Date()): ResearchLogEntry[] {
+function researchEntries(tool: string, lookups: PaidLookup[], now: Date = new Date()): ResearchLogEntry[] {
   return lookups
     .filter((l) => !l.from_cache)
     .map((l) => ({ at: now.toISOString(), tool, endpoint: l.path, params: l.params, cost_usd: l.cost_usd, ...(l.note ? { note: l.note } : {}) }))
 }
 
-export function appendResearch(ctx: ProjectContext, entries: ResearchLogEntry[]): ProjectContext {
+function appendResearch(ctx: ProjectContext, entries: ResearchLogEntry[]): ProjectContext {
   const log = [...ctx.research_log, ...entries]
   return { ...ctx, research_log: log.slice(Math.max(0, log.length - RESEARCH_LOG_LIMIT)) }
 }
