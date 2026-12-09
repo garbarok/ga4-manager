@@ -1,0 +1,506 @@
+{
+  "cleanup": {
+    "flags": {
+      "all": {
+        "type": "bool",
+        "shorthand": "a"
+      },
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "dry-run": {
+        "type": "bool"
+      },
+      "project": {
+        "type": "string",
+        "shorthand": "p"
+      },
+      "type": {
+        "type": "string",
+        "shorthand": "t"
+      },
+      "yes": {
+        "type": "bool",
+        "shorthand": "y"
+      }
+    }
+  },
+  "config": {
+    "flags": {}
+  },
+  "config resolve": {
+    "flags": {
+      "all": {
+        "type": "bool"
+      },
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "format": {
+        "type": "string"
+      }
+    }
+  },
+  "gsc": {
+    "flags": {}
+  },
+  "gsc analytics": {
+    "flags": {}
+  },
+  "gsc analytics run": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int",
+        "shorthand": "d"
+      },
+      "dimensions": {
+        "type": "string"
+      },
+      "dry-run": {
+        "type": "bool"
+      },
+      "format": {
+        "type": "string",
+        "shorthand": "f"
+      },
+      "limit": {
+        "type": "int",
+        "shorthand": "l"
+      },
+      "max-position": {
+        "type": "float64"
+      },
+      "min-impressions": {
+        "type": "int64"
+      },
+      "min-position": {
+        "type": "float64"
+      },
+      "scope": {
+        "type": "string"
+      },
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "type": {
+        "type": "string"
+      }
+    }
+  },
+  "gsc audit-urls": {
+    "flags": {
+      "concurrency": {
+        "type": "int"
+      },
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int",
+        "shorthand": "d"
+      },
+      "format": {
+        "type": "string",
+        "shorthand": "f"
+      },
+      "limit": {
+        "type": "int",
+        "shorthand": "l"
+      },
+      "min-impressions": {
+        "type": "int64"
+      },
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "sitemap": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "user-agent": {
+        "type": "string"
+      }
+    }
+  },
+  "gsc cannibalization": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int"
+      },
+      "format": {
+        "type": "string"
+      },
+      "include-cross-language": {
+        "type": "bool"
+      },
+      "min-impressions": {
+        "type": "int64"
+      },
+      "only-actionable": {
+        "type": "bool"
+      },
+      "with-coverage-state": {
+        "type": "bool"
+      }
+    }
+  },
+  "gsc coverage": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int",
+        "shorthand": "d"
+      },
+      "dry-run": {
+        "type": "bool"
+      },
+      "format": {
+        "type": "string",
+        "shorthand": "f"
+      },
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "state": {
+        "type": "string"
+      },
+      "top-issues": {
+        "type": "int"
+      }
+    }
+  },
+  "gsc ctr-anomaly": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int"
+      },
+      "format": {
+        "type": "string"
+      },
+      "min-clicks-lost": {
+        "type": "int64"
+      },
+      "min-clicks-prior": {
+        "type": "int64"
+      }
+    }
+  },
+  "gsc decay": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int"
+      },
+      "format": {
+        "type": "string"
+      },
+      "min-clicks-lost": {
+        "type": "int64"
+      },
+      "min-clicks-prior": {
+        "type": "int64"
+      }
+    }
+  },
+  "gsc health": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "dry-run": {
+        "type": "bool"
+      },
+      "format": {
+        "type": "string"
+      },
+      "state-dir": {
+        "type": "string"
+      }
+    }
+  },
+  "gsc hreflang": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int"
+      },
+      "format": {
+        "type": "string"
+      },
+      "max-pages": {
+        "type": "int"
+      },
+      "min-impressions": {
+        "type": "int64"
+      }
+    }
+  },
+  "gsc inspect": {
+    "flags": {
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      }
+    }
+  },
+  "gsc inspect url": {
+    "flags": {
+      "rich-results-only": {
+        "type": "bool",
+        "shorthand": "r"
+      },
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "url": {
+        "type": "string",
+        "shorthand": "u"
+      }
+    }
+  },
+  "gsc monitor": {
+    "flags": {}
+  },
+  "gsc monitor run": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "dry-run": {
+        "type": "bool"
+      },
+      "format": {
+        "type": "string"
+      }
+    }
+  },
+  "gsc opportunities": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int"
+      },
+      "format": {
+        "type": "string"
+      },
+      "granularity": {
+        "type": "string"
+      },
+      "min-impressions": {
+        "type": "int64"
+      },
+      "min-potential-clicks": {
+        "type": "int64"
+      }
+    }
+  },
+  "gsc sitemaps": {
+    "flags": {
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      }
+    }
+  },
+  "gsc sitemaps delete": {
+    "flags": {
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "url": {
+        "type": "string",
+        "shorthand": "u"
+      }
+    }
+  },
+  "gsc sitemaps get": {
+    "flags": {
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "url": {
+        "type": "string",
+        "shorthand": "u"
+      }
+    }
+  },
+  "gsc sitemaps list": {
+    "flags": {
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      }
+    }
+  },
+  "gsc sitemaps submit": {
+    "flags": {
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "url": {
+        "type": "string",
+        "shorthand": "u"
+      }
+    }
+  },
+  "gsc url-hygiene": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "days": {
+        "type": "int"
+      },
+      "format": {
+        "type": "string"
+      }
+    }
+  },
+  "gsc whoami": {
+    "flags": {
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "format": {
+        "type": "string",
+        "shorthand": "f"
+      },
+      "site": {
+        "type": "string",
+        "shorthand": "s"
+      }
+    }
+  },
+  "init": {
+    "flags": {}
+  },
+  "interactive": {
+    "flags": {}
+  },
+  "link": {
+    "flags": {
+      "dataset": {
+        "type": "string"
+      },
+      "gcp-project": {
+        "type": "string"
+      },
+      "list": {
+        "type": "bool",
+        "shorthand": "l"
+      },
+      "project": {
+        "type": "string",
+        "shorthand": "p"
+      },
+      "service": {
+        "type": "string",
+        "shorthand": "s"
+      },
+      "unlink": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string",
+        "shorthand": "u"
+      }
+    }
+  },
+  "report": {
+    "flags": {
+      "all": {
+        "type": "bool",
+        "shorthand": "a"
+      },
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "export": {
+        "type": "string",
+        "shorthand": "e"
+      },
+      "output": {
+        "type": "string",
+        "shorthand": "o"
+      },
+      "project": {
+        "type": "string",
+        "shorthand": "p"
+      }
+    }
+  },
+  "setup": {
+    "flags": {
+      "all": {
+        "type": "bool",
+        "shorthand": "a"
+      },
+      "config": {
+        "type": "string",
+        "shorthand": "c"
+      },
+      "dry-run": {
+        "type": "bool"
+      },
+      "project": {
+        "type": "string",
+        "shorthand": "p"
+      }
+    }
+  },
+  "validate": {
+    "flags": {
+      "all": {
+        "type": "bool"
+      },
+      "verbose": {
+        "type": "bool",
+        "shorthand": "v"
+      }
+    }
+  }
+}
