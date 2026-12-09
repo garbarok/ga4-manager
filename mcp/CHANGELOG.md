@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The bundled `ga4` CLI prints `gsc analytics`, `gsc coverage` and `gsc monitor` status lines to stderr in JSON and CSV mode and writes the analytics JSON with snake_case keys. `gsc_analytics_run` reads both key spellings; its output is unchanged.
+
 ## [5.2.3] - 2026-12-09
 
 ### Added
