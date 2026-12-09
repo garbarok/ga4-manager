@@ -97,3 +97,7 @@ docs/internal/
 /mcp/.claude/
 /mcp/.opencode/
 /mcp/openspec/
+
+# Mutation testing (Stryker)
+mcp/.stryker-tmp/
+mcp/reports/mutation/
