@@ -4,7 +4,7 @@ import type { CLIResult } from '../types/cli.js';
 import path from 'path';
 import { accessSync, constants, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { dispatchTool } from '../../src/dispatch';
+import { dispatchTool } from '../dispatch.js';
 
 describe('CLIExecutor', () => {
   let executor: CLIExecutor;

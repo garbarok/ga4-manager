@@ -110,9 +110,9 @@ const legacySections = {
 /** Keep the existing summary fields alongside the per-project results. */
 function summarize(output: CleanupOutput): CleanupOutput {
   const projects = output.projects ?? [];
-  if (projects.length === 1) {
-    const { name, property_id } = projects[0];
-    output.project = { name, property_id };
+  const [only] = projects;
+  if (only && projects.length === 1) {
+    output.project = { name: only.name, property_id: only.property_id };
   }
   const items = projects.flatMap((project) => project.items);
   for (const type of resourceTypes) {
@@ -169,9 +169,9 @@ export function parseCleanupOutput(output: string, dryRun: boolean): CleanupOutp
         const applied = line.match(/^✓\s+(.+)$/);
         const absent = line.match(/^○\s+(.+)\s+\(already (?:removed|archived)\)$/);
         const failed = line.match(/^✗\s+(.+?):\s*(.*)$/);
-        if (applied) items.push({ type: active, name: applied[1], status: section.applied });
-        else if (absent) items.push({ type: active, name: absent[1], status: 'already_removed' });
-        else if (failed) items.push({ type: active, name: failed[1], status: 'error', error: failed[2] });
+        if (applied) items.push({ type: active, name: applied[1] ?? '', status: section.applied });
+        else if (absent) items.push({ type: active, name: absent[1] ?? '', status: 'already_removed' });
+        else if (failed) items.push({ type: active, name: failed[1] ?? '', status: 'error', error: failed[2] ?? '' });
       }
     }
     const cancelled = lines.some((line) => line.trim() === 'Cleanup cancelled.');
@@ -180,7 +180,7 @@ export function parseCleanupOutput(output: string, dryRun: boolean): CleanupOutp
       (items.length === 0 && !noItems) ||
       [...expectedTypes].some((type) => !items.some((item) => item.type === type))
     );
-    return { project: { name: match[1], property_id: match[2], items, ...(cancelled ? { cancelled } : {}) }, incomplete };
+    return { project: { name: match[1] ?? '', property_id: match[2] ?? '', items, ...(cancelled ? { cancelled } : {}) }, incomplete };
   });
   const projectResults = projects.map(({ project }) => project);
   const errors = projectResults.flatMap((project) => project.items).filter((item) => item.status === 'error').length;
@@ -230,7 +230,7 @@ async function resolveCleanupResult(run: CLIResult, params: CLIExecuteParams, ex
   return toDispatchResult(summarize(parsed.data));
 }
 
-export const ga4CleanupTool = {
+const ga4CleanupTool = {
   name: 'ga4_cleanup',
   description:
     'DESTRUCTIVE: Remove unused events, dimensions, and metrics from GA4. Blocked unless GA4M_ALLOW_DESTRUCTIVE=1.',
