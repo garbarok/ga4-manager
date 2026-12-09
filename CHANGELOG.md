@@ -23,10 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ga4 gsc decay` — BO-02 content decay: query/page pairs with position slip ≥ 1 and clicks down ≥ 20% between two equal, finalised windows; exit 2 on findings.
 
 ### Changed
+- CI on every pull request (`.github/workflows/ci.yml`): gofmt, `go mod tidy`, vet, race tests, golangci-lint, govulncheck, the MCP server's typecheck, lint, dead-code check (knip) and tests on Node 24 and 26, plus a check for home-directory paths in tracked files. A weekly job fuzzes the validators and config parser and runs mutation testing (`.github/workflows/deep-checks.yml`).
+- `testdata/cli-surface.json` records every `ga4` command and flag; the MCP server's contract test checks every argument list it builds against it. Regenerate with `go test ./cmd -run TestCLISurfaceGolden -update`.
+- golangci-lint enforces import boundaries between packages (depguard) and forbids reading the legacy `ga4:` config block directly.
 - Go 1.27.4 (was 1.25.8) and updated modules: google.golang.org/api v0.317.0, golang.org/x/net v0.64.0, golang.org/x/text v0.45.0, charmbracelet bubbles v1.0.1 / bubbletea v1.3.11 / huh v1.0.1 / lipgloss v1.1.1, golang.org/x/vuln v1.10.0, testify v1.12.1 and their dependencies. `make lint` uses golangci-lint v2.15.0, built with the `go.mod` toolchain.
 
 ### Fixed
 - INSTALL.md download links pointed to `releases/latest/download/ga4-<os>-<arch>.tar.gz`, which does not exist (HTTP 404). Archives are `ga4-manager-<version>-<os>-<arch>.tar.gz` and contain `ga4`; the quick install now resolves the latest version and verifies the checksum.
+- Configs that use the `analytics:` block (instead of the legacy `ga4:` block) were rejected as soon as they declared a conversion, dimension or metric ("ga4.property_id is required"). Tier limits, `ga4 validate --verbose` and the interactive project picker also read only the legacy block, so a `tier: "360"` under `analytics:` was ignored. All of them now go through `ProjectConfig.GetPropertyID` / `GetTier`.
+- Reserved parameter names (`session_id`, `user_id`, `engagement_time_msec`, …) are rejected for metrics too, not only dimensions, and every name rule now lives in `internal/validation`: config loading, preflight and the GA4 client share it. Invalid conversion, dimension and metric names fail when the config loads instead of at create time.
 - Configs found by name outside the repo's working directory: `GA4M_CONFIG_DIR`, `./configs`, `configs/` next to the `ga4` binary, then `~/.config/ga4-manager/configs`. Operator configs are searched before examples, and the error lists every directory searched. Name lookups also accept a path to a YAML file.
 - API errors print without the cobra usage block; typos in flags still show usage.
 

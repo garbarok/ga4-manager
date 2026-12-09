@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The GSC diagnostic tools (`gsc_cannibalization`, `gsc_ctr_anomaly`, `gsc_decay`, `gsc_health`, `gsc_hreflang`, `gsc_opportunities`, `gsc_url_hygiene`) report output from the `ga4` binary that is not the expected JSON as a `CLI_FAILED` error naming the command and quoting the output, instead of an `UPSTREAM_5XX` "Unexpected end of JSON input".
+- `scripts/provision-ga4-access.ts` failed to start: `google-auth-library` is now a dev dependency.
+
+### Removed
+
+- Dead code: the unused `OutputParser` (`src/cli/parser.ts`), `mapCLIError` (replaced by `cliFailure`), and the `csv-parse` dependency only the parser used.
+
+### Changed
+
+- TypeScript checks with `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
+- New tests: a contract test of every argument list against the `ga4` command surface (`src/cli/contract.test.ts`), property-based tests with fast-check (`src/properties.test.ts`), and Stryker mutation testing of the write gate, dispatch, error and cost-gate modules (`pnpm run mutation`). `knip` (`pnpm run knip`) fails on unused exports, files and dependencies, and runs before publishing.
+
 ## [5.2.1] - 2026-12-09
 
 ### Changed

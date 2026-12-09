@@ -6,23 +6,9 @@ Non-obvious constraints that affect what tasks are possible in this codebase.
 
 Archived GA4 custom dimensions and metrics permanently reserve their parameter name — you cannot reuse the name once archived, even after deletion. Workaround: use a new name (e.g. `user_type_v2`) or un-archive via the GA4 UI.
 
-### Reserved prefixes (rejected at validation time)
+### Reserved prefixes and names
 
-Parameter names and event names cannot start with: `google_`, `ga_`, `firebase_`
-
-### Blocked specific names (rejected by the API regardless of prefix)
-
-These names are reserved by GA4 and cannot be used for custom dimensions or metrics:
-
-- `session_id`
-- `user_id`
-- `ga_session_id`
-- `ga_session_number`
-- `engagement_time_msec`
-- `firebase_screen`
-- `firebase_screen_class`
-
-Source: `internal/config/limits.go:ReservedParameters`
+Enforced in code, so not repeated here: `internal/validation/validation.go` holds the reserved prefixes (`google_`, `ga_`, `firebase_`) and `ReservedParameterNames`. Configs are checked against them when they load (`config.ParseConfig`), so an invalid name never reaches the API. Change the rules there, not in this file.
 
 ## Display Names Share One Namespace
 
