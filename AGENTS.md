@@ -5,7 +5,7 @@ Uses `make` for build/test. MCP server in `mcp/` uses pnpm.
 
 ## Environment
 
-Requires `.env` with `GOOGLE_APPLICATION_CREDENTIALS` and `GOOGLE_CLOUD_PROJECT`.
+Credentials: `GOOGLE_APPLICATION_CREDENTIALS` (in the environment or `.env`) when set, otherwise gcloud Application Default Credentials (`internal/credentials`). `GOOGLE_CLOUD_PROJECT` is optional.
 
 ## Constraints
 

@@ -1,6 +1,7 @@
 package gsc
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -51,6 +52,47 @@ type SearchAnalyticsAggregate struct {
 	TotalImpressions int64   // Total impressions across all rows
 	AverageCTR       float64 // Average CTR across all rows
 	AveragePosition  float64 // Average position across all rows
+}
+
+// MarshalJSON drops Position from rows and AveragePosition from aggregates
+// when Metadata.PositionOmitted is set (generativeAi scope): the API returns
+// no position there, and a 0 would read as a real ranking.
+func (r SearchAnalyticsReport) MarshalJSON() ([]byte, error) {
+	type plain SearchAnalyticsReport
+	if !r.Metadata.PositionOmitted {
+		return json.Marshal(plain(r))
+	}
+	type row struct {
+		Keys        []string
+		Clicks      int64
+		Impressions int64
+		CTR         float64
+	}
+	type aggregate struct {
+		TotalClicks      int64
+		TotalImpressions int64
+		AverageCTR       float64
+	}
+	var rows []row
+	if r.Rows != nil {
+		rows = make([]row, len(r.Rows))
+		for i, x := range r.Rows {
+			rows[i] = row{Keys: x.Keys, Clicks: x.Clicks, Impressions: x.Impressions, CTR: x.CTR}
+		}
+	}
+	return json.Marshal(struct {
+		plain
+		Rows       []row
+		Aggregates aggregate
+	}{
+		plain: plain(r),
+		Rows:  rows,
+		Aggregates: aggregate{
+			TotalClicks:      r.Aggregates.TotalClicks,
+			TotalImpressions: r.Aggregates.TotalImpressions,
+			AverageCTR:       r.Aggregates.AverageCTR,
+		},
+	})
 }
 
 // ReportMetadata contains metadata about the query execution

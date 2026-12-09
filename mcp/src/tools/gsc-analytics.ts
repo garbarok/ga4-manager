@@ -80,7 +80,7 @@ export interface AnalyticsQueryMetadata {
   filter_count: number;
   search_type?: string;
   scope?: string;
-  /** True for scope generativeAi: positions are 0 and carry no meaning. */
+  /** True for scope generativeAi: the API returns no position, so rows and aggregates omit it. */
   position_omitted?: boolean;
 }
 
@@ -91,7 +91,8 @@ export interface AnalyticsAggregates {
   total_clicks: number;
   total_impressions: number;
   average_ctr: number;
-  average_position: number;
+  /** Absent when metadata.position_omitted (scope generativeAi). */
+  average_position?: number;
 }
 
 /**
@@ -102,7 +103,8 @@ export interface AnalyticsRow {
   clicks: number;
   impressions: number;
   ctr: number;
-  position: number;
+  /** Absent when metadata.position_omitted (scope generativeAi). */
+  position?: number;
 }
 
 /**
@@ -407,6 +409,11 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
     if (typeof data.data_through === 'string' && data.data_through) result.data_through = data.data_through;
     if (data.row_filter && typeof data.row_filter === 'object') result.row_filter = data.row_filter;
 
+    const meta = data.Metadata || data.metadata;
+    // generativeAi scope: the API returns no position, so a 0 would read as a
+    // real ranking. Leave the fields out instead.
+    const positionOmitted = Boolean(meta?.PositionOmitted || meta?.position_omitted);
+
     // Parse aggregates
     const agg = data.Aggregates || data.aggregates;
     if (agg) {
@@ -414,24 +421,26 @@ function parseJsonOutput(output: string): AnalyticsRunOutput {
         total_clicks: agg.TotalClicks || agg.total_clicks || 0,
         total_impressions: agg.TotalImpressions || agg.total_impressions || 0,
         average_ctr: agg.AverageCTR || agg.average_ctr || 0,
-        average_position: agg.AveragePosition || agg.average_position || 0,
       };
+      if (!positionOmitted) result.aggregates.average_position = agg.AveragePosition || agg.average_position || 0;
     }
 
     // Parse rows
     const rows = data.Rows || data.rows;
     if (rows && Array.isArray(rows)) {
-      result.rows = rows.map((row: Record<string, unknown>) => ({
-        keys: (row.Keys || row.keys || []) as string[],
-        clicks: (row.Clicks || row.clicks || 0) as number,
-        impressions: (row.Impressions || row.impressions || 0) as number,
-        ctr: (row.CTR || row.ctr || 0) as number,
-        position: (row.Position || row.position || 0) as number,
-      }));
+      result.rows = rows.map((row: Record<string, unknown>) => {
+        const out: AnalyticsRow = {
+          keys: (row.Keys || row.keys || []) as string[],
+          clicks: (row.Clicks || row.clicks || 0) as number,
+          impressions: (row.Impressions || row.impressions || 0) as number,
+          ctr: (row.CTR || row.ctr || 0) as number,
+        };
+        if (!positionOmitted) out.position = (row.Position || row.position || 0) as number;
+        return out;
+      });
     }
 
     // Parse metadata
-    const meta = data.Metadata || data.metadata;
     if (meta) {
       result.metadata = {
         query_date: meta.QueryDate || meta.query_date || '',

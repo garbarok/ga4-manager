@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
-	"os"
 	"strings"
 
 	"github.com/garbarok/ga4-manager/internal/config"
+	"github.com/garbarok/ga4-manager/internal/credentials"
 	"github.com/garbarok/ga4-manager/internal/ga4"
 	"github.com/garbarok/ga4-manager/internal/gsc"
 	"github.com/garbarok/ga4-manager/internal/validation"
@@ -108,22 +108,15 @@ func (pv *PreflightValidator) CheckCredentials() ValidationResult {
 		Status:      ValidationPassed,
 	}
 
-	// Check GOOGLE_APPLICATION_CREDENTIALS environment variable
-	credsPath := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
-	if credsPath == "" {
+	// GOOGLE_APPLICATION_CREDENTIALS when set, Application Default
+	// Credentials (gcloud) otherwise.
+	if _, err := credentials.Find(context.Background(), credentials.AnalyticsEditScope); err != nil {
 		result.Status = ValidationFailed
-		result.Error = fmt.Errorf("GOOGLE_APPLICATION_CREDENTIALS not set")
-		result.Details = "Set environment variable: export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json"
+		result.Error = err
+		result.Details = fmt.Sprintf("Set %s to a service account JSON file, or run: %s", credentials.EnvVar, credentials.ADCLoginCommand)
 		return result
 	}
-
-	// Check if credentials file exists
-	if _, err := os.Stat(credsPath); os.IsNotExist(err) {
-		result.Status = ValidationFailed
-		result.Error = fmt.Errorf("credentials file not found: %s", credsPath)
-		result.Details = "Verify the path points to a valid service account JSON file"
-		return result
-	}
+	credsPath := credentials.Source()
 
 	result.Details = fmt.Sprintf("Using credentials: %s", credsPath)
 	pv.logger.Debug("credentials check passed", "path", credsPath)

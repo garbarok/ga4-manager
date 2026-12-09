@@ -45,7 +45,8 @@ type Client struct {
 type ClientOption func(*Client) error
 
 // NewClient creates a new GSC client with the given options
-// Requires GOOGLE_APPLICATION_CREDENTIALS environment variable to be set
+// Authenticates with GOOGLE_APPLICATION_CREDENTIALS when set, Application
+// Default Credentials (gcloud) otherwise.
 func NewClient(opts ...ClientOption) (*Client, error) {
 	// Create context with timeout
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)

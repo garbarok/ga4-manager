@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The GSC diagnostic tools (`gsc_cannibalization`, `gsc_ctr_anomaly`, `gsc_decay`, `gsc_health`, `gsc_hreflang`, `gsc_opportunities`, `gsc_url_hygiene`) report output from the `ga4` binary that is not the expected JSON as a `CLI_FAILED` error naming the command and quoting the output, instead of an `UPSTREAM_5XX` "Unexpected end of JSON input".
 - `scripts/provision-ga4-access.ts` failed to start: `google-auth-library` is now a dev dependency.
+- `gsc_analytics_run` with `scope: generativeAi` omits `position` from rows and `average_position` from aggregates instead of reporting 0 (`metadata.position_omitted` stays).
 
 ### Removed
 

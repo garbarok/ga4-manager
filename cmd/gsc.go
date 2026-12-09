@@ -1,10 +1,10 @@
 package cmd
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/fatih/color"
+	"github.com/garbarok/ga4-manager/internal/credentials"
 	"github.com/spf13/cobra"
 )
 
@@ -22,13 +22,10 @@ Requires a verified site in Google Search Console and proper authentication.`,
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
 		// Runtime errors (API, config) print without the usage text.
 		cmd.SilenceUsage = true
-		// Check for credentials
-		if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") == "" {
-			color.Red("✗ GOOGLE_APPLICATION_CREDENTIALS environment variable not set")
-			fmt.Println("\nPlease set the path to your service account credentials:")
-			fmt.Println("  export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json")
-			fmt.Println("\nOr add it to your .env file:")
-			fmt.Println("  GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json")
+		// GOOGLE_APPLICATION_CREDENTIALS when set, gcloud Application Default
+		// Credentials otherwise.
+		if _, err := credentials.Find(cmd.Context(), credentials.WebmastersScope); err != nil {
+			color.Red("✗ %v", err)
 			os.Exit(1)
 		}
 	},

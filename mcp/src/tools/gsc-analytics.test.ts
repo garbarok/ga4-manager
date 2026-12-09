@@ -724,4 +724,31 @@ describe('generative AI scope and search type', () => {
     expect(out.metadata?.search_type).toBe('web');
     expect(out.metadata?.position_omitted).toBe(true);
   });
+
+  it('omits position from rows and aggregates for scope generativeAi', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com',
+      Rows: [{ Keys: ['https://example.com/a'], Clicks: 420, Impressions: 12500, CTR: 0.0336 }],
+      TotalRows: 1,
+      Aggregates: { TotalClicks: 420, TotalImpressions: 12500, AverageCTR: 0.0336 },
+      Metadata: { Dimensions: ['page'], Scope: 'generativeAi', PositionOmitted: true },
+    }));
+    expect(out.rows?.[0]).toEqual({ keys: ['https://example.com/a'], clicks: 420, impressions: 12500, ctr: 0.0336 });
+    expect(out.rows?.[0]).not.toHaveProperty('position');
+    expect(out.aggregates).not.toHaveProperty('average_position');
+    expect(JSON.stringify(out)).not.toMatch(/position"\s*:/);
+  });
+
+  it('keeps position for the web scope', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com',
+      Rows: [{ Keys: ['seo tools'], Clicks: 10, Impressions: 100, CTR: 0.1, Position: 4.2 }],
+      TotalRows: 1,
+      Aggregates: { TotalClicks: 10, TotalImpressions: 100, AverageCTR: 0.1, AveragePosition: 4.2 },
+      Metadata: { Dimensions: ['query'] },
+    }));
+    expect(out.rows?.[0]?.position).toBe(4.2);
+    expect(out.aggregates?.average_position).toBe(4.2);
+    expect(out.metadata?.position_omitted).toBeUndefined();
+  });
 });
