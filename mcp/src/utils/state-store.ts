@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto'
 import { ToolError, ErrorCode } from './errors.js'
 
 /**
- * Project-local JSON state for native tools (ADR-0005, extended by ADR-0006).
+ * Project-local JSON state for native tools.
  *
  * Every file carries the same envelope as the Go store in internal/gsc/state,
  * so one directory can hold both:
@@ -192,7 +192,7 @@ export function readEnvelope<T>(path: string): StateEnvelope<T> | null {
     throw new ToolError(
       ErrorCode.INVALID_INPUT,
       `State file ${path} has schema_version ${String(parsed.schema_version)}; this build reads ${STATE_SCHEMA_VERSION}.`,
-      'Upgrade ga4-manager, or delete the file and rebaseline (ADR-0005).',
+      'Upgrade ga4-manager, or delete the file and rebaseline.',
     )
   }
   return parsed

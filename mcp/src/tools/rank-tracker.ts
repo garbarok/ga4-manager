@@ -15,7 +15,7 @@ import {
 /**
  * Rank tracker (OpenSEO create_rank_tracker / add/remove/pin keywords /
  * estimate_rank_tracker_cost / run_rank_tracker / get_rank_tracker /
- * get_rank_history). Trackers and runs are local state (ADR-0006); a run
+ * get_rank_history). Trackers and runs are local state; a run
  * buys one live Google SERP per keyword from DataForSEO behind the cost gate.
  * Scheduling stays outside the tool: run `ga4m rank-tracker-run` from cron.
  */

@@ -85,7 +85,7 @@ export function native<S extends z.ZodType>(def: {
   return { kind: 'native', ...def } as NativeToolSpec
 }
 
-// Framework convention (see CONTEXT.md, docs/BACKLOG.md "Implementation notes"):
+// Framework convention:
 //   exit 0 — clean run, no findings
 //   exit 1 — command failed (API error, malformed config, etc.)
 //   exit 2 — success with findings (e.g. cannibalising queries detected)

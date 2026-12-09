@@ -9,7 +9,7 @@ import { logResearch } from './utils/project-context-store.js'
 /**
  * One tool call, the same way for every front end: the MCP server
  * (src/index.ts) and the `ga4m` command line (src/cli.ts) both call this, so a
- * tool behaves identically whichever way it is reached (ADR-0006).
+ * tool behaves identically whichever way it is reached.
  *
  * Around the tool itself it:
  *   - applies the write gate (GA4M_READ_ONLY / GA4M_ALLOW_DESTRUCTIVE);

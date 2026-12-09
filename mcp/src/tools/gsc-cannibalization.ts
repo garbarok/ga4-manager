@@ -18,7 +18,7 @@ export const gscCannibalizationInputSchema = z.object({
     .optional()
     .default(10)
     .describe(
-      'Per-page impression threshold for the cannibalisation predicate (default: 10, matching CONTEXT.md)',
+      'Per-page impression threshold for the cannibalisation predicate (default: 10)',
     ),
   days: z
     .number()
@@ -110,7 +110,7 @@ export function buildCannibalizationArgs(input: GscCannibalizationInput): string
 }
 
 // parseCannibalizationOutput parses the CLI's JSON envelope. The framework
-// convention (see docs/BACKLOG.md "Implementation notes") is that --format
+// convention is that --format
 // json writes exactly one JSON object to stdout; we parse it directly and
 // validate the required fields.
 export function parseCannibalizationOutput(stdout: string): CannibalizationOutput {

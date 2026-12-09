@@ -31,7 +31,7 @@ type CTRAnomalyResult struct {
 
 // CTRAnomaly classifies row pairs under the CTR-anomaly predicate.
 //
-// Predicate (see CONTEXT.md "SEO Diagnostics"):
+// Predicate:
 //
 //	ctr_anomaly := |position_delta| < 1.0 AND ctr_delta <= -30%
 //

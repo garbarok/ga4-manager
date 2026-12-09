@@ -19,7 +19,7 @@ import { normalizeGa4Property } from '../utils/url-normalize.js'
 // @see https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/properties.reportingDataAnnotations
 const ADMIN_ALPHA_BASE = 'https://analyticsadmin.googleapis.com/v1alpha'
 
-// Scope split per docs/adr/0004-analytics-edit-scope.md: list accepts readonly,
+// Scope split: list accepts readonly,
 // create needs edit.
 const READONLY_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly'
 const EDIT_SCOPE = 'https://www.googleapis.com/auth/analytics.edit'
@@ -160,7 +160,7 @@ function mapHttpError(status: number, body: string, forCreate: boolean): ToolErr
     return new ToolError(
       ErrorCode.AUTH_DENIED,
       `GA4 denied creating the annotation (HTTP 403): ${body}`,
-      'Creating annotations needs the analytics.edit scope on the credential (re-run gcloud auth application-default login with it; see docs/adr/0004-analytics-edit-scope.md) and an Editor or higher role on the property.',
+      'Creating annotations needs the analytics.edit scope on the credential (re-run gcloud auth application-default login with it) and an Editor or higher role on the property.',
     )
   }
   if (status === 401 || status === 403) {

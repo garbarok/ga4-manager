@@ -44,6 +44,12 @@ type Client struct {
 // ClientOption is a functional option for configuring the Client
 type ClientOption func(*Client) error
 
+// newQuotaTracker returns the URL Inspection quota tracker: 2,000 inspections
+// per property per day, warning at 75% and critical at 95%.
+func newQuotaTracker(now time.Time) *QuotaTracker {
+	return &QuotaTracker{currentDate: now, dailyLimit: 2000, warningThreshold: 1500, criticalThreshold: 1900}
+}
+
 // NewClient creates a new GSC client with the given options
 // Authenticates with GOOGLE_APPLICATION_CREDENTIALS when set, Application
 // Default Credentials (gcloud) otherwise.
@@ -61,13 +67,7 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		rateLimiter: rate.NewLimiter(rate.Limit(10.0), 20),
 		logger:      slog.Default(),
 		// Initialize quota tracker with GSC daily limits
-		quotaTracker: &QuotaTracker{
-			currentDate:       time.Now(),
-			inspectionCount:   0,
-			dailyLimit:        2000, // GSC API limit
-			warningThreshold:  1500, // 75% of daily limit
-			criticalThreshold: 1900, // 95% of daily limit
-		},
+		quotaTracker: newQuotaTracker(time.Now()),
 	}
 
 	// Apply options

@@ -38,26 +38,37 @@ func ParseConfig(data []byte) (*ProjectConfig, error) {
 	return &config, nil
 }
 
-// LoadConfigByName loads the config named name ("my-project" → my-project.yaml).
+// LoadConfigByName loads the config named name ("my-project" → my-project.yaml),
+// resolved by ResolveConfigPath.
+func LoadConfigByName(name string) (*ProjectConfig, error) {
+	path, err := ResolveConfigPath(name)
+	if err != nil {
+		return nil, err
+	}
+	return LoadConfig(path)
+}
+
+// ResolveConfigPath returns the file a config name refers to. Every --project
+// flag goes through here, so name resolution has one implementation.
 // Operator directories (OperatorConfigDirs) are searched before the example
 // templates, so a real config is never shadowed by an example of the same
 // name. The error lists every directory searched.
-func LoadConfigByName(name string) (*ProjectConfig, error) {
+func ResolveConfigPath(name string) (string, error) {
 	// A path to a YAML file works too, so callers that only take a name
 	// (ga4 link --project) can still point at any config.
 	if strings.HasSuffix(name, ".yaml") || strings.HasSuffix(name, ".yml") || strings.ContainsRune(name, filepath.Separator) {
 		if _, err := os.Stat(name); err == nil {
-			return LoadConfig(name)
+			return name, nil
 		}
 	}
 	searched := append(OperatorConfigDirs(), ExampleConfigDirs()...)
 	for _, dir := range searched {
 		path := filepath.Join(dir, name+".yaml")
 		if _, err := os.Stat(path); err == nil {
-			return LoadConfig(path)
+			return path, nil
 		}
 	}
-	return nil, fmt.Errorf("config not found: %s (searched %s; set %s or pass a config path)", name, strings.Join(searched, ", "), ConfigDirEnv)
+	return "", fmt.Errorf("config not found: %s (searched %s; set %s or pass a config path)", name, strings.Join(searched, ", "), ConfigDirEnv)
 }
 
 // ListAvailableConfigs returns the names of the configs in every searched
