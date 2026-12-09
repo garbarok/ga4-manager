@@ -2,72 +2,37 @@
 
 ## Quick Install (macOS/Linux)
 
-### macOS (Apple Silicon)
+Release archives are named `ga4-manager-<version>-<os>-<arch>.tar.gz` (`.zip` on Windows) and contain the `ga4` binary. This looks up the latest version, downloads the archive for your machine, checks it against `checksums.txt` and installs `ga4`:
+
 ```bash
-# Download
-curl -L https://github.com/garbarok/ga4-manager/releases/latest/download/ga4-darwin-arm64.tar.gz | tar xz
+V=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/garbarok/ga4-manager/releases/latest | sed 's#.*/tag/v##')
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')                      # darwin or linux
+ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')     # amd64 or arm64
+F="ga4-manager-$V-$OS-$ARCH.tar.gz"
+BASE="https://github.com/garbarok/ga4-manager/releases/download/v$V"
 
-# Install
-sudo mv ga4-darwin-arm64 /usr/local/bin/ga4
-chmod +x /usr/local/bin/ga4
+curl -fsSLO "$BASE/$F" && curl -fsSLO "$BASE/checksums.txt"
+grep "  $F\$" checksums.txt | shasum -a 256 -c -
+tar xzf "$F" ga4
+sudo mv ga4 /usr/local/bin/ga4      # or any directory on your PATH, e.g. ~/.local/bin
+rm "$F" checksums.txt
 
-# Verify
-ga4 --version
-```
-
-### macOS (Intel)
-```bash
-# Download
-curl -L https://github.com/garbarok/ga4-manager/releases/latest/download/ga4-darwin-amd64.tar.gz | tar xz
-
-# Install
-sudo mv ga4-darwin-amd64 /usr/local/bin/ga4
-chmod +x /usr/local/bin/ga4
-
-# Verify
-ga4 --version
-```
-
-### Linux (x86_64)
-```bash
-# Download
-curl -L https://github.com/garbarok/ga4-manager/releases/latest/download/ga4-linux-amd64.tar.gz | tar xz
-
-# Install
-sudo mv ga4-linux-amd64 /usr/local/bin/ga4
-chmod +x /usr/local/bin/ga4
-
-# Verify
-ga4 --version
-```
-
-### Linux (ARM64)
-```bash
-# Download
-curl -L https://github.com/garbarok/ga4-manager/releases/latest/download/ga4-linux-arm64.tar.gz | tar xz
-
-# Install
-sudo mv ga4-linux-arm64 /usr/local/bin/ga4
-chmod +x /usr/local/bin/ga4
-
-# Verify
 ga4 --version
 ```
 
 ### Windows (PowerShell)
 ```powershell
-# Download
-Invoke-WebRequest -Uri "https://github.com/garbarok/ga4-manager/releases/latest/download/ga4-windows-amd64.zip" -OutFile "ga4.zip"
-
-# Extract
-Expand-Archive -Path ga4.zip -DestinationPath .
-
-# Move to PATH (adjust path as needed)
-Move-Item ga4-windows-amd64.exe C:\Windows\System32\ga4.exe
-
-# Verify
+$V = (Invoke-RestMethod https://api.github.com/repos/garbarok/ga4-manager/releases/latest).tag_name.TrimStart('v')
+$F = "ga4-manager-$V-windows-amd64.zip"   # windows-arm64 on ARM
+Invoke-WebRequest -Uri "https://github.com/garbarok/ga4-manager/releases/download/v$V/$F" -OutFile $F
+Expand-Archive -Path $F -DestinationPath ga4
+# Move ga4\ga4.exe to a directory on your PATH, then:
 ga4 --version
 ```
+
+### Updating
+
+From 5.3.0, `ga4 update` replaces the binary with the latest release after checking it against `checksums.txt` (`ga4 update --check` only reports versions). It also prints the latest MCP server version on npm. Older binaries: run the install steps again.
 
 ---
 
@@ -78,17 +43,20 @@ ga4 --version
 Visit [https://github.com/garbarok/ga4-manager/releases](https://github.com/garbarok/ga4-manager/releases)
 
 Download the appropriate binary for your platform:
-- **macOS (Apple Silicon)**: `ga4-darwin-arm64.tar.gz`
-- **macOS (Intel)**: `ga4-darwin-amd64.tar.gz`
-- **Linux (x86_64)**: `ga4-linux-amd64.tar.gz`
-- **Linux (ARM64)**: `ga4-linux-arm64.tar.gz`
-- **Windows (x86_64)**: `ga4-windows-amd64.zip`
+- **macOS (Apple Silicon)**: `ga4-manager-<version>-darwin-arm64.tar.gz`
+- **macOS (Intel)**: `ga4-manager-<version>-darwin-amd64.tar.gz`
+- **Linux (x86_64)**: `ga4-manager-<version>-linux-amd64.tar.gz`
+- **Linux (ARM64)**: `ga4-manager-<version>-linux-arm64.tar.gz`
+- **Windows (x86_64)**: `ga4-manager-<version>-windows-amd64.zip`
+- **Windows (ARM64)**: `ga4-manager-<version>-windows-arm64.zip`
+
+Each archive contains the `ga4` binary (`ga4.exe` on Windows). Check it against `checksums.txt` from the same release.
 
 ### 2. Extract the Archive
 
 **macOS/Linux**:
 ```bash
-tar -xzf ga4-*.tar.gz
+tar -xzf ga4-manager-*.tar.gz ga4
 ```
 
 **Windows**:
@@ -98,12 +66,12 @@ Right-click the ZIP file and select "Extract All"
 
 **macOS/Linux**:
 ```bash
-sudo mv ga4-* /usr/local/bin/ga4
+sudo mv ga4 /usr/local/bin/ga4
 chmod +x /usr/local/bin/ga4
 ```
 
 **Windows**:
-Move `ga4-windows-amd64.exe` to a directory in your PATH (e.g., `C:\Windows\System32\ga4.exe`)
+Move `ga4.exe` to a directory in your PATH
 
 ### 4. Verify Installation
 
@@ -339,7 +307,7 @@ ga4m --version
 
 ### The `ga4` CLI binary
 
-The MCP server calls the `ga4` binary for GA4 admin tools and most `gsc_*` diagnostics. Update it the way you installed it: re-download from Releases (see [Quick Install](#quick-install-macoslinux)), or rebuild from source:
+The MCP server calls the `ga4` binary for GA4 admin tools and most `gsc_*` diagnostics. From 5.3.0, run `ga4 update`. Older release binaries: re-download them (see [Quick Install](#quick-install-macoslinux)). Builds from source:
 
 ```bash
 git pull && make build

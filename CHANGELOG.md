@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `ga4 update`: replaces the binary with the latest GitHub release (or `--version X.Y.Z`) after checking it against `checksums.txt`. `--check` only reports versions. It also prints the latest `ga4-manager-mcp` version on npm and how each MCP install picks it up. Development builds need `--force`.
 - `ga4 gsc analytics run --scope generativeAi`: clicks, impressions and CTR from AI Overviews, AI Mode and Discover generative AI only (Search Console API, December 2026). Data from 2026-05-18; no position and no `query` dimension. `--type` picks the search type (`web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal`); `generativeAi` takes `web`, `webMultimodal` or `discover`. The Go SDK lacks the `scope` field, so these queries are sent as raw JSON with the same ADC credentials.
 - Platform properties (`sc-creator-profile:…`, YouTube, Instagram, TikTok or X profiles) are accepted as `search_console.site_url` and marked in `ga4 gsc whoami` (`platform` in JSON).
 - **OpenSEO parity in the MCP server and the new `ga4m` CLI.** Covers the site crawl audit with Lighthouse, Search Console × GA4 page opportunities, change impact, GA4 organic reports, project context, rank and AI-visibility tracking, the keyword workspace, SERP competitors, saved reports, the lookup cache, the cost gate and workflow prompts. See `mcp/CHANGELOG.md` and ADR-0006.
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Go 1.27.4 (was 1.25.8) and updated modules: google.golang.org/api v0.317.0, golang.org/x/net v0.64.0, golang.org/x/text v0.45.0, charmbracelet bubbles v1.0.1 / bubbletea v1.3.11 / huh v1.0.1 / lipgloss v1.1.1, golang.org/x/vuln v1.10.0, testify v1.12.1 and their dependencies. `make lint` uses golangci-lint v2.15.0, built with the `go.mod` toolchain.
 
 ### Fixed
+- INSTALL.md download links pointed to `releases/latest/download/ga4-<os>-<arch>.tar.gz`, which does not exist (HTTP 404). Archives are `ga4-manager-<version>-<os>-<arch>.tar.gz` and contain `ga4`; the quick install now resolves the latest version and verifies the checksum.
 - Configs found by name outside the repo's working directory: `GA4M_CONFIG_DIR`, `./configs`, `configs/` next to the `ga4` binary, then `~/.config/ga4-manager/configs`. Operator configs are searched before examples, and the error lists every directory searched. Name lookups also accept a path to a YAML file.
 - API errors print without the cobra usage block; typos in flags still show usage.
 

@@ -46,7 +46,7 @@ Configure your projects using YAML config files.`,
 // shell completion must stay silent: their output is read by people and tools.
 func needsCredentials(cmd *cobra.Command) bool {
 	switch cmd.Name() {
-	case "help", "completion", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd:
+	case "help", "completion", "update", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd:
 		return false
 	}
 	return true
