@@ -54,7 +54,11 @@ describe('probe H2', () => {
     expect(Number(b.limit)).toBe(50)
   })
   it('R4 custom inputs', async () => {
-    await dispatchTool('ga4_realtime', { property_id: '123456789', metrics: 'activeUsers', dimensions: 'unifiedScreenName', limit: 5 }, exec, {})
+    // The issue does not fix the input type: accept comma-separated strings or arrays.
+    const r = await dispatchTool('ga4_realtime', { property_id: '123456789', metrics: 'activeUsers', dimensions: 'unifiedScreenName', limit: 5 }, exec, {})
+    if (code(r.output) === 'INVALID_INPUT') {
+      await dispatchTool('ga4_realtime', { property_id: '123456789', metrics: ['activeUsers'], dimensions: ['unifiedScreenName'], limit: 5 }, exec, {})
+    }
     const b = realtime()[0].body
     expect(names(b.metrics)).toEqual(['activeUsers'])
     expect(names(b.dimensions)).toEqual(['unifiedScreenName'])
