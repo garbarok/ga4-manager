@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -57,15 +58,15 @@ export function buildUrlHygieneArgs(input: GscUrlHygieneInput): string[] {
 }
 
 export function parseUrlHygieneOutput(stdout: string): UrlHygieneOutput {
-  const parsed = JSON.parse(stdout) as Partial<UrlHygieneOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_url_hygiene') as Partial<UrlHygieneOutput>
   if (parsed.command !== 'gsc_url_hygiene') {
-    throw new Error(`Unexpected command in CLI output: ${String(parsed.command)} (want gsc_url_hygiene)`)
+    throw cliOutputError('gsc_url_hygiene', `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_url_hygiene)`)
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_url_hygiene', 'CLI output missing site or generated_at')
   }
   if (!Array.isArray(parsed.results) || typeof parsed.quota_used !== 'number') {
-    throw new Error('CLI output missing results or quota_used')
+    throw cliOutputError('gsc_url_hygiene', 'CLI output missing results or quota_used')
   }
   return parsed as UrlHygieneOutput
 }

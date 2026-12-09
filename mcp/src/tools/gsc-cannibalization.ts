@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -113,17 +114,17 @@ export function buildCannibalizationArgs(input: GscCannibalizationInput): string
 // json writes exactly one JSON object to stdout; we parse it directly and
 // validate the required fields.
 export function parseCannibalizationOutput(stdout: string): CannibalizationOutput {
-  const parsed = JSON.parse(stdout) as Partial<CannibalizationOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_cannibalization') as Partial<CannibalizationOutput>
   if (parsed.command !== 'gsc_cannibalization') {
-    throw new Error(
+    throw cliOutputError('gsc_cannibalization',
       `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_cannibalization)`,
     )
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_cannibalization', 'CLI output missing site or generated_at')
   }
   if (!Array.isArray(parsed.results) || typeof parsed.quota_used !== 'number') {
-    throw new Error('CLI output missing results or quota_used')
+    throw cliOutputError('gsc_cannibalization', 'CLI output missing results or quota_used')
   }
   return parsed as CannibalizationOutput
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { cli } from '../tool-spec.js'
+import { cliOutputError, parseCliJSON } from '../utils/cli-json.js'
 
 // ============================================================================
 // Input Schema
@@ -90,19 +91,19 @@ export function buildHreflangArgs(input: GscHreflangInput): string[] {
 }
 
 export function parseHreflangOutput(stdout: string): HreflangOutput {
-  const parsed = JSON.parse(stdout) as Partial<HreflangOutput>
+  const parsed = parseCliJSON(stdout, 'gsc_hreflang') as Partial<HreflangOutput>
   if (parsed.command !== 'gsc_hreflang') {
-    throw new Error(`Unexpected command in CLI output: ${String(parsed.command)} (want gsc_hreflang)`)
+    throw cliOutputError('gsc_hreflang', `Unexpected command in CLI output: ${String(parsed.command)} (want gsc_hreflang)`)
   }
   if (typeof parsed.site !== 'string' || typeof parsed.generated_at !== 'string') {
-    throw new Error('CLI output missing site or generated_at')
+    throw cliOutputError('gsc_hreflang', 'CLI output missing site or generated_at')
   }
   if (
     !Array.isArray(parsed.results) ||
     typeof parsed.quota_used !== 'number' ||
     typeof parsed.pages_fetched !== 'number'
   ) {
-    throw new Error('CLI output missing results, pages_fetched or quota_used')
+    throw cliOutputError('gsc_hreflang', 'CLI output missing results, pages_fetched or quota_used')
   }
   return parsed as HreflangOutput
 }
