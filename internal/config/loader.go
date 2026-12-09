@@ -181,6 +181,11 @@ func validateSearchConsoleConfig(sc *SearchConsoleConfig) error {
 		if domain == "" {
 			return fmt.Errorf("domain property must include domain after 'sc-domain:': %s", sc.SiteURL)
 		}
+	} else if strings.HasPrefix(sc.SiteURL, "sc-creator-profile:") {
+		// Platform property (YouTube, Instagram, TikTok or X profile).
+		if strings.TrimPrefix(sc.SiteURL, "sc-creator-profile:") == "" {
+			return fmt.Errorf("platform property must include a profile after 'sc-creator-profile:': %s", sc.SiteURL)
+		}
 	} else {
 		// URL prefix property must end with /
 		if !strings.HasSuffix(sc.SiteURL, "/") {

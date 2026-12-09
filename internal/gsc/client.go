@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"sync"
 	"time"
@@ -34,6 +35,10 @@ type Client struct {
 	cancel       context.CancelFunc
 	timeout      time.Duration
 	quotaTracker *QuotaTracker
+	// httpClient and basePath serve requests the SDK cannot express (the
+	// Search Analytics `scope` field). Created lazily; tests inject both.
+	httpClient *http.Client
+	basePath   string
 }
 
 // ClientOption is a functional option for configuring the Client

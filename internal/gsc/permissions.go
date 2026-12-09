@@ -19,6 +19,9 @@ type SitePermission struct {
 	SiteURL         string `json:"site_url"`
 	PermissionLevel string `json:"permission_level"`
 	CanWrite        bool   `json:"can_write"`
+	// Platform is true for platform properties (YouTube, Instagram, TikTok or
+	// X profiles, sc-creator-profile:). They are read-only through the API.
+	Platform bool `json:"platform,omitempty"`
 }
 
 // CanWritePermission reports whether a GSC permission level allows write
@@ -41,6 +44,7 @@ func (c *Client) GetSitePermission(siteURL string) (*SitePermission, error) {
 		SiteURL:         site.SiteUrl,
 		PermissionLevel: site.PermissionLevel,
 		CanWrite:        CanWritePermission(site.PermissionLevel),
+		Platform:        IsPlatformProperty(site.SiteUrl),
 	}, nil
 }
 
@@ -60,6 +64,7 @@ func (c *Client) ListSitePermissions() ([]SitePermission, error) {
 			SiteURL:         s.SiteUrl,
 			PermissionLevel: s.PermissionLevel,
 			CanWrite:        CanWritePermission(s.PermissionLevel),
+			Platform:        IsPlatformProperty(s.SiteUrl),
 		})
 	}
 	return perms, nil

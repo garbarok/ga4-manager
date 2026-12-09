@@ -681,3 +681,37 @@ describe('position and impression filters', () => {
     expect(out).toMatchObject({ data_through: '2026-01-09', row_filter: { rows_considered: 10, rows_kept: 1 } })
   })
 })
+
+describe('generative AI scope and search type', () => {
+  it('passes scope and search_type to the CLI', () => {
+    const input = gscAnalyticsRunInputSchema.parse({
+      site: 'sc-creator-profile:tiktok.com/user/xyz',
+      dimensions: 'page',
+      scope: 'generativeAi',
+      search_type: 'discover',
+    });
+    const args = buildAnalyticsRunArgs(input);
+    expect(args).toEqual(expect.arrayContaining(['--scope', 'generativeAi', '--type', 'discover']));
+  });
+
+  it('rejects position filters with scope generativeAi', () => {
+    const result = gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'generativeAi', min_position: 4 });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects unknown scope', () => {
+    expect(gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'ai' }).success).toBe(false);
+  });
+
+  it('surfaces scope metadata from CLI JSON', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com',
+      Rows: [{ Keys: ['https://example.com/a'], Clicks: 420, Impressions: 12500, CTR: 0.0336, Position: 0 }],
+      TotalRows: 1,
+      Metadata: { Dimensions: ['page'], Scope: 'generativeAi', SearchType: 'web', PositionOmitted: true },
+    }));
+    expect(out.metadata?.scope).toBe('generativeAi');
+    expect(out.metadata?.search_type).toBe('web');
+    expect(out.metadata?.position_omitted).toBe(true);
+  });
+});

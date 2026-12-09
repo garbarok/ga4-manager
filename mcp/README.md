@@ -1323,7 +1323,7 @@ The thresholds are returned with every result.
 
 ### data_through and position filters
 
-Every Search Console performance tool returns `data_through`: the last date Search Console has final data for. `gsc_analytics_run` accepts `min_position`, `max_position` and `min_impressions`. These are applied over the fetched top rows (GSC cannot filter by position), and `row_filter` reports rows considered vs kept.
+Every Search Console performance tool returns `data_through`: the last date Search Console has final data for. `gsc_analytics_run` accepts `min_position`, `max_position` and `min_impressions`. These are applied over the fetched top rows (GSC cannot filter by position), and `row_filter` reports rows considered vs kept. `scope: "generativeAi"` restricts the report to AI Overviews, AI Mode and Discover generative AI (data from 2026-05-18, no position, no `query` dimension; `search_type` `web`, `webMultimodal` or `discover`). Platform properties (`sc-creator-profile:tiktok.com/user/xyz`) work as `site`.
 
 ### GA4 organic reports
 

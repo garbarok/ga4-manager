@@ -28,6 +28,8 @@ var (
 	gscAnalyticsMinPos     float64
 	gscAnalyticsMaxPos     float64
 	gscAnalyticsMinImpr    int64
+	gscAnalyticsType       string
+	gscAnalyticsScope      string
 )
 
 var gscAnalyticsCmd = &cobra.Command{
@@ -75,6 +77,12 @@ Examples:
   # Export as JSON for automation
   ga4 gsc analytics run --config configs/mysite.yaml --format json
 
+  # Generative AI performance (AI Overviews, AI Mode, Discover generative AI)
+  ga4 gsc analytics run --site sc-domain:example.com --scope generativeAi --dimensions page
+
+  # Platform property (YouTube, Instagram, TikTok or X profile verified in Search Console)
+  ga4 gsc analytics run --site sc-creator-profile:tiktok.com/user/xyz --dimensions date
+
   # Dry-run to preview query
   ga4 gsc analytics run --config configs/mysite.yaml --dry-run
 
@@ -84,7 +92,13 @@ Valid Dimensions (max 3):
   - country: Country codes (e.g., usa, gbr, fra)
   - device: Device types (desktop, mobile, tablet)
   - searchAppearance: How the result appeared (e.g., organic, news)
-  - date: Date for trend analysis`,
+  - date: Date for trend analysis
+
+Scope (--scope):
+  - overall (default): all search results
+  - generativeAi: clicks, impressions and CTR from generative AI features only.
+    Data starts 2026-05-18. No position and no 'query' dimension. Search types:
+    web, webMultimodal, discover.`,
 }
 
 var gscAnalyticsRunCmd = &cobra.Command{
@@ -122,6 +136,8 @@ func init() {
 	gscAnalyticsRunCmd.Flags().Float64Var(&gscAnalyticsMinPos, "min-position", 0, "Keep rows with average position >= this (applied over the fetched top rows)")
 	gscAnalyticsRunCmd.Flags().Float64Var(&gscAnalyticsMaxPos, "max-position", 0, "Keep rows with average position <= this (applied over the fetched top rows)")
 	gscAnalyticsRunCmd.Flags().Int64Var(&gscAnalyticsMinImpr, "min-impressions", 0, "Keep rows with at least this many impressions")
+	gscAnalyticsRunCmd.Flags().StringVar(&gscAnalyticsType, "type", "", "Search type: web (default), image, video, news, discover, googleNews, webMultimodal")
+	gscAnalyticsRunCmd.Flags().StringVar(&gscAnalyticsScope, "scope", "", "Scope: overall (default) or generativeAi (AI Overviews, AI Mode, Discover generative AI)")
 }
 
 // analyticsRowFilter builds the row filter from the flags that were set.
@@ -198,6 +214,16 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 		color.Red("✗ Validation failed: %v", err)
 		return err
 	}
+	if err := gsc.ValidateScope(gscAnalyticsScope, gscAnalyticsType, dimensions); err != nil {
+		color.Red("✗ Validation failed: %v", err)
+		return err
+	}
+	generativeAI := gscAnalyticsScope == gsc.ScopeGenerativeAI
+	if generativeAI && (cmd.Flags().Changed("min-position") || cmd.Flags().Changed("max-position")) {
+		err := fmt.Errorf("--min-position/--max-position need position data, which scope %s does not return", gsc.ScopeGenerativeAI)
+		color.Red("✗ Validation failed: %v", err)
+		return err
+	}
 
 	// Build date range
 	rowFilter, err := analyticsRowFilter(cmd)
@@ -216,6 +242,11 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 		Dimensions: dimensions,
 		RowLimit:   rowLimit,
 		DataState:  "final",
+		Type:       gscAnalyticsType,
+		Scope:      gscAnalyticsScope,
+	}
+	if generativeAI && startDate < gsc.GenerativeAIDataStart {
+		color.Yellow("⚠ Generative AI data starts %s; earlier days return no rows", gsc.GenerativeAIDataStart)
 	}
 
 	// Dry-run mode
@@ -284,6 +315,12 @@ func displayAnalyticsDryRun(query *gsc.SearchAnalyticsQuery) {
 	color.White("Dimensions:   %s", strings.Join(query.Dimensions, ", "))
 	color.White("Row Limit:    %d", query.RowLimit)
 	color.White("Data State:   %s", query.DataState)
+	if query.Type != "" {
+		color.White("Search Type:  %s", query.Type)
+	}
+	if query.Scope != "" {
+		color.White("Scope:        %s", query.Scope)
+	}
 
 	if len(query.Filters) > 0 {
 		fmt.Println()
@@ -323,8 +360,17 @@ func analyticsTableRow(row gsc.SearchAnalyticsRow) []string {
 		fmt.Sprintf("%d", row.Clicks),
 		fmt.Sprintf("%d", row.Impressions),
 		fmt.Sprintf("%.1f%%", row.CTR*100),
-		fmt.Sprintf("%.1f", row.Position),
+		positionCell(row.Position, "%.1f"),
 	)
+}
+
+// positionCell formats a position; 0 means the API returned none
+// (generativeAi scope) and renders as "—".
+func positionCell(pos float64, format string) string {
+	if pos == 0 {
+		return "—"
+	}
+	return fmt.Sprintf(format, pos)
 }
 
 // analyticsCSVRow keeps dimension values verbatim and emits CTR / position at
@@ -336,8 +382,16 @@ func analyticsCSVRow(row gsc.SearchAnalyticsRow) []string {
 		fmt.Sprintf("%d", row.Clicks),
 		fmt.Sprintf("%d", row.Impressions),
 		fmt.Sprintf("%.6f", row.CTR),
-		fmt.Sprintf("%.2f", row.Position),
+		csvPosition(row.Position),
 	)
+}
+
+// csvPosition leaves the cell empty when the API returned no position.
+func csvPosition(pos float64) string {
+	if pos == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%.2f", pos)
 }
 
 // analyticsMarkdownRow matches the table-mode precision; pipe escaping is
@@ -349,7 +403,7 @@ func analyticsMarkdownRow(row gsc.SearchAnalyticsRow) []string {
 		fmt.Sprintf("%d", row.Clicks),
 		fmt.Sprintf("%d", row.Impressions),
 		fmt.Sprintf("%.1f%%", row.CTR*100),
-		fmt.Sprintf("%.1f", row.Position),
+		positionCell(row.Position, "%.1f"),
 	)
 }
 
@@ -377,6 +431,9 @@ func displayAnalyticsMarkdown(report *gsc.SearchAnalyticsReport) {
 	fmt.Printf("**Site:** %s  \n", report.SiteURL)
 	fmt.Printf("**Period:** %s  \n", report.Period)
 	fmt.Printf("**Dimensions:** %s  \n", strings.Join(report.Metadata.Dimensions, ", "))
+	if report.Metadata.Scope != "" {
+		fmt.Printf("**Scope:** %s  \n", report.Metadata.Scope)
+	}
 	fmt.Printf("**Generated:** %s  \n", report.Metadata.QueryDate.Format("2006-01-02 15:04:05"))
 	fmt.Println()
 
@@ -391,7 +448,9 @@ func displayAnalyticsMarkdown(report *gsc.SearchAnalyticsReport) {
 	fmt.Printf("- **Total Clicks:** %d\n", report.Aggregates.TotalClicks)
 	fmt.Printf("- **Total Impressions:** %d\n", report.Aggregates.TotalImpressions)
 	fmt.Printf("- **Average CTR:** %.2f%%\n", report.Aggregates.AverageCTR*100)
-	fmt.Printf("- **Average Position:** %.1f\n", report.Aggregates.AveragePosition)
+	if !report.Metadata.PositionOmitted {
+		fmt.Printf("- **Average Position:** %.1f\n", report.Aggregates.AveragePosition)
+	}
 	fmt.Println()
 
 	fmt.Println("## Results")
@@ -418,7 +477,9 @@ func displayAnalyticsSummary(report *gsc.SearchAnalyticsReport) {
 	fmt.Printf("Total Clicks:   %s\n", color.GreenString("%d", report.Aggregates.TotalClicks))
 	fmt.Printf("Total Impressions: %s\n", color.BlueString("%d", report.Aggregates.TotalImpressions))
 	fmt.Printf("Average CTR:    %s\n", color.YellowString("%.2f%%", report.Aggregates.AverageCTR*100))
-	fmt.Printf("Avg Position:   %s\n", formatPosition(report.Aggregates.AveragePosition))
+	if !report.Metadata.PositionOmitted {
+		fmt.Printf("Avg Position:   %s\n", formatPosition(report.Aggregates.AveragePosition))
+	}
 	fmt.Println()
 }
 
