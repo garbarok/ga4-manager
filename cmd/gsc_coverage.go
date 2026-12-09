@@ -161,12 +161,12 @@ func runGSCCoverage(cmd *cobra.Command, args []string) error {
 	defer func() { _ = client.Close() }()
 
 	// Execute coverage report
-	color.Cyan("📊 Generating index coverage report for %s...", siteURL)
-	color.Cyan("📅 Analyzing last %d days (%s to %s)", days, startDate, endDate)
+	statusf(gscCoverageFormat, "📊 Generating index coverage report for %s...", siteURL)
+	statusf(gscCoverageFormat, "📅 Analyzing last %d days (%s to %s)", days, startDate, endDate)
 	if gscCoverageState != "all" {
-		color.Cyan("🔍 Filtering by state: %s", gscCoverageState)
+		statusf(gscCoverageFormat, "🔍 Filtering by state: %s", gscCoverageState)
 	}
-	fmt.Println()
+	_, _ = fmt.Fprintln(statusOut(gscCoverageFormat))
 
 	report, err := client.GetIndexCoverageReportFiltered(siteURL, days, gscCoverageState, gscCoverageTopIssues)
 	if err != nil {

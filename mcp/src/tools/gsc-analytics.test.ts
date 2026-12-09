@@ -770,6 +770,34 @@ describe('generative AI scope and search type', () => {
   });
 });
 
+describe('snake_case CLI JSON (CLI 5.2.4+)', () => {
+  it('parses every field from snake_case keys', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      period: '2026-11-01 to 2026-11-30',
+      site_url: 'sc-domain:example.com',
+      rows: [{ keys: ['/a'], clicks: 6, impressions: 100, ctr: 0.06 }],
+      total_rows: 1,
+      aggregates: { total_clicks: 6, total_impressions: 100, average_ctr: 0.06 },
+      metadata: {
+        query_date: '2026-12-01T00:00:00Z', start_date: '2026-11-01', end_date: '2026-11-30',
+        dimensions: ['page'], row_limit: 1, filter_count: 0,
+        search_type: 'discover', scope: 'generativeAi', position_omitted: true, truncated: true,
+      },
+      quota_used: 2,
+    }));
+    expect(out.site).toBe('sc-domain:example.com');
+    expect(out.period).toBe('2026-11-01 to 2026-11-30');
+    expect(out.total_rows).toBe(1);
+    expect(out.rows).toEqual([{ keys: ['/a'], clicks: 6, impressions: 100, ctr: 0.06 }]);
+    expect(out.aggregates).toEqual({ total_clicks: 6, total_impressions: 100, average_ctr: 0.06 });
+    expect(out.metadata).toEqual({
+      query_date: '2026-12-01T00:00:00Z', start_date: '2026-11-01', end_date: '2026-11-30',
+      dimensions: ['page'], row_limit: 1, filter_count: 0,
+      search_type: 'discover', scope: 'generativeAi', position_omitted: true, truncated: true,
+    });
+  });
+});
+
 describe('truncation and site totals', () => {
   const rows = [
     { Keys: ['/a'], Clicks: 6, Impressions: 100, CTR: 0.06, Position: 2 },

@@ -24,13 +24,13 @@ type SearchAnalyticsQuery struct {
 
 // SearchAnalyticsReport represents the result of a search analytics query
 type SearchAnalyticsReport struct {
-	Period     string                   // Date range description (e.g., "2024-11-01 to 2024-11-30")
-	SiteURL    string                   // Site URL that was queried
-	Rows       []SearchAnalyticsRow     // Individual result rows
-	TotalRows  int                      // Total number of rows returned
-	Aggregates SearchAnalyticsAggregate // Aggregated totals
-	Metadata   ReportMetadata           // Query metadata
-	QuotaUsed  int                      // GSC API quota used by the client after this call
+	Period     string                   `json:"period"`     // Date range description (e.g., "2024-11-01 to 2024-11-30")
+	SiteURL    string                   `json:"site_url"`   // Site URL that was queried
+	Rows       []SearchAnalyticsRow     `json:"rows"`       // Individual result rows
+	TotalRows  int                      `json:"total_rows"` // Total number of rows returned
+	Aggregates SearchAnalyticsAggregate `json:"aggregates"` // Aggregated totals
+	Metadata   ReportMetadata           `json:"metadata"`   // Query metadata
+	QuotaUsed  int                      `json:"quota_used"` // GSC API quota used by the client after this call
 	// DataThrough is the last date with final data (YYYY-MM-DD); empty when unknown.
 	DataThrough string `json:"data_through,omitempty"`
 	// RowFilter is set when position/impression filters were applied.
@@ -57,19 +57,19 @@ type SiteTotals struct {
 
 // SearchAnalyticsRow represents a single row in the search analytics results
 type SearchAnalyticsRow struct {
-	Keys        []string // Values for each dimension (e.g., query text, page URL, country code)
-	Clicks      int64    // Number of clicks
-	Impressions int64    // Number of impressions
-	CTR         float64  // Click-through rate (clicks/impressions)
-	Position    float64  // Average position in search results
+	Keys        []string `json:"keys"`        // Values for each dimension (e.g., query text, page URL, country code)
+	Clicks      int64    `json:"clicks"`      // Number of clicks
+	Impressions int64    `json:"impressions"` // Number of impressions
+	CTR         float64  `json:"ctr"`         // Click-through rate (clicks/impressions)
+	Position    float64  `json:"position"`    // Average position in search results
 }
 
 // SearchAnalyticsAggregate contains aggregated metrics across all rows
 type SearchAnalyticsAggregate struct {
-	TotalClicks      int64   // Total clicks across all rows
-	TotalImpressions int64   // Total impressions across all rows
-	AverageCTR       float64 // Average CTR across all rows
-	AveragePosition  float64 // Average position across all rows
+	TotalClicks      int64   `json:"total_clicks"`      // Total clicks across all rows
+	TotalImpressions int64   `json:"total_impressions"` // Total impressions across all rows
+	AverageCTR       float64 `json:"average_ctr"`       // Average CTR across all rows
+	AveragePosition  float64 `json:"average_position"`  // Average position across all rows
 }
 
 // MarshalJSON drops Position from rows and AveragePosition from aggregates
@@ -81,15 +81,15 @@ func (r SearchAnalyticsReport) MarshalJSON() ([]byte, error) {
 		return json.Marshal(plain(r))
 	}
 	type row struct {
-		Keys        []string
-		Clicks      int64
-		Impressions int64
-		CTR         float64
+		Keys        []string `json:"keys"`
+		Clicks      int64    `json:"clicks"`
+		Impressions int64    `json:"impressions"`
+		CTR         float64  `json:"ctr"`
 	}
 	type aggregate struct {
-		TotalClicks      int64
-		TotalImpressions int64
-		AverageCTR       float64
+		TotalClicks      int64   `json:"total_clicks"`
+		TotalImpressions int64   `json:"total_impressions"`
+		AverageCTR       float64 `json:"average_ctr"`
 	}
 	var rows []row
 	if r.Rows != nil {
@@ -100,8 +100,8 @@ func (r SearchAnalyticsReport) MarshalJSON() ([]byte, error) {
 	}
 	return json.Marshal(struct {
 		plain
-		Rows       []row
-		Aggregates aggregate
+		Rows       []row     `json:"rows"`
+		Aggregates aggregate `json:"aggregates"`
 	}{
 		plain: plain(r),
 		Rows:  rows,
@@ -115,20 +115,20 @@ func (r SearchAnalyticsReport) MarshalJSON() ([]byte, error) {
 
 // ReportMetadata contains metadata about the query execution
 type ReportMetadata struct {
-	QueryDate   time.Time // When the query was executed
-	StartDate   string    // Query start date
-	EndDate     string    // Query end date
-	Dimensions  []string  // Dimensions requested
-	RowLimit    int       // Row limit applied
-	FilterCount int       // Number of filters applied
-	SearchType  string    `json:",omitempty"` // Search type queried (empty = web)
-	Scope       string    `json:",omitempty"` // Scope queried (empty = overall)
+	QueryDate   time.Time `json:"query_date"`            // When the query was executed
+	StartDate   string    `json:"start_date"`            // Query start date
+	EndDate     string    `json:"end_date"`              // Query end date
+	Dimensions  []string  `json:"dimensions"`            // Dimensions requested
+	RowLimit    int       `json:"row_limit"`             // Row limit applied
+	FilterCount int       `json:"filter_count"`          // Number of filters applied
+	SearchType  string    `json:"search_type,omitempty"` // Search type queried (empty = web)
+	Scope       string    `json:"scope,omitempty"`       // Scope queried (empty = overall)
 	// PositionOmitted is true when the API returns no position (generativeAi
 	// scope): Position and AveragePosition are then 0 and carry no meaning.
-	PositionOmitted bool `json:",omitempty"`
+	PositionOmitted bool `json:"position_omitted,omitempty"`
 	// Truncated is true when the API returned RowLimit rows (before any row
 	// filter), so more rows may exist and Aggregates undercount the query.
-	Truncated bool `json:",omitempty"`
+	Truncated bool `json:"truncated,omitempty"`
 }
 
 // maxRowsPerPage is the maximum number of rows the GSC Search Analytics API
