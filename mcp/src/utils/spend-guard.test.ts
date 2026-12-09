@@ -20,7 +20,24 @@ describe('readSpendLimits', () => {
   })
 })
 
+describe('limit parsing edge cases', () => {
+  it('accepts a zero limit and a padded "off"', () => {
+    expect(readSpendLimits({ GA4M_MAX_SPEND_USD: '0', GA4M_MAX_PAID_CALLS: '  off  ' })).toEqual({ max_spend_usd: 0, max_paid_calls: null })
+  })
+})
+
 describe('beforePaidCall', () => {
+  it('refuses when billed dollars equal the cap exactly', () => {
+    const env = { GA4M_MAX_SPEND_USD: '0.5' }
+    recordSpend(0.5)
+    expect(() => beforePaidCall('dataforseo', env)).toThrow(/spending cap of \$0.5 reached/)
+  })
+
+  it('ignores an infinite cost', () => {
+    recordSpend(Number.POSITIVE_INFINITY)
+    expect(spendSummary({}).spent_usd).toBe(0)
+  })
+
   it('refuses once the call cap is reached and counts per provider', () => {
     const env = { GA4M_MAX_PAID_CALLS: '2' }
     beforePaidCall('valueserp', env)

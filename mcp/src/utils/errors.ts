@@ -108,9 +108,9 @@ export function stderrMessage(stderr: string): string {
   const api = lines.map((l) => l.match(/googleapi: Error \d{3}: [^"]+/)?.[0]).find(Boolean)
   if (api) return api.replace(/,\s*\w+$/, '').trimEnd()
   const errorLine = lines.find((l) => /^(?:Error\b|✗)/.test(l))
-  if (errorLine) return errorLine.replace(/^(?:✗\s*)?(?:Error:\s*)?/, '')
+  if (errorLine) return errorLine.replace(/(?:✗\s*)?(?:Error:\s*)?/, '')
   const structured = lines.find((l) => /\bERROR\b/.test(l))
-  if (structured) return structured.replace(/^.*?\bERROR\b\s*/, '')
+  if (structured) return structured.replace(/.*?\bERROR\b\s*/, '')
   const rest = lines.filter((l) => !LOG_LINE.test(l))
   return rest[rest.length - 1] ?? 'no error output'
 }

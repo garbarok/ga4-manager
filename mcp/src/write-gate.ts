@@ -40,7 +40,7 @@ export function checkWriteGate(
   }
   // A dry run previews and changes nothing, so the destructive opt-in is not
   // needed for it (read-only mode above still applies).
-  const dryRun = Boolean(input && typeof input === 'object' && (input as { dry_run?: unknown }).dry_run === true)
+  const dryRun = (input as { dry_run?: unknown } | null | undefined)?.dry_run === true
   if (annotations?.destructiveHint === true && !dryRun && !isOn(env.GA4M_ALLOW_DESTRUCTIVE)) {
     return refuse(
       'This tool is destructive and is disabled by default.',
