@@ -9,14 +9,16 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 RUNS = Path.home() / ".cache/ga4-ablation/runs"
-TEXT_COMMIT = "1c4f238"
-BASE = {"T1": "d71cea8", "T2": "1c4f238"}
+# Agent-facing text is taken from the task's own base commit (what existed when the task was real),
+# except T1/T2, which used the text at 1c4f238.
+BASE = {"T1": "d71cea8", "T2": "1c4f238", "H1": "ec9625a", "H2": "1c4f238", "H3": "1c4f238"}
+TEXT = {"T1": "1c4f238", "T2": "1c4f238", "H1": "ec9625a", "H2": "1c4f238", "H3": "1c4f238"}
 
 ROOT = ["AGENTS.md", "CLAUDE.md"]
 DOMAIN = ["CONTEXT.md", "docs/adr", "docs/agents/ga4-constraints.md"]
 SKILLS_PROCESS = [".agents", "openspec", "docs/agents/issue-tracker.md", "docs/agents/triage-labels.md",
                   "docs/agents/domain.md", "CONTRIBUTING.md", ".github/CONTRIBUTING.md", "docs/development", "docs/BACKLOG.md"]
-TEXT = {"A": DOMAIN + SKILLS_PROCESS, "B": DOMAIN, "C": []}
+SETS = {"A": DOMAIN + SKILLS_PROCESS, "B": DOMAIN, "C": []}
 
 
 def run(cmd, cwd, **kw):
@@ -35,8 +37,8 @@ def main():
     for p in ROOT + DOMAIN + SKILLS_PROCESS:
         t = repo / p
         shutil.rmtree(t, ignore_errors=True) if t.is_dir() else t.unlink(missing_ok=True)
-    paths = " ".join(TEXT[cond] + ["AGENTS.md", "CLAUDE.md"])
-    run(f"git -C {REPO} archive {TEXT_COMMIT} {paths} | tar -x -C {repo}", REPO)
+    paths = " ".join(SETS[cond] + ["AGENTS.md", "CLAUDE.md"])
+    run(f"git -C {REPO} archive {TEXT[task]} {paths} | tar -x -C {repo}", REPO)
     if cond in ("B", "C"):
         (repo / "CLAUDE.md").write_text("@AGENTS.md\n")
     if cond == "C":
