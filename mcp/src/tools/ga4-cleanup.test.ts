@@ -156,7 +156,7 @@ Dry-run complete! No changes were applied.
       expect(result.project?.name).toBe('MyWebsite');
       expect(result.project?.property_id).toBe('123456789');
       expect(result.conversions?.items.length).toBe(2);
-      expect(result.conversions?.items[0].status).toBe('will_delete');
+      expect(result.conversions?.items[0]?.status).toBe('will_delete');
     });
 
     it('parses dry-run output with dimensions', () => {
@@ -180,7 +180,7 @@ Dry-run mode enabled - no changes applied
 
       expect(result.success).toBe(true);
       expect(result.dimensions?.items.length).toBe(2);
-      expect(result.dimensions?.items[0].status).toBe('will_archive');
+      expect(result.dimensions?.items[0]?.status).toBe('will_archive');
     });
 
     it('parses dry-run output with metrics', () => {
@@ -203,7 +203,7 @@ Dry-run mode enabled - no changes applied
 
       expect(result.success).toBe(true);
       expect(result.metrics?.items.length).toBe(1);
-      expect(result.metrics?.items[0].status).toBe('will_archive');
+      expect(result.metrics?.items[0]?.status).toBe('will_archive');
     });
 
     it('parses successful cleanup execution', () => {
@@ -258,8 +258,8 @@ Cleanup complete!
 
       expect(result.conversions?.removed).toBe(1);
       expect(result.conversions?.errors).toBe(1);
-      expect(result.conversions?.items[1].status).toBe('error');
-      expect(result.conversions?.items[1].error).toBe('API error occurred');
+      expect(result.conversions?.items[1]?.status).toBe('error');
+      expect(result.conversions?.items[1]?.error).toBe('API error occurred');
       expect(result.success).toBe(false);
     });
 

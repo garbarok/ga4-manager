@@ -81,8 +81,11 @@ func (u *Updater) LatestMCPVersion(ctx context.Context) (string, error) {
 	var v struct {
 		Version string `json:"version"`
 	}
-	if err := json.Unmarshal(body, &v); err != nil || v.Version == "" {
-		return "", fmt.Errorf("read npm registry response: %v", err)
+	if err := json.Unmarshal(body, &v); err != nil {
+		return "", fmt.Errorf("read npm registry response: %w", err)
+	}
+	if v.Version == "" {
+		return "", errors.New("read npm registry response: no version field")
 	}
 	return v.Version, nil
 }

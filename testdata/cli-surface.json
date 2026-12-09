@@ -12,6 +12,9 @@
       "dry-run": {
         "type": "bool"
       },
+      "format": {
+        "type": "string"
+      },
       "project": {
         "type": "string",
         "shorthand": "p"
@@ -489,6 +492,19 @@
       "project": {
         "type": "string",
         "shorthand": "p"
+      }
+    }
+  },
+  "update": {
+    "flags": {
+      "check": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "version": {
+        "type": "string"
       }
     }
   },

@@ -98,7 +98,9 @@ describe('estimatePixelWidth', () => {
 // a truncated table or a changed format must produce a result or a ToolError
 // that says what went wrong, never a bare TypeError/SyntaxError.
 describe('CLI output parsers', () => {
-  const cliSpecs = SPECS.filter((s): s is CliToolSpec => s.kind === 'cli')
+  // Specs with resolveResult handle the whole CLIResult; dispatch-flow tests cover them.
+  const cliSpecs = SPECS.filter((s): s is CliToolSpec & { parse: NonNullable<CliToolSpec['parse']> } =>
+    s.kind === 'cli' && typeof s.parse === 'function')
   const lines = fc.array(
     fc.oneof(
       fc.string(),
