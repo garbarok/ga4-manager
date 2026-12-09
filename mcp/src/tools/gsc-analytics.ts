@@ -37,8 +37,8 @@ export const gscAnalyticsRunInputSchema = z.object({
   config: z.string().optional(),
   /** Number of days to query (1-180, default: 30) */
   days: z.number().int().min(1).max(180).optional().default(30),
-  /** Comma-separated dimensions (max 3): query, page, country, device, searchAppearance, date */
-  dimensions: z.string().optional().default('query,page'),
+  /** Comma-separated dimensions (max 3): query, page, country, device, searchAppearance, date. CLI default: query,page (page with scope generativeAi) */
+  dimensions: z.string().optional(),
   /** Maximum rows to return (1-25000, default: 100) */
   limit: z.number().int().min(1).max(25000).optional().default(100),
   /** Preview query without making API call */
@@ -61,6 +61,9 @@ export const gscAnalyticsRunInputSchema = z.object({
 ).refine(
   (data) => data.scope !== 'generativeAi' || (data.min_position === undefined && data.max_position === undefined),
   { error: 'scope generativeAi returns no position: drop min_position / max_position' },
+).refine(
+  (data) => data.scope !== 'generativeAi' || !(data.dimensions ?? '').split(',').map(d => d.trim()).includes('query'),
+  { error: "scope generativeAi has no query-level data: drop the 'query' dimension" },
 );
 
 export type GscAnalyticsRunInput = z.infer<typeof gscAnalyticsRunInputSchema>;
@@ -578,8 +581,7 @@ export const gscAnalyticsRunTool = {
       },
       dimensions: {
         type: 'string',
-        description: 'Comma-separated dimensions (max 3). Valid: query, page, country, device, searchAppearance, date. Default: query,page.',
-        default: 'query,page',
+        description: 'Comma-separated dimensions (max 3). Valid: query, page, country, device, searchAppearance, date. Default: query,page; page with scope generativeAi, which does not accept query.',
       },
       limit: {
         type: 'number',
