@@ -103,7 +103,7 @@ func (c *Client) DeleteDimension(propertyID, parameterName string) error {
 			slog.String("parameter_name", parameterName),
 			slog.String("property_id", propertyID),
 		)
-		return fmt.Errorf("dimension '%s' not found in property %s", parameterName, propertyID)
+		return fmt.Errorf("%w: dimension %q in property %s", ErrResourceAbsent, parameterName, propertyID)
 	}
 
 	if err := c.waitForRateLimit(c.ctx, "DeleteDimension"); err != nil {
@@ -116,7 +116,7 @@ func (c *Client) DeleteDimension(propertyID, parameterName string) error {
 			slog.String("property_id", propertyID),
 			slog.String("error", err.Error()),
 		)
-		return fmt.Errorf("failed to archive dimension '%s' from property %s: %w", parameterName, propertyID, err)
+		return fmt.Errorf("failed to archive dimension '%s' from property %s: %w", parameterName, propertyID, markAbsentOnRemoval(err))
 	}
 
 	c.logger.Info("dimension archived successfully",

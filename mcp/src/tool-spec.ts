@@ -1,5 +1,14 @@
 import { z } from 'zod'
 import type { CLIExecutor } from './cli/executor.js'
+import type { CLIResult, CLIExecuteParams } from './types/cli.js'
+
+/** Handle tools whose CLI protocol can return useful output on failure. */
+type ResolveCLIResult<Input> = (result: CLIResult, params: CLIExecuteParams, executor: CLIExecutor, input: Input) =>
+  Promise<{ output: unknown; isError: boolean }>
+
+type CLIOutputHandler<Input> =
+  | { parse: (stdout: string, input: Input) => unknown; resolveResult?: never }
+  | { resolveResult: ResolveCLIResult<Input>; parse?: never }
 
 /**
  * The tool registry seam.
@@ -33,16 +42,15 @@ export interface ToolDef {
  * parse stdout. `command` is the top-level `ga4` subcommand ('setup',
  * 'report', 'gsc', …) and `buildArgs` returns everything after it.
  */
-export interface CliToolSpec {
+export type CliToolSpec = {
   kind: 'cli'
   tool: ToolDef
   schema: z.ZodType
   command: string
   buildArgs: (input: never) => string[]
-  parse: (stdout: string, input: never) => unknown
   /** Override the executor's 30s default for commands that legitimately run longer. */
   timeoutMs?: number
-}
+} & CLIOutputHandler<never>
 
 /**
  * A native tool with no CLI dependency (or a non-uniform flow, like the
@@ -63,9 +71,8 @@ export function cli<S extends z.ZodType>(def: {
   schema: S
   command: string
   buildArgs: (input: z.infer<S>) => string[]
-  parse: (stdout: string, input: z.infer<S>) => unknown
   timeoutMs?: number
-}): CliToolSpec {
+} & CLIOutputHandler<z.infer<S>>): CliToolSpec {
   return { kind: 'cli', ...def } as CliToolSpec
 }
 

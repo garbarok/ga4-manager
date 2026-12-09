@@ -1,4 +1,4 @@
-.PHONY: build install run clean test lint release release-mcp install-hooks
+.PHONY: build install run clean test lint check check-mcp release release-mcp install-hooks
 
 # Binary name
 BINARY=ga4
@@ -56,6 +56,16 @@ lint:
 	@$(GOLANGCI_LINT) run --timeout=5m
 	@echo "✓ Linting passed"
 
+# Run the same offline tests and build checks locally and in CI.
+check: test lint check-mcp
+
+check-mcp: build
+	@test -x "$(CURDIR)/$(BINARY)"
+	@cd mcp && pnpm install --frozen-lockfile
+	@cd mcp && pnpm run lint
+	@cd mcp && pnpm run build
+	@cd mcp && GA4_BINARY_PATH="$(CURDIR)/$(BINARY)" pnpm run test:run --reporter=dot
+
 # Release from this machine (no CI). Tag first: git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z
 release: test lint
 	@GITHUB_TOKEN=$$(gh auth token) $(GORELEASER) release --clean
@@ -85,6 +95,7 @@ help:
 	@echo "  make deps           - Download dependencies"
 	@echo "  make test           - Run tests"
 	@echo "  make lint           - Run golangci-lint"
+	@echo "  make check          - Run Go and MCP checks used by CI"
 	@echo "  make release        - Test, lint and publish the current tag with GoReleaser"
 	@echo "  make install-hooks  - Enable git hooks (secrets, personal data, gofmt)"
 	@echo "  make release-mcp V=X.Y.Z - Bump, tag and publish CLI + MCP (GitHub, .mcpb, npm)"

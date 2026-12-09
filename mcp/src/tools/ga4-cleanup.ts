@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { cli } from '../tool-spec.js';
+import type { CLIExecutor } from '../cli/executor.js';
+import type { CLIExecuteParams, CLIResult } from '../types/cli.js';
+import { cliFailure, ErrorCode, errorResult } from '../utils/errors.js';
 
 /**
  * Input schema for ga4_cleanup tool
@@ -37,48 +40,6 @@ export const ga4CleanupInputSchema = z.object({
 export type GA4CleanupInput = z.infer<typeof ga4CleanupInputSchema>;
 
 /**
- * Item scheduled for removal
- */
-export interface CleanupItem {
-  name: string;
-  status: 'will_delete' | 'will_archive' | 'deleted' | 'archived' | 'already_removed' | 'error';
-  error?: string;
-}
-
-/**
- * Cleanup results for a specific type
- */
-export interface CleanupTypeResults {
-  items: CleanupItem[];
-  removed: number;
-  already_removed: number;
-  errors: number;
-}
-
-/**
- * Project info extracted from cleanup output
- */
-export interface ProjectInfo {
-  name?: string;
-  property_id?: string;
-}
-
-/**
- * Cleanup output structure
- */
-export interface CleanupOutput {
-  success: boolean;
-  operation: 'cleanup';
-  project?: ProjectInfo;
-  conversions?: CleanupTypeResults;
-  dimensions?: CleanupTypeResults;
-  metrics?: CleanupTypeResults;
-  dry_run: boolean;
-  message?: string;
-  error?: string;
-}
-
-/**
  * Build CLI arguments from input
  *
  * @param input - Validated input
@@ -104,324 +65,171 @@ export function buildCleanupArgs(input: GA4CleanupInput): string[] {
   }
 
   // Always add --yes to skip interactive prompts in MCP context
-  args.push('--yes');
+  args.push('--yes', '--format', 'json');
 
   return args;
 }
 
-/**
- * Parse CLI output into structured CleanupOutput
- *
- * Extracts:
- * - Project info (name, property ID)
- * - Conversions to remove and their status
- * - Dimensions to remove and their status
- * - Metrics to remove and their status
- * - Dry-run status
- * - Error messages
- *
- * @param output - Raw CLI output
- * @param dryRun - Whether this was a dry-run execution
- * @returns Structured cleanup output
- */
-export function parseCleanupOutput(output: string, dryRun: boolean): CleanupOutput {
-  const result: CleanupOutput = {
-    success: true,
-    operation: 'cleanup',
-    dry_run: dryRun,
-  };
+const resourceTypes = ['conversions', 'dimensions', 'metrics'] as const;
+const resourceType = z.enum(resourceTypes);
+const itemSchema = z.object({
+  type: resourceType,
+  name: z.string(),
+  status: z.enum(['will_delete', 'will_archive', 'deleted', 'archived', 'already_removed', 'error']),
+  error: z.string().optional(),
+});
+const projectSchema = z.object({
+  name: z.string(),
+  property_id: z.string(),
+  items: z.array(itemSchema),
+  cancelled: z.boolean().optional(),
+});
+const resultSchema = z.object({
+  operation: z.literal('cleanup'),
+  success: z.boolean(),
+  dry_run: z.boolean(),
+  projects: z.array(projectSchema),
+  error: z.string().optional(),
+});
 
-  // Check for errors at top level
-  const errorMatch = output.match(/Error:\s*(.+)/);
-  if (errorMatch && !output.includes('Conversion Events to Remove')) {
-    result.success = false;
-    result.error = errorMatch[1].trim();
-    return result;
+type ProjectResult = z.infer<typeof projectSchema>;
+type CleanupItem = Omit<z.infer<typeof itemSchema>, 'type'>;
+type CleanupTypeResults = { items: CleanupItem[]; removed: number; already_removed: number; errors: number };
+type CleanupOutput = Omit<z.infer<typeof resultSchema>, 'projects'> & {
+  projects?: ProjectResult[];
+  project?: { name: string; property_id: string };
+  message?: string;
+} & Partial<Record<z.infer<typeof resourceType>, CleanupTypeResults>>;
+
+const legacySections = {
+  conversions: { preview: 'Conversion Events to Remove', action: 'Removing conversion events', planned: 'will_delete', applied: 'deleted' },
+  dimensions: { preview: 'Custom Dimensions to Remove', action: 'Archiving custom dimensions', planned: 'will_archive', applied: 'archived' },
+  metrics: { preview: 'Custom Metrics to Remove', action: 'Archiving custom metrics', planned: 'will_archive', applied: 'archived' },
+} as const;
+
+/** Keep the existing summary fields alongside the per-project results. */
+function summarize(output: CleanupOutput): CleanupOutput {
+  const projects = output.projects ?? [];
+  if (projects.length === 1) {
+    const { name, property_id } = projects[0];
+    output.project = { name, property_id };
   }
-
-  // Extract project info
-  result.project = extractProjectInfo(output);
-
-  // Check for "no cleanup configured"
-  if (output.includes('No cleanup configured for this project')) {
-    result.message = 'No cleanup configured for this project';
-    return result;
-  }
-
-  // Parse conversions section
-  const conversions = parseConversionsSection(output, dryRun);
-  if (conversions) {
-    result.conversions = conversions;
-  }
-
-  // Parse dimensions section
-  const dimensions = parseDimensionsSection(output, dryRun);
-  if (dimensions) {
-    result.dimensions = dimensions;
-  }
-
-  // Parse metrics section
-  const metrics = parseMetricsSection(output, dryRun);
-  if (metrics) {
-    result.metrics = metrics;
-  }
-
-  // Check for completion status
-  if (output.includes('Cleanup complete') || output.includes('Dry-run complete')) {
-    result.success = true;
-  }
-
-  // Check if cleanup was cancelled
-  if (output.includes('Cleanup cancelled')) {
-    result.success = false;
-    result.message = 'Cleanup cancelled by user';
-  }
-
-  return result;
-}
-
-/**
- * Extract project info from output
- */
-function extractProjectInfo(output: string): ProjectInfo | undefined {
-  // Match: "Project: MyWebsite (Property: 123456789)"
-  const projectMatch = output.match(/Project:\s*([^(]+)\s*\(Property:\s*(\d+)\)/);
-  if (projectMatch) {
-    return {
-      name: projectMatch[1].trim(),
-      property_id: projectMatch[2],
+  const items = projects.flatMap((project) => project.items);
+  for (const type of resourceTypes) {
+    const group = items.filter((item) => item.type === type).map(({ name, status, error }) => ({
+      name, status, ...(error === undefined ? {} : { error }),
+    }));
+    if (group.length === 0) continue;
+    output[type] = {
+      items: group,
+      // Preserve the original MCP preview count. The per-item statuses distinguish plans.
+      removed: group.filter(({ status }) => status === 'deleted' || status === 'archived' || status === 'will_delete' || status === 'will_archive').length,
+      already_removed: group.filter(({ status }) => status === 'already_removed').length,
+      errors: group.filter(({ status }) => status === 'error').length,
     };
   }
-
-  return undefined;
+  if (projects.some((project) => project.cancelled)) output.message = 'Cleanup cancelled by user';
+  else if (output.success && items.length === 0 && projects.length > 0) output.message = 'No cleanup configured for this project';
+  return output;
 }
 
-/**
- * Parse conversions section
- */
-function parseConversionsSection(output: string, dryRun: boolean): CleanupTypeResults | undefined {
-  // Check if section exists
-  if (!output.includes('Conversion Events to Remove') && !output.includes('Removing conversion events')) {
-    return undefined;
+const legacyProjectHeader = /^(?:📦 )?Project: ([^\r\n]+) \(Property: ([^\r\n)]*)\)[ \t]*$/gm;
+
+/** Compatibility parser for ga4 binaries that predate cleanup --format json. */
+export function parseCleanupOutput(output: string, dryRun: boolean): CleanupOutput {
+  const matches = [...output.matchAll(legacyProjectHeader)];
+  if (matches.length === 0) {
+    const error = output.match(/^Error:\s*(.+)$/m)?.[1] ?? 'Unrecognized cleanup output from the ga4 CLI';
+    return { success: false, error, operation: 'cleanup', dry_run: dryRun };
   }
-
-  const items: CleanupItem[] = [];
-  let removed = 0;
-  let alreadyRemoved = 0;
-  let errors = 0;
-
-  // In dry-run mode, parse the table
-  if (dryRun) {
-    const tableSection = extractSection(output, 'Conversion Events to Remove', 'Custom Dimensions to Remove');
-    if (tableSection) {
-      const tableItems = parseTableItems(tableSection, 'EVENT NAME');
-      for (const name of tableItems) {
-        items.push({ name, status: 'will_delete' });
+  const projects = matches.map((match, index) => {
+    const body = output.slice(match.index + match[0].length, matches[index + 1]?.index);
+    const lines = body.split('\n');
+    const items: ProjectResult['items'] = [];
+    const expectedTypes = new Set<(typeof resourceTypes)[number]>();
+    let active: (typeof resourceTypes)[number] | undefined;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      const headingText = line.replace(/^🗑\uFE0F?\s*/, '');
+      const heading = resourceTypes.find((type) =>
+        headingText === legacySections[type][dryRun ? 'preview' : 'action'] + (dryRun ? ':' : '...'),
+      );
+      if (heading) {
+        expectedTypes.add(heading);
+        active = heading;
+        continue;
+      }
+      if (/^(?:Dry-run |Cleanup |Next steps:|[═=]{5})/.test(line)) active = undefined;
+      if (!active) continue;
+      const section = legacySections[active];
+      if (dryRun) {
+        const name = line.match(/^[|│]?\s*([\w.-]+)\s*(?:[|│]\s*|\s+)Will be (?:deleted|archived)\b/)?.[1];
+        if (name) items.push({ type: active, name, status: section.planned });
+      } else {
+        const applied = line.match(/^✓\s+(.+)$/);
+        const absent = line.match(/^○\s+(.+)\s+\(already (?:removed|archived)\)$/);
+        const failed = line.match(/^✗\s+(.+?):\s*(.*)$/);
+        if (applied) items.push({ type: active, name: applied[1], status: section.applied });
+        else if (absent) items.push({ type: active, name: absent[1], status: 'already_removed' });
+        else if (failed) items.push({ type: active, name: failed[1], status: 'error', error: failed[2] });
       }
     }
-    return { items, removed: items.length, already_removed: 0, errors: 0 };
-  }
-
-  // In execution mode, parse action results
-  const section = extractSection(output, 'Removing conversion events', 'Archiving custom dimensions');
-  if (section) {
-    const lines = section.split('\n');
-    for (const line of lines) {
-      const successMatch = line.match(/[✓]\s+(.+?)(?:\s*$)/);
-      const alreadyMatch = line.match(/[○]\s+(.+?)\s+\(already removed\)/);
-      const errorMatch = line.match(/[✗]\s+(.+?):\s+(.+)/);
-
-      if (successMatch) {
-        items.push({ name: successMatch[1].trim(), status: 'deleted' });
-        removed++;
-      } else if (alreadyMatch) {
-        items.push({ name: alreadyMatch[1].trim(), status: 'already_removed' });
-        alreadyRemoved++;
-      } else if (errorMatch) {
-        items.push({ name: errorMatch[1].trim(), status: 'error', error: errorMatch[2].trim() });
-        errors++;
-      }
-    }
-  }
-
-  return { items, removed, already_removed: alreadyRemoved, errors };
+    const cancelled = lines.some((line) => line.trim() === 'Cleanup cancelled.');
+    const noItems = lines.some((line) => /^(?:⚠\uFE0F?\s*)?No cleanup configured for this project$/.test(line.trim()));
+    const incomplete = !cancelled && (
+      (items.length === 0 && !noItems) ||
+      [...expectedTypes].some((type) => !items.some((item) => item.type === type))
+    );
+    return { project: { name: match[1], property_id: match[2], items, ...(cancelled ? { cancelled } : {}) }, incomplete };
+  });
+  const projectResults = projects.map(({ project }) => project);
+  const errors = projectResults.flatMap((project) => project.items).filter((item) => item.status === 'error').length;
+  const incomplete = projects.some((project) => project.incomplete);
+  const error = incomplete
+    ? 'Could not verify every cleanup result from the older ga4 binary'
+    : errors ? 'cleanup failed for ' + errors + ' item(s)' : undefined;
+  return summarize({
+    success: !error && !projectResults.some((project) => project.cancelled),
+    operation: 'cleanup',
+    dry_run: dryRun,
+    projects: projectResults,
+    ...(error ? { error } : {}),
+  });
 }
 
-/**
- * Parse dimensions section
- */
-function parseDimensionsSection(output: string, dryRun: boolean): CleanupTypeResults | undefined {
-  // Check if section exists
-  if (!output.includes('Custom Dimensions to Remove') && !output.includes('Archiving custom dimensions')) {
-    return undefined;
-  }
-
-  const items: CleanupItem[] = [];
-  let removed = 0;
-  let alreadyRemoved = 0;
-  let errors = 0;
-
-  // In dry-run mode, parse the table
-  if (dryRun) {
-    const tableSection = extractSection(output, 'Custom Dimensions to Remove', 'Custom Metrics to Remove');
-    if (tableSection) {
-      const tableItems = parseTableItems(tableSection, 'PARAMETER NAME');
-      for (const name of tableItems) {
-        items.push({ name, status: 'will_archive' });
-      }
-    }
-    return { items, removed: items.length, already_removed: 0, errors: 0 };
-  }
-
-  // In execution mode, parse action results
-  const section = extractSection(output, 'Archiving custom dimensions', 'Archiving custom metrics');
-  if (section) {
-    const lines = section.split('\n');
-    for (const line of lines) {
-      const successMatch = line.match(/[✓]\s+(.+?)(?:\s*$)/);
-      const alreadyMatch = line.match(/[○]\s+(.+?)\s+\(already archived\)/);
-      const errorMatch = line.match(/[✗]\s+(.+?):\s+(.+)/);
-
-      if (successMatch) {
-        items.push({ name: successMatch[1].trim(), status: 'archived' });
-        removed++;
-      } else if (alreadyMatch) {
-        items.push({ name: alreadyMatch[1].trim(), status: 'already_removed' });
-        alreadyRemoved++;
-      } else if (errorMatch) {
-        items.push({ name: errorMatch[1].trim(), status: 'error', error: errorMatch[2].trim() });
-        errors++;
-      }
-    }
-  }
-
-  return { items, removed, already_removed: alreadyRemoved, errors };
+function toDispatchResult(output: CleanupOutput) {
+  if (output.success) return { output, isError: false };
+  const error = errorResult(ErrorCode.CLI_FAILED, output.error ?? output.message ?? 'Cleanup failed').error;
+  return { output: { ...output, error }, isError: true };
 }
 
-/**
- * Parse metrics section
- */
-function parseMetricsSection(output: string, dryRun: boolean): CleanupTypeResults | undefined {
-  // Check if section exists
-  if (!output.includes('Custom Metrics to Remove') && !output.includes('Archiving custom metrics')) {
-    return undefined;
+async function resolveCleanupResult(run: CLIResult, params: CLIExecuteParams, executor: CLIExecutor, input: GA4CleanupInput) {
+  // Cobra rejects this flag before invoking cleanup. Never retry a run that could have made changes.
+  if (run.exitCode === 1 && !run.stdout.trim() && /^Error: unknown flag: --format\r?(?:\n|$)/.test(run.stderr)) {
+    const legacy = await executor.execute({ ...params, args: params.args.slice(0, -2) });
+    if (legacy.exitCode !== 0) return { output: cliFailure(legacy, 'ga4_cleanup'), isError: true };
+    return toDispatchResult(parseCleanupOutput(legacy.stdout, input.dry_run ?? false));
   }
 
-  const items: CleanupItem[] = [];
-  let removed = 0;
-  let alreadyRemoved = 0;
-  let errors = 0;
-
-  // In dry-run mode, parse the table
-  if (dryRun) {
-    const tableSection = extractSection(output, 'Custom Metrics to Remove', 'Dry-run mode enabled');
-    if (tableSection) {
-      const tableItems = parseTableItems(tableSection, 'PARAMETER NAME');
-      for (const name of tableItems) {
-        items.push({ name, status: 'will_archive' });
-      }
-    }
-    return { items, removed: items.length, already_removed: 0, errors: 0 };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(run.stdout);
+  } catch {
+    // Errors before a batch starts are written to stderr without a JSON result.
   }
-
-  // In execution mode, parse action results
-  const section = extractSection(output, 'Archiving custom metrics', 'Cleanup complete');
-  if (section) {
-    const lines = section.split('\n');
-    for (const line of lines) {
-      const successMatch = line.match(/[✓]\s+(.+?)(?:\s*$)/);
-      const alreadyMatch = line.match(/[○]\s+(.+?)\s+\(already archived\)/);
-      const errorMatch = line.match(/[✗]\s+(.+?):\s+(.+)/);
-
-      if (successMatch) {
-        items.push({ name: successMatch[1].trim(), status: 'archived' });
-        removed++;
-      } else if (alreadyMatch) {
-        items.push({ name: alreadyMatch[1].trim(), status: 'already_removed' });
-        alreadyRemoved++;
-      } else if (errorMatch) {
-        items.push({ name: errorMatch[1].trim(), status: 'error', error: errorMatch[2].trim() });
-        errors++;
-      }
-    }
+  const parsed = resultSchema.safeParse(raw);
+  if (!parsed.success) {
+    const output = run.exitCode === 0
+      ? errorResult(ErrorCode.CLI_FAILED, 'ga4 cleanup returned an invalid JSON result')
+      : cliFailure(run, 'ga4_cleanup');
+    return { output, isError: true };
   }
-
-  return { items, removed, already_removed: alreadyRemoved, errors };
+  if (run.exitCode !== 0 && parsed.data.success) {
+    return { output: { ...summarize(parsed.data), ...cliFailure(run, 'ga4_cleanup') }, isError: true };
+  }
+  return toDispatchResult(summarize(parsed.data));
 }
 
-/**
- * Extract a section between two markers
- */
-function extractSection(output: string, startMarker: string, endMarker: string): string | null {
-  const startIdx = output.indexOf(startMarker);
-  if (startIdx === -1) return null;
-
-  const endIdx = endMarker ? output.indexOf(endMarker, startIdx) : -1;
-  const section = endIdx === -1
-    ? output.slice(startIdx)
-    : output.slice(startIdx, endIdx);
-
-  return section;
-}
-
-/**
- * Parse table items from a section
- *
- * Handles tablewriter output format
- */
-function parseTableItems(section: string, headerColumn: string): string[] {
-  const items: string[] = [];
-  const lines = section.split('\n');
-
-  // Find header line
-  let headerLineIdx = -1;
-  let headerStart = -1;
-  let headerEnd = -1;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const headerIdx = line.toUpperCase().indexOf(headerColumn);
-    if (headerIdx !== -1) {
-      headerLineIdx = i;
-      headerStart = headerIdx;
-      // Find next column (STATUS)
-      const statusIdx = line.toUpperCase().indexOf('STATUS');
-      headerEnd = statusIdx !== -1 ? statusIdx : line.length;
-      break;
-    }
-  }
-
-  if (headerLineIdx === -1) return items;
-
-  // Parse data rows
-  for (let i = headerLineIdx + 1; i < lines.length; i++) {
-    const line = lines[i];
-
-    // Skip separator lines
-    if (line.match(/^[\s─\-═|+]+$/) || line.trim().length === 0) {
-      continue;
-    }
-
-    // Stop at next section marker
-    if (line.includes('Custom') || line.includes('Dry-run') || line.includes('Cleanup')) {
-      break;
-    }
-
-    // Extract value from column position
-    if (line.length > headerStart) {
-      const value = line.substring(headerStart, headerEnd).trim();
-      if (value && !value.startsWith('─') && !value.startsWith('-')) {
-        items.push(value);
-      }
-    }
-  }
-
-  return items;
-}
-
-/**
- * MCP Tool definition for ga4_cleanup
- */
 export const ga4CleanupTool = {
   name: 'ga4_cleanup',
   description:
@@ -471,5 +279,5 @@ export const ga4CleanupSpec = cli({
   schema: ga4CleanupInputSchema,
   command: 'cleanup',
   buildArgs: buildCleanupArgs,
-  parse: (out, input) => parseCleanupOutput(out, input.dry_run || false),
+  resolveResult: resolveCleanupResult,
 });

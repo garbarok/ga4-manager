@@ -25,12 +25,12 @@ describe('tool registry', () => {
     }
   });
 
-  it('CLI specs carry a command and build/parse functions', () => {
+  it('CLI specs carry a command, argument builder and output handler', () => {
     for (const spec of SPECS) {
       if (spec.kind === 'cli') {
         expect(spec.command, `${spec.tool.name} command`).toBeTruthy();
         expect(typeof spec.buildArgs, `${spec.tool.name} buildArgs`).toBe('function');
-        expect(typeof spec.parse, `${spec.tool.name} parse`).toBe('function');
+        expect(typeof (spec.parse ?? spec.resolveResult), `${spec.tool.name} output handler`).toBe('function');
       }
     }
   });
