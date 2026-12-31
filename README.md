@@ -70,7 +70,7 @@ YAML structure and field reference: [configs/examples/README.md](configs/example
 
 ## MCP server and `ga4m` CLI
 
-Register the server with your AI client and it can run any of these tools directly. Every tool is also a terminal command through `ga4m`, with the same input and output: `ga4m list`, `ga4m help <tool>`, `ga4m site-audit-run --start-url https://example.com/` ([ADR-0006](docs/adr/0006-native-tool-cli-parity-and-local-state.md)). `server_info` reports the installed version and which tool groups are enabled, and why a group is off.
+Register the server with your AI client and it can run any of these tools directly. Every tool is also a terminal command through `ga4m`, with the same input and output: `ga4m list`, `ga4m help <tool>`, `ga4m site-audit-run --start-url https://example.com/`. `server_info` reports the installed version and which tool groups are enabled, and why a group is off.
 
 | Group | Tools |
 |-------|-------|
@@ -136,7 +136,6 @@ State (project context, audits, trackers, reports, cache) lives in `.ga4-state/`
 | [docs/ERRORS_AND_FAQ.md](docs/ERRORS_AND_FAQ.md) | CLI error reference |
 | [SECURITY.md](SECURITY.md) | Credential management practices |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
-| [CONTRIBUTING.md](.github/CONTRIBUTING.md) | How to contribute |
 
 ---
 
@@ -151,9 +150,7 @@ State (project context, audits, trackers, reports, cache) lives in `.ga4-state/`
 
 ## Contributing
 
-Issues, PRs, and discussions are welcome. Run `make test && make lint` before submitting.
-
-See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the full guide.
+Issues, PRs, and discussions are welcome. Run `make check` (what CI runs) before submitting.
 
 ---
 

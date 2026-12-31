@@ -126,8 +126,7 @@ func runGSCMonitor(cmd *cobra.Command, args []string) error {
 	defer func() { _ = client.Close() }()
 
 	// Inspect URLs with progress
-	color.Cyan("🔍 Inspecting %d priority URLs for %s...", len(priorityURLs), siteURL)
-	fmt.Println()
+	statusf(gscMonitorFormat, "🔍 Inspecting %d priority URLs for %s...\n", len(priorityURLs), siteURL)
 
 	results, err := client.InspectMultipleURLs(siteURL, priorityURLs)
 	if err != nil {
@@ -147,11 +146,11 @@ func runGSCMonitor(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Summary
-	displaySummary(results)
-
-	// Display quota status
-	displayQuotaStatus(client)
+	// Summary and quota status would follow the JSON on stdout.
+	if gscMonitorFormat != "json" {
+		displaySummary(results)
+		displayQuotaStatus(client)
+	}
 
 	return nil
 }

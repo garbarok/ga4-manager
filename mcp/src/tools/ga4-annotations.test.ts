@@ -120,7 +120,7 @@ describe('runGa4Annotations create', () => {
       expect(r.error.code).toBe(ErrorCode.AUTH_DENIED)
       expect(r.error.hint).toContain('analytics.edit')
       expect(r.error.hint).toContain('Editor')
-      expect(r.error.hint).toContain('0004')
+      expect(r.error.hint).toContain('analytics.edit')
     }
   })
 })

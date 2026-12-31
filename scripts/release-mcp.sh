@@ -1,16 +1,27 @@
 #!/usr/bin/env bash
-# Release the MCP server and CLI from this machine (there is no CI).
+# Release the MCP server and CLI. Run from main on the maintainer's machine;
+# the npm publish itself runs in GitHub Actions (.github/workflows/publish-npm.yml).
 #
 #   scripts/release-mcp.sh 4.1.0          # full release
 #   scripts/release-mcp.sh 4.1.0 --dry-run  # checks only, changes nothing
 #
-# Steps: preflight → bump mcp/package.json + mcp/manifest.json → move the
-# mcp/CHANGELOG.md "Unreleased" section under the new version → full checks →
-# personal-data scan of a trimpath binary → commit, tag vX.Y.Z, push →
-# GoReleaser (binaries) from a clean worktree → .mcpb bundle, scanned, then
-# uploaded → npm tarball scanned and smoke-tested by prepublishOnly → npm
-# publish (asks for 2FA in the browser). Re-running after a failure is safe up to the push; after that,
-# finish the remaining steps by hand.
+# Steps: preflight → full checks → personal-data scan of a trimpath binary,
+# the source tree and the npm tarball (uses the gitignored
+# .githooks/denylist.local, which CI cannot see, so this is the gate before
+# the tag leaves this machine) → bump mcp/package.json + mcp/manifest.json →
+# move the mcp/CHANGELOG.md "Unreleased" section under the new version →
+# commit, tag vX.Y.Z, push → GoReleaser (binaries) from a clean worktree →
+# .mcpb bundle, scanned, then uploaded → wait for the publish-npm workflow the
+# tag started, then check npm serves the version. Re-running after a failure
+# is safe up to the push; after that, finish the remaining steps by hand (a
+# failed publish: re-run the workflow run, it skips a version already on npm).
+#
+# npm authenticates the workflow with Trusted Publishing (OIDC), so no token
+# and no 2FA prompt. One-time setup on npmjs.com, package ga4-manager-mcp →
+# Settings → Trusted publishing → GitHub Actions: owner garbarok, repository
+# ga4-manager, workflow publish-npm.yml, no environment. Once a release has
+# published that way, set Publishing access to "Require two-factor
+# authentication and disallow tokens".
 set -euo pipefail
 
 VERSION="${1:-}"
@@ -35,9 +46,7 @@ npm view "ga4-manager-mcp@$VERSION" version >/dev/null 2>&1 && { echo "ga4-manag
 UNRELEASED="$(awk '/^## \[/{if(f)exit} /^## \[Unreleased\]/{f=1;next} f' mcp/CHANGELOG.md | grep -c '[^[:space:]]' || true)"
 [ "$UNRELEASED" -gt 0 ] || { echo "mcp/CHANGELOG.md has nothing under [Unreleased]" >&2; exit 1; }
 [ "$(git config core.hooksPath)" = ".githooks" ] || { echo "git hooks are off: run make install-hooks" >&2; exit 1; }
-if [ "$DRY_RUN" != "--dry-run" ]; then
-  npm whoami >/dev/null 2>&1 || { echo "not logged in to npm: run npm login first" >&2; exit 1; }
-fi
+gh auth status >/dev/null 2>&1 || { echo "gh is not logged in: run gh auth login" >&2; exit 1; }
 
 step "Checks"
 (cd mcp && pnpm run lint && pnpm exec tsc --noEmit && pnpm run test:run)
@@ -81,8 +90,24 @@ step ".mcpb bundle"
 scripts/scan-private.sh mcp/dist-mcpb/*.mcpb
 gh release upload "$TAG" mcp/dist-mcpb/*.mcpb --clobber
 
-step "npm publish: press ENTER at the link and approve 2FA right away (it expires in minutes)"
-(cd mcp && npm publish --access public)
+step "npm publish (GitHub Actions: publish-npm.yml)"
+SHA="$(git rev-parse "$TAG^{commit}")"
+RUN_ID=""
+for _ in $(seq 1 30); do
+  RUN_ID="$(gh run list --workflow publish-npm.yml --event push --limit 20 \
+    --json databaseId,headSha --jq "map(select(.headSha == \"$SHA\"))[0].databaseId // empty")"
+  [ -n "$RUN_ID" ] && break
+  sleep 10
+done
+[ -n "$RUN_ID" ] || { echo "no publish-npm.yml run for $TAG after 5 minutes: check the Actions tab" >&2; exit 1; }
+gh run watch "$RUN_ID" --exit-status
+[ "$(gh run view "$RUN_ID" --json conclusion --jq .conclusion)" = "success" ] \
+  || { echo "publish-npm.yml run $RUN_ID did not succeed: gh run view $RUN_ID --log-failed" >&2; exit 1; }
+for _ in $(seq 1 30); do
+  [ "$(npm view "ga4-manager-mcp@$VERSION" version 2>/dev/null)" = "$VERSION" ] && break
+  sleep 10
+done
+[ "$(npm view "ga4-manager-mcp@$VERSION" version 2>/dev/null)" = "$VERSION" ] \
+  || { echo "the workflow succeeded but npm does not show $VERSION yet: npm view ga4-manager-mcp version" >&2; exit 1; }
 
 step "Done: $TAG"
-echo "npm can take a few minutes to show the version: npm view ga4-manager-mcp version"

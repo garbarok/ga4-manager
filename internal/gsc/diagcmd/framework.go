@@ -6,9 +6,6 @@
 // "silent on all-green" stdout aside from the quota footer. This package owns
 // those concerns so per-command code is reduced to the predicate-specific
 // glue: build the query, apply the predicate, supply the text-row renderer.
-//
-// The conventions are normative — see docs/BACKLOG.md "Implementation notes"
-// and the SEO Diagnostics section of CONTEXT.md.
 package diagcmd
 
 import (

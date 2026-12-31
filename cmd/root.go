@@ -1,11 +1,14 @@
 package cmd
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"slices"
 
+	"github.com/garbarok/ga4-manager/internal/credentials"
 	"github.com/joho/godotenv"
 	"github.com/spf13/cobra"
 )
@@ -79,59 +82,17 @@ func loadEnvironmentConfig() {
 	}
 }
 
-// validateCredentials ensures credentials are properly configured and not empty
+// validateCredentials warns on stderr when no usable credentials are
+// configured: GOOGLE_APPLICATION_CREDENTIALS when set, gcloud Application
+// Default Credentials otherwise. It stays silent when either works.
 func validateCredentials() {
-	credsPath := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
 	projectID := os.Getenv("GOOGLE_CLOUD_PROJECT")
 
-	// Check if GOOGLE_APPLICATION_CREDENTIALS is set and not empty
-	if credsPath == "" {
-		fmt.Fprintln(os.Stderr, "⚠️  GOOGLE_APPLICATION_CREDENTIALS not set")
-		fmt.Fprintln(os.Stderr, "")
-		fmt.Fprintln(os.Stderr, "   To use GA4 Manager, set your Google Cloud credentials:")
-		fmt.Fprintln(os.Stderr, "")
-		fmt.Fprintln(os.Stderr, "   Option 1: Add to your shell config (recommended)")
-		fmt.Fprintln(os.Stderr, "   -------------------------------------------------")
-		fmt.Fprintln(os.Stderr, "   # For Bash (~/.bashrc or ~/.bash_profile)")
-		fmt.Fprintln(os.Stderr, "   export GOOGLE_APPLICATION_CREDENTIALS=\"/path/to/credentials.json\"")
-		fmt.Fprintln(os.Stderr, "   export GOOGLE_CLOUD_PROJECT=\"your-project-id\"")
-		fmt.Fprintln(os.Stderr, "")
-		fmt.Fprintln(os.Stderr, "   # For Zsh (~/.zshrc)")
-		fmt.Fprintln(os.Stderr, "   export GOOGLE_APPLICATION_CREDENTIALS=\"/path/to/credentials.json\"")
-		fmt.Fprintln(os.Stderr, "   export GOOGLE_CLOUD_PROJECT=\"your-project-id\"")
-		fmt.Fprintln(os.Stderr, "")
-		fmt.Fprintln(os.Stderr, "   # For Fish (~/.config/fish/config.fish)")
-		fmt.Fprintln(os.Stderr, "   set -gx GOOGLE_APPLICATION_CREDENTIALS /path/to/credentials.json")
-		fmt.Fprintln(os.Stderr, "   set -gx GOOGLE_CLOUD_PROJECT your-project-id")
-		fmt.Fprintln(os.Stderr, "")
-		fmt.Fprintln(os.Stderr, "   Option 2: Set for current session only")
-		fmt.Fprintln(os.Stderr, "   ----------------------------------------")
-		fmt.Fprintln(os.Stderr, "   export GOOGLE_APPLICATION_CREDENTIALS=\"/path/to/credentials.json\"")
-		fmt.Fprintln(os.Stderr, "   ga4 report --config configs/my-project.yaml")
-		fmt.Fprintln(os.Stderr, "")
-		fmt.Fprintln(os.Stderr, "   📖 Full setup guide: https://github.com/garbarok/ga4-manager#installation")
-		return
-	}
-
-	// Validate that the credentials path is not a placeholder value
-	placeholders := []string{
-		"/path/to/your/credentials.json",
-		"your-credentials.json",
-		"credentials.json",
-		"path/to/credentials",
-	}
-	if slices.Contains(placeholders, credsPath) {
-		fmt.Fprintln(os.Stderr, "⚠️  GOOGLE_APPLICATION_CREDENTIALS contains a placeholder value")
-		fmt.Fprintf(os.Stderr, "   Found: %s\n", credsPath)
-		fmt.Fprintln(os.Stderr, "   Please set the actual path to your credentials file")
-		return
-	}
-
-	// Check if the credentials file exists
-	if _, err := os.Stat(credsPath); os.IsNotExist(err) {
-		fmt.Fprintln(os.Stderr, "⚠️  GOOGLE_APPLICATION_CREDENTIALS file does not exist")
-		fmt.Fprintf(os.Stderr, "   Path: %s\n", credsPath)
-		fmt.Fprintln(os.Stderr, "   Please verify the path to your credentials file")
+	if _, err := credentials.Find(context.Background(), credentials.AnalyticsEditScope); err != nil {
+		fmt.Fprintf(os.Stderr, "⚠️  %v\n", err)
+		if errors.Is(err, credentials.ErrNotFound) {
+			fmt.Fprintln(os.Stderr, "   📖 Setup guide: https://github.com/garbarok/ga4-manager#installation")
+		}
 	}
 
 	// Validate project ID is not a placeholder

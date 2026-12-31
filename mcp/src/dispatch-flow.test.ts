@@ -132,6 +132,13 @@ describe('dispatchTool: CLI tools', () => {
     ...over,
   })
 
+  it('passes a null or non-object parse result through as a success', async () => {
+    register('nul', cliSpec({ parse: () => null }))
+    expect(await dispatchTool('nul', {}, fakeExecutor().executor)).toStrictEqual({ output: null, isError: false })
+    register('txt', cliSpec({ parse: () => 'plain text' }))
+    expect(await dispatchTool('txt', {}, fakeExecutor().executor)).toStrictEqual({ output: 'plain text', isError: false })
+  })
+
   it('runs the command with built args and the spec timeout, then parses stdout with the input', async () => {
     register('c', cliSpec({ timeoutMs: 90_000 }))
     const { executor, calls } = fakeExecutor({ stdout: 'hello' })

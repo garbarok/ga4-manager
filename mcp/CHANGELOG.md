@@ -7,10 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.4] - 2026-12-09
+
+### Changed
+
+- The bundled `ga4` CLI prints `gsc analytics`, `gsc coverage` and `gsc monitor` status lines to stderr in JSON and CSV mode and writes the analytics JSON with snake_case keys. `gsc_analytics_run` reads both key spellings; its output is unchanged.
+
+## [5.2.3] - 2026-12-09
+
+### Added
+
+- `gsc_analytics_run` returns `metadata.truncated` and `site_totals` (the query totals from one extra request, before row filters) when the rows reach `limit`. `aggregates` still sum the returned rows.
+
+### Fixed
+
+- `gsc_analytics_run` without `limit` returned up to 1000 rows (the CLI default) instead of the documented 100, and without `days` queried 28 days instead of 30: it now always passes `--limit` and `--days`. `gsc_index_coverage` passes `--days`, `--state` and `--top-issues` explicitly as well.
+- `gsc_analytics_run` rejects `scope: generativeAi` with a `search_type` other than `web`, `webMultimodal` or `discover` as `INVALID_INPUT`, instead of failing in the CLI as `CLI_FAILED`.
+
+### Changed
+
+- Published from GitHub Actions with npm Trusted Publishing: each version on npm carries a provenance attestation linking it to its tag and workflow run.
+
+## [5.2.2] - 2026-12-09
+
 ### Fixed
 
 - The GSC diagnostic tools (`gsc_cannibalization`, `gsc_ctr_anomaly`, `gsc_decay`, `gsc_health`, `gsc_hreflang`, `gsc_opportunities`, `gsc_url_hygiene`) report output from the `ga4` binary that is not the expected JSON as a `CLI_FAILED` error naming the command and quoting the output, instead of an `UPSTREAM_5XX` "Unexpected end of JSON input".
 - `scripts/provision-ga4-access.ts` failed to start: `google-auth-library` is now a dev dependency.
+- `gsc_analytics_run` with `scope: generativeAi` omits `position` from rows and `average_position` from aggregates instead of reporting 0 (`metadata.position_omitted` stays).
 
 ### Removed
 
@@ -19,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - TypeScript checks with `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
-- New tests: a contract test of every argument list against the `ga4` command surface (`src/cli/contract.test.ts`), property-based tests with fast-check (`src/properties.test.ts`), and Stryker mutation testing of the write gate, dispatch, error and cost-gate modules (`pnpm run mutation`). `knip` (`pnpm run knip`) fails on unused exports, files and dependencies, and runs before publishing.
+- New tests: a contract test of every argument list against the `ga4` command surface (`src/cli/contract.test.ts`), property-based tests with fast-check (`src/properties.test.ts`), and Stryker mutation testing of the write gate, dispatch, error and cost-gate modules (`pnpm run mutation`, fails below a 95% score). `knip` (`pnpm run knip`) fails on unused exports, files and dependencies, and runs before publishing.
 
 ## [5.2.1] - 2026-12-09
 

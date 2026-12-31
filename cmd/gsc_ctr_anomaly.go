@@ -39,7 +39,7 @@ dropped sharply. These are snippet-driven regressions — the page is
 still ranking, but its title/meta stopped converting. Always actionable
 by a title/meta rewrite.
 
-Predicate (see CONTEXT.md "SEO Diagnostics"):
+Predicate:
   |position_delta| < 1.0 AND ctr_delta ≤ -30%
 
 Two Search Analytics calls per run (current window + prior window of the
