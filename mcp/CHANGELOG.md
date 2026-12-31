@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The bundled `ga4` CLI and the release binaries are built with Go 1.27.5, which fixes four standard library vulnerabilities reachable from the CLI: GO-2026-7052 and GO-2026-7051 (excessive CPU in `net/http`), GO-2026-7049 (HTTP/2 connections through an HTTPS proxy pooled under the target's authority) and GO-2026-7038 (excessive memory when decoding JSON).
+
+### Changed
+
+- `robots-parser` 3.1.2: robots.txt checks in the site audit and crawler follow RFC 9309 more closely (non-standard directives such as `crawl-delay` no longer end a group, URL-encoded paths match, `/robots.txt` is always allowed) and match in linear time.
+- `@modelcontextprotocol/sdk` 1.32.2, `node-html-parser` 9.0.7 and `tldts` 7.6.4 (updated Public Suffix List).
+
 ## [5.2.4] - 2026-12-09
 
 ### Changed
