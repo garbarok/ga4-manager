@@ -1,6 +1,6 @@
 module github.com/garbarok/ga4-manager
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/charmbracelet/bubbles v1.0.1

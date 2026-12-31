@@ -85,7 +85,7 @@ ga4 --help
 ## Build from Source
 
 ### Prerequisites
-- Go 1.27 or higher (`go.mod` pins 1.27.4; with the default `GOTOOLCHAIN=auto`, an older `go` downloads it automatically)
+- Go 1.27 or higher (`go.mod` pins 1.27.5; with the default `GOTOOLCHAIN=auto`, an older `go` downloads it automatically)
 - Git
 
 ### Steps
