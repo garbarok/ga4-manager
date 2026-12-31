@@ -65,6 +65,8 @@ describe('dry runs (B14)', () => {
     expect(checkWriteGate(destructive, {}, { dry_run: true }).allowed).toBe(true)
     expect(checkWriteGate(destructive, {}, { dry_run: false }).allowed).toBe(false)
     expect(checkWriteGate(destructive, {}).allowed).toBe(false)
+    expect(checkWriteGate(destructive, {}, null).allowed).toBe(false)
+    expect(checkWriteGate(destructive, {}, 'dry_run').allowed).toBe(false)
     expect(checkWriteGate(destructive, { GA4M_READ_ONLY: '1' }, { dry_run: true }).allowed).toBe(false)
   })
 })

@@ -172,12 +172,16 @@ func loadProjectConfigs(configPath, projectName string, loadAll bool) ([]*config
 		var configs []*config.ProjectConfig
 		var paths []string
 		for _, name := range availableConfigs {
-			cfg, err := config.LoadConfigByName(name)
+			path, err := config.ResolveConfigPath(name)
+			if err != nil {
+				continue
+			}
+			cfg, err := config.LoadConfig(path)
 			if err != nil {
 				continue // Skip configs that fail to load
 			}
 			configs = append(configs, cfg)
-			paths = append(paths, fmt.Sprintf("configs/%s.yaml", name))
+			paths = append(paths, path)
 		}
 
 		if len(configs) == 0 {
@@ -189,11 +193,15 @@ func loadProjectConfigs(configPath, projectName string, loadAll bool) ([]*config
 
 	// Priority 3: Load by project name from config files
 	if projectName != "" {
-		cfg, err := config.LoadConfigByName(projectName)
+		path, err := config.ResolveConfigPath(projectName)
 		if err != nil {
 			return nil, nil, fmt.Errorf("config file not found: %s (use --config to specify a YAML config file)", projectName)
 		}
-		return []*config.ProjectConfig{cfg}, []string{fmt.Sprintf("configs/%s.yaml", projectName)}, nil
+		cfg, err := config.LoadConfig(path)
+		if err != nil {
+			return nil, nil, fmt.Errorf("failed to load config: %w", err)
+		}
+		return []*config.ProjectConfig{cfg}, []string{path}, nil
 	}
 
 	return nil, nil, fmt.Errorf("specify --project <name>, --config <path>, or --all")

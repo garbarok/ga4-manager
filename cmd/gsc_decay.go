@@ -45,7 +45,7 @@ share of their clicks. Decay is strictly position-driven; clicks lost
 through a CTR collapse without position movement are reported by
 ctr-anomaly instead.
 
-Predicate (see CONTEXT.md "SEO Diagnostics"):
+Predicate:
   position_delta ≥ +1.0 AND clicks_delta ≤ -20%
 
 Both windows end on the last day with final data (3 days back). Two Search

@@ -127,7 +127,7 @@ claude mcp add \
 
 ```bash
 claude mcp list
-# Should show: ga4-manager (16 tools)
+# Should show: ga4-manager ✓ Connected
 ```
 
 **Update existing server:**

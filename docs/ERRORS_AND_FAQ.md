@@ -301,7 +301,7 @@ cat .env | grep GOOGLE_APPLICATION_CREDENTIALS
 **Error Message:**
 
 ```
-failed to create GA4 client: could not find default credentials
+no Google credentials found: set GOOGLE_APPLICATION_CREDENTIALS to a service-account key file, or run `gcloud auth application-default login --scopes=...`
 ```
 
 **Cause:**
@@ -309,13 +309,21 @@ Missing or invalid credentials.
 
 **Solution:**
 
-1. **Create Service Account:**
+The CLI uses `GOOGLE_APPLICATION_CREDENTIALS` when it is set, and gcloud Application Default Credentials otherwise. Set up either one:
 
-   - Go to Google Cloud Console
-   - Create service account
-   - Download JSON key
+1. **Use your Google account (no key file):**
 
-2. **Set Environment Variable:**
+   ```bash
+   gcloud auth application-default login \
+     --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/analytics.edit,https://www.googleapis.com/auth/webmasters
+   ```
+
+   User credentials carry only the scopes granted at login; without the Analytics or Search Console scopes, API calls fail with `insufficient authentication scopes`.
+
+2. **Or use a service account key:**
+
+   - Go to Google Cloud Console, create a service account and download its JSON key
+   - Point the CLI at it:
 
    ```bash
    # In .env file

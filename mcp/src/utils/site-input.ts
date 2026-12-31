@@ -4,7 +4,7 @@ import { ToolError, toolErrorToFailure, errorResult, ErrorCode, type ToolFailure
 
 /**
  * Input fields shared by tools that keep per-site local state: the site, and
- * where its state lives (ADR-0006 resolution order).
+ * where its state lives.
  */
 
 export const siteStateShape = {

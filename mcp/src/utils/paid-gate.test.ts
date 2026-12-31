@@ -488,7 +488,7 @@ describe('live price list and balance', () => {
     expect((await estimatePlan(plan)).balance_usd).toBeNull()
     resetPriceCache()
     vi.spyOn(global, 'fetch').mockImplementation(async () => userData([{ price: bigTree }]))
-    expect((await estimatePlan(plan)).balance_usd).toBeNull()
+    expect(await estimatePlan(plan)).toMatchObject({ price_source: 'live', balance_usd: null })
   })
 
   it('falls back to built-in prices and no balance when the price list cannot be read', async () => {
@@ -582,6 +582,16 @@ describe('gate decisions', () => {
       gatePaidRun(plan, { max_cost_usd: 0, estimate_only: false }),
     )
     expect(free).toMatchObject({ proceed: true, balance_usd: 0, estimate: { total_usd: 0, cached_requests: 1 } })
+  })
+
+  it('lets a fully cached run through even on an overdrawn account', async () => {
+    mockUser(-1)
+    const dir = mkdtempSync(join(tmpdir(), 'ga4-gate-'))
+    writeCache(dir, 'example.com', cacheKey('POST', 'b/live', { k: 1 }), { path: 'b/live', task: { k: 1 }, items: [], cost_usd: 0.25 }, 3_600_000)
+    const free = await runWithContext({ tool: 't', site: 'example.com', stateDir: dir, refresh: false, lookups: [] }, () =>
+      gatePaidRun(plan, { max_cost_usd: 1, estimate_only: false }),
+    )
+    expect(free).toMatchObject({ proceed: true, balance_usd: -1, estimate: { total_usd: 0 } })
   })
 
   it('estimate_only reports the decision without a failure shape', async () => {
