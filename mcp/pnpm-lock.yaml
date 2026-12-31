@@ -19,7 +19,7 @@ importers:
         version: 9.0.7
       robots-parser:
         specifier: ^3.0.1
-        version: 3.0.1
+        version: 3.1.2
       tldts:
         specifier: ^7.4.18
         version: 7.4.19
@@ -2057,8 +2057,8 @@ packages:
   resolve-pkg-maps@1.0.0:
     resolution: {integrity: sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==}
 
-  robots-parser@3.0.1:
-    resolution: {integrity: sha512-s+pyvQeIKIZ0dx5iJiQk1tPLJAWln39+MI5jtM8wnyws+G5azk+dMnMX0qfbqNetKKNgcWWOdi0sfm+FbQbgdQ==}
+  robots-parser@3.1.2:
+    resolution: {integrity: sha512-smea6j7PZr2EACspuJLX6wlA1OfRSYcLjmMPiQOttvXaSjju8NLfi5xScYYM2tqz0011OUOYO+QDiLD1Z53UgA==}
     engines: {node: '>=10.0.0'}
 
   rolldown@1.2.14:
@@ -4269,7 +4269,7 @@ snapshots:
 
   resolve-pkg-maps@1.0.0: {}
 
-  robots-parser@3.0.1: {}
+  robots-parser@3.1.2: {}
 
   rolldown@1.2.14:
     dependencies:
