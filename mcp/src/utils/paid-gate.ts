@@ -96,8 +96,9 @@ async function readUserData(forceFresh: boolean): Promise<{ tree: Record<string,
       path: 'appendix/user_data',
       unbilled: true,
     })
-    const tree = items[0]?.price ?? null
-    const balance = typeof items[0]?.money?.balance === 'number' ? items[0].money.balance : null
+    const [first = {}] = items
+    const tree = first.price ?? null
+    const balance = typeof first.money?.balance === 'number' ? first.money.balance : null
     if (tree) livePrices = { tree, balance, at: Date.now() }
     return { tree, balance }
   } catch (err) {
@@ -128,20 +129,18 @@ export function pricePathFor(path: string): string {
 
 export function lookupPrice(tree: Record<string, unknown> | null, path: string): UnitPrice | null {
   const key = pricePathFor(path)
-  if (tree) {
-    let node: unknown = tree
-    for (const seg of key.split('/')) {
-      node = node && typeof node === 'object' ? (node as Record<string, unknown>)[seg] : undefined
+  let node: unknown = tree
+  for (const seg of key.split('/')) {
+    node = (node as Record<string, unknown> | null | undefined)?.[seg]
+  }
+  const leaves = (node as Record<string, unknown> | undefined)?.priority_normal as PriceLeaf[] | undefined
+  if (Array.isArray(leaves)) {
+    const unit: UnitPrice = { per_request: 0, per_result: 0 }
+    for (const leaf of leaves) {
+      if (leaf.cost_type === 'per_request') unit.per_request += leaf.cost
+      else if (leaf.cost_type === 'per_result') unit.per_result += leaf.cost
     }
-    const leaves = (node as Record<string, unknown> | undefined)?.priority_normal as PriceLeaf[] | undefined
-    if (Array.isArray(leaves)) {
-      const unit: UnitPrice = { per_request: 0, per_result: 0 }
-      for (const leaf of leaves) {
-        if (leaf.cost_type === 'per_request') unit.per_request += leaf.cost
-        else if (leaf.cost_type === 'per_result') unit.per_result += leaf.cost
-      }
-      return unit
-    }
+    return unit
   }
   return BUILTIN_PRICES[key] ?? null
 }
@@ -161,7 +160,7 @@ export function pagesFor(path: string, task: Record<string, unknown>): number {
 export function priceRequests(
   plan: PlannedRequest[],
   tree: Record<string, unknown> | null,
-  isCached: (req: PlannedRequest) => boolean = () => false,
+  isCached?: (req: PlannedRequest) => boolean,
 ): CostEstimate {
   const lines = new Map<string, CostLine>()
   const notes: string[] = []
@@ -172,7 +171,7 @@ export function priceRequests(
     const u = unit ?? { per_request: 0, per_result: 0 }
     const pages = pagesFor(req.path, req.task)
     const results = req.expected_results ?? 0
-    const cached = isCached(req)
+    const cached = isCached?.(req) === true
     const tokenAllowance = req.path.includes('/llm_responses/') ? LLM_RESPONSE_TOKEN_ALLOWANCE_USD : 0
     const cost = cached ? 0 : u.per_request * pages + u.per_result * results + tokenAllowance + (req.surcharge_usd ?? 0)
     const line = lines.get(req.path) ?? {
@@ -247,8 +246,8 @@ export async function gatePaidRun(plan: PlannedRequest[], opts: GateOptions): Pr
   try {
     ;({ tree, balance } = await readUserData(!opts.estimate_only))
   } catch (err) {
-    if (err instanceof ToolError) return { proceed: false, output: toolErrorToFailure(err) }
-    throw err
+    // readUserData rethrows only AUTH_DENIED ToolErrors and swallows the rest.
+    return { proceed: false, output: toolErrorToFailure(err as ToolError) }
   }
   const estimate = priceRequests(plan, tree, cachedInContext)
 
@@ -282,7 +281,7 @@ export async function gatePaidRun(plan: PlannedRequest[], opts: GateOptions): Pr
     }
   }
   if (blocked) {
-    return { proceed: false, output: { ...blocked, error: { ...blocked.error, hint: `${blocked.error.hint ?? ''} Estimate: ${JSON.stringify(estimate.lines)}`.trim() } } }
+    return { proceed: false, output: { ...blocked, error: { ...blocked.error, hint: `${blocked.error.hint} Estimate: ${JSON.stringify(estimate.lines)}` } } }
   }
   return { proceed: true, estimate, balance_usd: balance }
 }

@@ -10,7 +10,7 @@ var ErrSnapshotMissing = errors.New("gsc state: snapshot missing")
 // ErrSchemaVersionMismatch is returned by Store.Read when the on-disk snapshot
 // carries a schema_version that this build does not understand. The CLI
 // surfaces this as "upgrade ga4-manager or delete the state file to rebaseline";
-// auto-migration is deliberately out of scope (see ADR-0005).
+// auto-migration is deliberately out of scope.
 var ErrSchemaVersionMismatch = errors.New("gsc state: schema version mismatch")
 
 // ErrInvalidKey is returned when either the command slug or the site identifier

@@ -21,8 +21,8 @@ import { applyCredentialsFromEnv } from './utils/credentials-env.js'
  *
  * Every tool is one deep module that exports its own ToolSpec; ./registry.ts
  * collects them into SPECS, which drives `tools/list`. `tools/call` goes
- * through ./dispatch.ts, the same path the `ga4m` command line uses
- * (ADR-0006). This file is just the stdio bootstrap.
+ * through ./dispatch.ts, the same path the `ga4m` command line uses.
+ * This file is just the stdio bootstrap.
  */
 
 applyCredentialsFromEnv()

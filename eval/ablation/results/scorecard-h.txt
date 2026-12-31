@@ -1,0 +1,11 @@
+H1 A | [10.25, 10.25, 10.25] | median 10.25 | $0.85 | turns 27.7
+H1 B | [10.25, 10.0, 10.25] | median 10.25 | $0.74 | turns 27.7
+H1 C | [9.25, 10.25, 10.25] | median 10.25 | $0.73 | turns 23.3
+H2 A | [10.0, 10.0, 10.0] | median 10.0 | $0.41 | turns 10.0
+H2 B | [10.0, 10.0, 10.0] | median 10.0 | $0.37 | turns 10.3
+H2 C | [10.0, 10.0, 10.0] | median 10.0 | $0.34 | turns 12.0
+H3 A | [10.0, 10.0, 10.0] | median 10.0 | $0.31 | turns 9.0
+H3 B | [10.0, 10.0, 10.0] | median 10.0 | $0.26 | turns 10.0
+H3 C | [10.0, 10.0, 10.0] | median 10.0 | $0.25 | turns 10.7
+SKILLS+PROCESS: deltas [0.0, 0.0, 0.0] -> DELETE
+DOMAIN: deltas [0.0, 0.0, 0.0] -> DELETE

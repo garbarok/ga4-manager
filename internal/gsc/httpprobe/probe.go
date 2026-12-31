@@ -1,7 +1,7 @@
 // Package httpprobe fetches the Operator's own pages to read on-page signals
 // (currently hreflang alternates) that no Google API exposes.
 //
-// Scope is deliberately narrow (design D7, BACKLOG open question 1):
+// Scope is deliberately narrow:
 // requests go only to hosts the caller allows (the config's GSC site),
 // identify as ga4-manager/<version>, do not consult robots.txt (these are
 // the Operator's own pages), follow at most MaxRedirects hops, and run at

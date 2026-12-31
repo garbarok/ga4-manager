@@ -76,7 +76,7 @@ var baselineCTRByBucket = map[int]float64{
 
 // Opportunity classifies rows under the opportunity predicate.
 //
-// Predicate (see CONTEXT.md "SEO Diagnostics"):
+// Predicate:
 //
 //	opportunity := position ∈ [5, 20] AND ctr < category_median_ctr
 //

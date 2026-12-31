@@ -7,7 +7,7 @@ import { ToolError, ErrorCode } from '../utils/errors.js'
  * tool to run (and with what input) or what to write. An agent runs the tools,
  * then calls report_save with `template` and the outputs in `section_data`.
  *
- * Storage (shared ADR-0005 envelope):
+ * Storage (shared state envelope):
  *   - global:   <state_dir>/report-templates.json
  *   - per site: <state_dir>/report-templates.<site>.json
  * Built-in templates live in code and cannot be overwritten or deleted.

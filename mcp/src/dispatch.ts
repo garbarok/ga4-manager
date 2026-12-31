@@ -9,7 +9,7 @@ import { logResearch } from './utils/project-context-store.js'
 /**
  * One tool call, the same way for every front end: the MCP server
  * (src/index.ts) and the `ga4m` command line (src/cli.ts) both call this, so a
- * tool behaves identically whichever way it is reached (ADR-0006).
+ * tool behaves identically whichever way it is reached.
  *
  * Around the tool itself it:
  *   - applies the write gate (GA4M_READ_ONLY / GA4M_ALLOW_DESTRUCTIVE);
@@ -73,7 +73,7 @@ export async function dispatchTool(
       const output = spec.parse(run.stdout, input)
       // Some commands exit 0 but report a failure in their output (ga4 link --list
       // when every lookup is denied). Treat that as an error, in the shared shape.
-      if (output && typeof output === 'object' && (output as { success?: unknown }).success === false) {
+      if ((output as { success?: unknown } | null | undefined)?.success === false) {
         const err = (output as { error?: unknown }).error
         if (typeof err === 'string') {
           return { output: { ...(output as object), error: cliFailure({ ...run, stderr: err }, name).error }, isError: true }

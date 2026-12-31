@@ -185,12 +185,12 @@ describe('validateDimensions', () => {
 describe('buildAnalyticsRunArgs', () => {
   it('builds args with site only', () => {
     const args = buildAnalyticsRunArgs({ site: 'sc-domain:example.com' } as GscAnalyticsRunInput);
-    expect(args).toEqual(['analytics', 'run', '--site', 'sc-domain:example.com', '--format', 'json']);
+    expect(args).toEqual(['analytics', 'run', '--site', 'sc-domain:example.com', '--days', '30', '--limit', '100', '--format', 'json']);
   });
 
   it('builds args with config only', () => {
     const args = buildAnalyticsRunArgs({ config: 'configs/mysite.yaml' } as GscAnalyticsRunInput);
-    expect(args).toEqual(['analytics', 'run', '--config', 'configs/mysite.yaml', '--format', 'json']);
+    expect(args).toEqual(['analytics', 'run', '--config', 'configs/mysite.yaml', '--days', '30', '--limit', '100', '--format', 'json']);
   });
 
   it('builds args with custom days', () => {
@@ -199,9 +199,10 @@ describe('buildAnalyticsRunArgs', () => {
     expect(args).toContain('7');
   });
 
-  it('omits default days value (30)', () => {
-    const args = buildAnalyticsRunArgs({ site: 'sc-domain:example.com', days: 30 } as GscAnalyticsRunInput);
-    expect(args).not.toContain('--days');
+  // The CLI defaults differ (28 days, 1000 rows): never rely on them.
+  it('always passes days, 30 when omitted', () => {
+    const args = buildAnalyticsRunArgs(gscAnalyticsRunInputSchema.parse({ site: 'sc-domain:example.com' }));
+    expect(args[args.indexOf('--days') + 1]).toBe('30');
   });
 
   it('builds args with custom dimensions', () => {
@@ -221,9 +222,11 @@ describe('buildAnalyticsRunArgs', () => {
     expect(args).toContain('500');
   });
 
-  it('omits default limit (100)', () => {
-    const args = buildAnalyticsRunArgs({ site: 'sc-domain:example.com', limit: 100 } as GscAnalyticsRunInput);
-    expect(args).not.toContain('--limit');
+  it('always passes limit, 100 when omitted', () => {
+    const args = buildAnalyticsRunArgs(gscAnalyticsRunInputSchema.parse({ site: 'sc-domain:example.com' }));
+    expect(args[args.indexOf('--limit') + 1]).toBe('100');
+    const explicit = buildAnalyticsRunArgs(gscAnalyticsRunInputSchema.parse({ site: 'sc-domain:example.com', limit: 100 }));
+    expect(explicit[explicit.indexOf('--limit') + 1]).toBe('100');
   });
 
   // The CLI is ALWAYS asked for JSON: it is the only output the MCP can parse
@@ -699,6 +702,20 @@ describe('generative AI scope and search type', () => {
     expect(result.success).toBe(false);
   });
 
+  it.each(['image', 'video', 'news', 'googleNews'])('rejects search_type %s with scope generativeAi', (searchType) => {
+    const result = gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'generativeAi', search_type: searchType });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe('scope generativeAi supports only search_type web, webMultimodal, discover');
+  });
+
+  it.each(['web', 'webMultimodal', 'discover'])('accepts search_type %s with scope generativeAi', (searchType) => {
+    expect(gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'generativeAi', search_type: searchType }).success).toBe(true);
+  });
+
+  it('accepts search_type image without scope', () => {
+    expect(gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', search_type: 'image' }).success).toBe(true);
+  });
+
   it('rejects the query dimension with scope generativeAi at input validation', () => {
     const result = gscAnalyticsRunInputSchema.safeParse({ site: 'sc-domain:example.com', scope: 'generativeAi', dimensions: 'page, query' });
     expect(result.success).toBe(false);
@@ -723,5 +740,102 @@ describe('generative AI scope and search type', () => {
     expect(out.metadata?.scope).toBe('generativeAi');
     expect(out.metadata?.search_type).toBe('web');
     expect(out.metadata?.position_omitted).toBe(true);
+  });
+
+  it('omits position from rows and aggregates for scope generativeAi', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com',
+      Rows: [{ Keys: ['https://example.com/a'], Clicks: 420, Impressions: 12500, CTR: 0.0336 }],
+      TotalRows: 1,
+      Aggregates: { TotalClicks: 420, TotalImpressions: 12500, AverageCTR: 0.0336 },
+      Metadata: { Dimensions: ['page'], Scope: 'generativeAi', PositionOmitted: true },
+    }));
+    expect(out.rows?.[0]).toEqual({ keys: ['https://example.com/a'], clicks: 420, impressions: 12500, ctr: 0.0336 });
+    expect(out.rows?.[0]).not.toHaveProperty('position');
+    expect(out.aggregates).not.toHaveProperty('average_position');
+    expect(JSON.stringify(out)).not.toMatch(/position"\s*:/);
+  });
+
+  it('keeps position for the web scope', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com',
+      Rows: [{ Keys: ['seo tools'], Clicks: 10, Impressions: 100, CTR: 0.1, Position: 4.2 }],
+      TotalRows: 1,
+      Aggregates: { TotalClicks: 10, TotalImpressions: 100, AverageCTR: 0.1, AveragePosition: 4.2 },
+      Metadata: { Dimensions: ['query'] },
+    }));
+    expect(out.rows?.[0]?.position).toBe(4.2);
+    expect(out.aggregates?.average_position).toBe(4.2);
+    expect(out.metadata?.position_omitted).toBeUndefined();
+  });
+});
+
+describe('snake_case CLI JSON (CLI 5.2.4+)', () => {
+  it('parses every field from snake_case keys', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      period: '2026-11-01 to 2026-11-30',
+      site_url: 'sc-domain:example.com',
+      rows: [{ keys: ['/a'], clicks: 6, impressions: 100, ctr: 0.06 }],
+      total_rows: 1,
+      aggregates: { total_clicks: 6, total_impressions: 100, average_ctr: 0.06 },
+      metadata: {
+        query_date: '2026-12-01T00:00:00Z', start_date: '2026-11-01', end_date: '2026-11-30',
+        dimensions: ['page'], row_limit: 1, filter_count: 0,
+        search_type: 'discover', scope: 'generativeAi', position_omitted: true, truncated: true,
+      },
+      quota_used: 2,
+    }));
+    expect(out.site).toBe('sc-domain:example.com');
+    expect(out.period).toBe('2026-11-01 to 2026-11-30');
+    expect(out.total_rows).toBe(1);
+    expect(out.rows).toEqual([{ keys: ['/a'], clicks: 6, impressions: 100, ctr: 0.06 }]);
+    expect(out.aggregates).toEqual({ total_clicks: 6, total_impressions: 100, average_ctr: 0.06 });
+    expect(out.metadata).toEqual({
+      query_date: '2026-12-01T00:00:00Z', start_date: '2026-11-01', end_date: '2026-11-30',
+      dimensions: ['page'], row_limit: 1, filter_count: 0,
+      search_type: 'discover', scope: 'generativeAi', position_omitted: true, truncated: true,
+    });
+  });
+});
+
+describe('truncation and site totals', () => {
+  const rows = [
+    { Keys: ['/a'], Clicks: 6, Impressions: 100, CTR: 0.06, Position: 2 },
+    { Keys: ['/b'], Clicks: 4, Impressions: 80, CTR: 0.05, Position: 3 },
+    { Keys: ['/c'], Clicks: 3, Impressions: 60, CTR: 0.05, Position: 4 },
+  ];
+
+  it('surfaces truncated and site_totals next to the row sums', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com', Rows: rows, TotalRows: 3,
+      Aggregates: { TotalClicks: 13, TotalImpressions: 240, AverageCTR: 0.053, AveragePosition: 3 },
+      Metadata: { Dimensions: ['page'], RowLimit: 3, Truncated: true },
+      site_totals: { clicks: 120, impressions: 9000, ctr: 0.0133, position: 7.5, before_row_filter: true },
+    }));
+    expect(out.metadata?.truncated).toBe(true);
+    expect(out.metadata?.row_limit).toBe(3);
+    expect(out.total_rows).toBe(3);
+    expect(out.aggregates?.total_clicks).toBe(13);
+    expect(out.site_totals).toEqual({ clicks: 120, impressions: 9000, ctr: 0.0133, position: 7.5, before_row_filter: true });
+  });
+
+  it('omits site_totals.position for scope generativeAi', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com', Rows: rows.map(({ Position: _p, ...r }) => r), TotalRows: 3,
+      Metadata: { Dimensions: ['page'], RowLimit: 3, Truncated: true, Scope: 'generativeAi', PositionOmitted: true },
+      site_totals: { clicks: 120, impressions: 9000, ctr: 0.0133, before_row_filter: true },
+    }));
+    expect(out.site_totals).toEqual({ clicks: 120, impressions: 9000, ctr: 0.0133, before_row_filter: true });
+  });
+
+  it('leaves a complete result unchanged', () => {
+    const out = parseAnalyticsRunOutput(JSON.stringify({
+      SiteURL: 'sc-domain:example.com', Rows: rows, TotalRows: 3,
+      Aggregates: { TotalClicks: 13, TotalImpressions: 240, AverageCTR: 0.053, AveragePosition: 3 },
+      Metadata: { Dimensions: ['page'], RowLimit: 100 },
+    }));
+    expect(out.metadata?.truncated).toBeUndefined();
+    expect(out).not.toHaveProperty('site_totals');
+    expect(out.aggregates?.total_clicks).toBe(13);
   });
 });

@@ -51,6 +51,14 @@ Output Formats:
   - csv: CSV format for spreadsheet analysis
   - markdown: Human-readable markdown report
 
+Totals and --limit:
+  - The summary totals (JSON Aggregates) sum the returned rows only
+  - When the rows reach --limit, the result is marked Truncated and one extra
+    request without dimensions adds the query's site totals (JSON site_totals),
+    taken before --min-position/--max-position/--min-impressions
+  - Site totals can differ from by-page or by-query sums: Search Console
+    aggregates by property there and drops anonymized queries from query rows
+
 Data Availability:
   - Up to 16 months of historical data
   - Data is typically 2-3 days behind
@@ -254,7 +262,7 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 		Scope:      gscAnalyticsScope,
 	}
 	if generativeAI && startDate < gsc.GenerativeAIDataStart {
-		color.Yellow("⚠ Generative AI data starts %s; earlier days return no rows", gsc.GenerativeAIDataStart)
+		_, _ = color.New(color.FgYellow).Fprintf(statusOut(gscAnalyticsFormat), "⚠ Generative AI data starts %s; earlier days return no rows\n", gsc.GenerativeAIDataStart)
 	}
 
 	// Dry-run mode
@@ -272,15 +280,19 @@ func runGSCAnalytics(cmd *cobra.Command, args []string) error {
 	defer func() { _ = client.Close() }()
 
 	// Execute query
-	color.Cyan("📊 Querying search analytics for %s...", siteURL)
-	color.Cyan("📅 Date range: %s to %s (%d days)", startDate, endDate, days)
-	color.Cyan("📈 Dimensions: %s", strings.Join(dimensions, ", "))
-	fmt.Println()
+	statusf(gscAnalyticsFormat, "📊 Querying search analytics for %s...", siteURL)
+	statusf(gscAnalyticsFormat, "📅 Date range: %s to %s (%d days)", startDate, endDate, days)
+	statusf(gscAnalyticsFormat, "📈 Dimensions: %s\n", strings.Join(dimensions, ", "))
 
 	report, err := client.QuerySearchAnalytics(query)
 	if err != nil {
 		color.Red("✗ Failed to query search analytics: %v", err)
 		return err
+	}
+	// A truncated report's Aggregates only sum the returned rows; this adds
+	// the query's totals with one extra request (none when not truncated).
+	if totErr := client.AddSiteTotals(report, query); totErr != nil {
+		fmt.Fprintf(os.Stderr, "⚠ Could not fetch site totals: %v\n", totErr)
 	}
 	if rowFilter.Active() {
 		res := rowFilter.Apply(report)
@@ -459,6 +471,10 @@ func displayAnalyticsMarkdown(report *gsc.SearchAnalyticsReport) {
 	if !report.Metadata.PositionOmitted {
 		fmt.Printf("- **Average Position:** %.1f\n", report.Aggregates.AveragePosition)
 	}
+	if note := truncationNote(report); note != "" {
+		fmt.Println()
+		fmt.Printf("*%s*\n", note)
+	}
 	fmt.Println()
 
 	fmt.Println("## Results")
@@ -488,7 +504,29 @@ func displayAnalyticsSummary(report *gsc.SearchAnalyticsReport) {
 	if !report.Metadata.PositionOmitted {
 		fmt.Printf("Avg Position:   %s\n", formatPosition(report.Aggregates.AveragePosition))
 	}
+	if note := truncationNote(report); note != "" {
+		color.Yellow("⚠ %s", note)
+	}
 	fmt.Println()
+}
+
+// truncationNote is one line for table and markdown output when the rows hit
+// --limit: the totals above only sum those rows. It quotes the site totals
+// when they were fetched. Empty when the report is not truncated.
+func truncationNote(report *gsc.SearchAnalyticsReport) string {
+	if !report.Metadata.Truncated {
+		return ""
+	}
+	note := fmt.Sprintf("Truncated at --limit %d: totals above sum only these rows.", report.Metadata.RowLimit)
+	t := report.SiteTotals
+	if t == nil {
+		return note + " Raise --limit for more."
+	}
+	note += fmt.Sprintf(" Site totals (before row filters): %d clicks, %d impressions, %.2f%% CTR", t.Clicks, t.Impressions, t.CTR*100)
+	if t.Position != nil {
+		note += fmt.Sprintf(", position %.1f", *t.Position)
+	}
+	return note + "."
 }
 
 func displayAnalyticsQuotaStatus(client *gsc.Client) {

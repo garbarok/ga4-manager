@@ -2,7 +2,7 @@
 
 > **AI-powered GA4 and Google Search Console management through Model Context Protocol**
 
-A Model Context Protocol (MCP) server with 44 tools and 3 workflow prompts for AI assistants: Google Analytics 4 setup and reports, Search Console diagnostics, AdSense, on-page SEO audits with Core Web Vitals field data, IndexNow, and DataForSEO keyword, backlink and AI-visibility research. Works with Claude Code, Claude Desktop and other MCP clients.
+A Model Context Protocol (MCP) server with tools and workflow prompts for AI assistants: Google Analytics 4 setup and reports, Search Console diagnostics, AdSense, on-page SEO audits with Core Web Vitals field data, IndexNow, and DataForSEO keyword, backlink and AI-visibility research. Works with Claude Code, Claude Desktop and other MCP clients.
 
 [![npm](https://img.shields.io/npm/v/ga4-manager-mcp)](https://www.npmjs.com/package/ga4-manager-mcp)
 [![Latest Release](https://img.shields.io/github/v/release/garbarok/ga4-manager)](https://github.com/garbarok/ga4-manager/releases/latest)
@@ -130,12 +130,12 @@ For Claude Code cloud sessions (claude.ai/code, `claude --cloud`), see **[CLOUD.
 **Claude Desktop:**
 - Restart Claude Desktop
 - Click 🔌 icon in bottom-left
-- Should show "ga4-manager" with 29 tools
+- Should show "ga4-manager" and its tools (`server_info` lists them)
 
 **Claude CLI:**
 ```bash
 claude mcp list
-# Should show: ga4-manager (29 tools)
+# Should show: ga4-manager ✓ Connected
 ```
 
 **VS Code/Cursor:**
@@ -149,38 +149,38 @@ The registry is the authoritative list (`ga4m list`, or `server_info` from your 
 
 ### Tool Categories
 
-**Start here (3 tools)** - What this install can do, and the shared project memory
+**Start here** - What this install can do, and the shared project memory
 - `server_info` - Version, enabled tool groups and why a group is off (missing `DATAFORSEO_*`, no `ga4` binary, scope not granted), state dir, spending caps, update path
 - `project_context_get` / `project_context_update` - Per-site brand, goal, positioning, writing preferences, competitors, key pages (hub/spoke/money) and the research log of paid lookups already bought
 
-**Search Console × GA4 (2 tools)**
+**Search Console × GA4**
 - `page_opportunities` - Pages ranking 4–20 joined with GA4 organic landing-page outcomes; score = 0.5 demand + 0.3 business value + 0.2 reachability; unmatched pages kept visible; coverage and time-zone warnings
 - `gsc_change_impact` - Before/after verdict (too_early / improved / worse / flat) for changes or GA4 annotations, equal windows, lag-safe
 
-**GA4 organic reports (8 tools)**
+**GA4 organic reports**
 - `ga4_organic_overview`, `ga4_organic_landing_pages`, `ga4_key_events`, `ga4_traffic_acquisition`, `ga4_audience`, `ga4_site_search`, `ga4_ecommerce`, `ga4_measurement_health`
 
-**Site crawl audit (7 tools)** - Background crawler, free
+**Site crawl audit** - Background crawler, free
 - `site_audit_run`, `site_audit_status`, `site_audit_issues`, `site_audit_pages`, `site_audit_lighthouse`, `site_audit_list`, `site_audit_delete`
 
-**Keyword workspace and competitors (7 tools)** - DataForSEO where marked
+**Keyword workspace and competitors** - DataForSEO where marked
 - `keywords_save`, `keywords_list`, `keywords_remove` - Saved, tagged keyword lists per site
 - `keyword_suggestions` - Search Console queries at positions 4–30 not saved yet (free) + optional paid `keywords_for_site`
 - `serp_competitors` (paid), `domain_overview` (paid), `serp_locations` (free)
 
-**Rank tracking (8 tools)** - Stored runs and history
+**Rank tracking** - Stored runs and history
 - `rank_tracker_create`, `rank_tracker_update`, `rank_tracker_get`, `rank_tracker_history`, `rank_tracker_list`, `rank_tracker_delete`, `rank_tracker_estimate` (free), `rank_tracker_run` (paid)
 
-**AI visibility tracking (11 tools)**
+**AI visibility tracking**
 - `ai_visibility_research`, `ai_visibility_explore`, `ai_visibility_estimate`, `ai_visibility_run` (paid, gated); `ai_visibility_prompts_generate`, `ai_visibility_tracker_save`, `ai_visibility_results`, `ai_visibility_trend`, `ai_visibility_sources`, `ai_visibility_answer`, `ai_visibility_export` (free)
 
-**Saved reports (7 tools)**
+**Saved reports**
 - `report_save`, `report_list`, `report_get`, `report_delete`, `report_template_save`, `report_template_list`, `report_template_delete`
 
 **Growth planning (1 tool)** - Start here for SEO / monetization plans
 - `site_growth_brief` - One compact brief per site: GSC + GA4 traffic + AdSense-in-GA4 revenue KPIs with deltas, top pages by revenue, and the top 10 diagnostic findings ranked by estimated clicks
 
-**GA4 Analytics (8 tools)** - Configuration, management and traffic
+**GA4 Analytics** - Configuration, management and traffic
 - `ga4_setup` - Create conversions, dimensions, metrics
 - `ga4_report` - View current configuration
 - `ga4_cleanup` - Remove unused resources
@@ -190,7 +190,7 @@ The registry is the authoritative list (`ga4m list`, or `server_info` from your 
 - `ga4_validate` - Configuration validation
 - `ga4_traffic_report` - Sessions, engagement, page views and ad revenue (when AdSense is linked) by page, landing page, channel, source, country, device or date
 
-**Search Console (14 tools)** - SEO and indexing
+**Search Console** - SEO and indexing
 - `gsc_sitemaps_list` - List all sitemaps
 - `gsc_sitemaps_submit` - Submit new sitemap
 - `gsc_sitemaps_delete` - Remove sitemap
@@ -207,22 +207,22 @@ The registry is the authoritative list (`ga4m list`, or `server_info` from your 
 - `gsc_url_hygiene` - URLs with impressions that should not be indexed (fragments, asset routes, malformed paths, query duplicates)
 - `gsc_hreflang` - hreflang pair integrity and cross-language ranking
 
-**Diagnostics & SEO (4 tools)** - Traffic analysis and page auditing
+**Diagnostics & SEO** - Traffic analysis and page auditing
 - `gsc_traffic_compare` - Diff GSC traffic between two date ranges per URL, or before/after a change date (`around`) with an optional `pages` filter
 - `ga4_consent_health` - Consent banner grant/deny rates and health score
 - `seo_page_audit` - On-page SEO audit with optional Core Web Vitals; `render_js: true` fetches the post-JavaScript DOM via Cloudflare Browser Rendering for JS-rendered/SPA pages
 - `seo_audit_batch` - Batch on-page SEO audit over a sitemap or URL list; supports `render_js`, include/exclude regex filters and SiteOne crawl discovery (`discover.siteone`)
 
-**AdSense (2 tools)** - Publisher earnings reporting
+**AdSense** - Publisher earnings reporting
 - `adsense_accounts_list` - List accessible AdSense publisher accounts
 - `adsense_report` - Earnings / page views / impressions / clicks / RPM by date, domain, country, ad unit
 
-**Keyword research (3 tools)** - DataForSEO / ValueSERP, opt-in third-party credentials
+**Keyword research** - DataForSEO / ValueSERP, opt-in third-party credentials
 - `keyword_volume` - Search volume, CPC and competition for a list of keywords (DataForSEO)
 - `keyword_serp_snapshot` - Who currently ranks for a keyword, for content-gap/competitive research (DataForSEO)
 - `keyword_rank_check` - A domain's live Google rank for a keyword today, distinct from GSC's historical average position (ValueSERP)
 
-**Competitive & AI-visibility research (9 tools)** - DataForSEO, opt-in; every result reports `cost_usd`
+**Competitive & AI-visibility research** - DataForSEO, opt-in; every result reports `cost_usd`
 - `dataforseo_balance` - Remaining DataForSEO balance (free)
 - `llm_mentions` - Whether Google AI answers / ChatGPT mention or cite a domain for given queries, and who they cite instead
 - `keyword_gap` - Keywords a competitor ranks for that you don't, with volume and difficulty
