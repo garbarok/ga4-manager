@@ -21,6 +21,10 @@ updates:
     directory: /mcp
     schedule: {interval: monthly}
     cooldown: {default-days: 30}
+    ignore:
+      # typescript-eslint requires typescript <6.1.0; remove once it supports 7.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     groups:
       mcp-dev:
         dependency-type: development
