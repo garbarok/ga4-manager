@@ -44,7 +44,7 @@
   },
   "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=26"
   },
   "scripts": {
     "build": "tsc",
@@ -76,7 +76,7 @@
     "@typescript-eslint/eslint-plugin": "^8.72.0",
     "@typescript-eslint/parser": "^8.72.0",
     "eslint": "^10.13.0",
-    "fast-check": "^4.10.2",
+    "fast-check": "^5.0.1",
     "globals": "^17.13.0",
     "google-auth-library": "^11.3.4",
     "knip": "^6.44.2",

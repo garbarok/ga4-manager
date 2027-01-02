@@ -11,3 +11,5 @@ minimumReleaseAgeExclude:
   - fast-uri@3.1.9
   - hono@4.13.16
   - '@hono/node-server@2.1.6'
+  # Owner-requested major (dev only, property tests). Published 2026-12-17; remove after 2027-01-16.
+  - fast-check@5.0.1

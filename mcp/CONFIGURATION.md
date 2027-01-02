@@ -588,7 +588,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: '26'
 
       - name: Install dependencies
         run: |
