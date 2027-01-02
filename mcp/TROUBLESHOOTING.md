@@ -425,7 +425,7 @@ The credential has the scopes but no access to that site or property. Run `serve
 
 ### `site_audit_*` — every page is `fetch_error` ("fetch failed")
 
-Node's `fetch` ignores `HTTPS_PROXY` and `HTTP_PROXY`. Behind a proxy (corporate network, sandbox), start the MCP server or `ga4m` with `NODE_USE_ENV_PROXY=1` (Node ≥ 22.21). The detached audit worker inherits it. Also check that the site's host is reachable from where the server runs.
+Node's `fetch` ignores `HTTPS_PROXY` and `HTTP_PROXY`. Behind a proxy (corporate network, sandbox), start the MCP server or `ga4m` with `NODE_USE_ENV_PROXY=1`. The detached audit worker inherits it. Also check that the site's host is reachable from where the server runs.
 
 ### `site_audit_status` says `stalled`
 

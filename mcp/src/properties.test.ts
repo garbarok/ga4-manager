@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { SPECS } from './registry.js'
 import type { CliToolSpec, ToolAnnotations } from './tool-spec.js'
@@ -26,8 +26,8 @@ const annotations: fc.Arbitrary<ToolAnnotations | undefined> = fc.option(
 )
 
 describe('write gate', () => {
-  it('read-only mode refuses every tool not marked read-only, whatever else is set', () => {
-    fc.assert(
+  it('read-only mode refuses every tool not marked read-only, whatever else is set', async () => {
+    await fc.assert(
       fc.property(annotations, flag, flag, fc.anything(), (ann, readOnly, allow, input) => {
         const res = checkWriteGate(ann, { GA4M_READ_ONLY: readOnly, GA4M_ALLOW_DESTRUCTIVE: allow }, input)
         if (on(readOnly) && ann?.readOnlyHint !== true) expect(res.allowed).toBe(false)
@@ -35,8 +35,8 @@ describe('write gate', () => {
     )
   })
 
-  it('a destructive call runs only with the opt-in or as a dry run', () => {
-    fc.assert(
+  it('a destructive call runs only with the opt-in or as a dry run', async () => {
+    await fc.assert(
       fc.property(annotations, flag, flag, fc.option(fc.record({ dry_run: fc.anything() }), { nil: undefined }), (ann, readOnly, allow, input) => {
         const res = checkWriteGate(ann, { GA4M_READ_ONLY: readOnly, GA4M_ALLOW_DESTRUCTIVE: allow }, input)
         if (res.allowed && ann?.destructiveHint === true) {
@@ -46,8 +46,8 @@ describe('write gate', () => {
     )
   })
 
-  it('a read-only tool is never refused', () => {
-    fc.assert(
+  it('a read-only tool is never refused', async () => {
+    await fc.assert(
       fc.property(flag, flag, fc.anything(), (readOnly, allow, input) => {
         const res = checkWriteGate({ title: 't', readOnlyHint: true }, { GA4M_READ_ONLY: readOnly, GA4M_ALLOW_DESTRUCTIVE: allow }, input)
         expect(res.allowed).toBe(true)
@@ -60,8 +60,8 @@ const sgr = fc.array(fc.integer({ min: 0, max: 107 }), { maxLength: 3 }).map((ps
 const plain = fc.string().filter((s) => !s.includes('\x1b'))
 
 describe('stripANSI', () => {
-  it('recovers the original text from coloured output', () => {
-    fc.assert(
+  it('recovers the original text from coloured output', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.tuple(sgr, plain)), (parts) => {
         const coloured = parts.map(([code, text]) => code + text).join('')
         expect(stripANSI(coloured)).toBe(parts.map(([, text]) => text).join(''))
@@ -69,13 +69,13 @@ describe('stripANSI', () => {
     )
   })
 
-  it('leaves text without escape characters unchanged and is idempotent', () => {
-    fc.assert(
+  it('leaves text without escape characters unchanged and is idempotent', async () => {
+    await fc.assert(
       fc.property(plain, (s) => {
         expect(stripANSI(s)).toBe(s)
       }),
     )
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         expect(stripANSI(stripANSI(s))).toBe(stripANSI(s))
       }),
@@ -84,8 +84,8 @@ describe('stripANSI', () => {
 })
 
 describe('estimatePixelWidth', () => {
-  it('is additive over concatenation and at least 3px per character', () => {
-    fc.assert(
+  it('is additive over concatenation and at least 3px per character', async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.string(), (a, b) => {
         expect(estimatePixelWidth(a + b)).toBe(estimatePixelWidth(a) + estimatePixelWidth(b))
         expect(estimatePixelWidth(a)).toBeGreaterThanOrEqual(3 * [...a].length)
@@ -109,10 +109,10 @@ describe('CLI output parsers', () => {
     { maxLength: 12 },
   )
 
-  it.each(cliSpecs.map((s) => [s.tool.name, s] as const))('%s handles any stdout', (_name, spec) => {
+  it.each(cliSpecs.map((s) => [s.tool.name, s] as const))('%s handles any stdout', async (_name, spec) => {
     const inputs = sampleInputs(spec.schema as AnySchema)
     expect(inputs.length).toBeGreaterThan(0)
-    fc.assert(
+    await fc.assert(
       fc.property(lines, fc.constantFrom(...inputs), (ls, input) => {
         try {
           spec.parse(ls.join('\n'), input as never)

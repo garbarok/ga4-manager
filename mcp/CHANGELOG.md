@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** requires Node.js 26 or later (`engines.node` and the MCPB manifest runtime were `>=18.0.0`). Node 24 and earlier are no longer supported or tested; CI and the npm publish job run on Node 26.
+- dev: fast-check 5.0.1; the property tests await `fc.assert`, which now returns a promise.
+
 ## [5.2.5] - 2026-12-31
 
 ### Security

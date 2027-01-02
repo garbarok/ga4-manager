@@ -49,6 +49,8 @@ This MCP server bridges AI assistants like **Claude Code** with the GA4 Manager 
 
 ### Installation
 
+Requires Node.js 26 or later.
+
 #### From npm
 
 ```bash
