@@ -13,3 +13,8 @@ minimumReleaseAgeExclude:
   - '@hono/node-server@2.1.6'
   # Owner-requested major (dev only, property tests). Published 2026-12-17; remove after 2027-01-16.
   - fast-check@5.0.1
+  # domutils advisory fix. Same sole maintainer, CI provenance; published 2026-12-12; remove after 2027-01-11.
+  - node-html-parser@9.0.20
+  # Same Microsoft publisher as 7.0.2; published 2026-12-17; remove after 2027-01-16.
+  - typescript@7.1.2
+  - '@typescript/typescript-*@7.1.2'

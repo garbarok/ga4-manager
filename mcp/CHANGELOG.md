@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** requires Node.js 26 or later (`engines.node` and the MCPB manifest runtime were `>=18.0.0`). Node 24 and earlier are no longer supported or tested; CI and the npm publish job run on Node 26.
 - dev: fast-check 5.0.1; the property tests await `fc.assert`, which now returns a promise.
+- dev: TypeScript 7.1.2 compiles the package, installed as `@typescript/native`. `typescript` is now an alias of `@typescript/typescript6` 6.0.2, because typescript-eslint and Stryker need the TypeScript 6 API.
+
+### Security
+
+- `node-html-parser` 9.0.20, which moves to `css-select` 7 and a patched `domutils` (4.1). It fixes the domutils advisories for excessive CPU use and stack overflows on deeply nested documents, reachable from the page crawler.
 
 ## [5.2.5] - 2026-12-31
 
