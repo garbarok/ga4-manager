@@ -16,7 +16,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PNPM_VERSION: 12.26.0
   PACKAGE: ga4-manager-mcp
 
 jobs:
@@ -68,7 +67,7 @@ jobs:
       - if: steps.npm.outputs.published != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
         with:
-          version: ${{ env.PNPM_VERSION }}
+          package_json_file: mcp/package.json
       - if: steps.npm.outputs.published != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
